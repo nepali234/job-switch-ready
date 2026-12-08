@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skills Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/doodle.css">
+<link rel="stylesheet" href="assets/doodle.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <style>
   .map { position: relative; margin-top: 10px; }
@@ -118,7 +118,7 @@
   <div class="footer" id="footer"></div>
 </div>
 
-<script src="assets/common.js"></script>
+<script src="assets/common.js?v=3"></script>
 <script>
 (async function () {
   const [goals, nc150] = await Promise.all([loadJSON("data/goals.json"), loadJSON("data/neetcode150.json")]);
