@@ -59,10 +59,10 @@ async function gh(url) {
 }
 
 async function fetchNeetcode(repo, { force = false } = {}) {
-  const key = "nc-sync:" + repo;
+  const key = "nc-sync-v2:" + repo;
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
-  if (!force && cached && Date.now() - cached.fetchedAt < CACHE_MIN * 60000) return { ...cached, fromCache: true };
+  if (!force && cached && Date.now() - cached.fetchedAt < CACHE_MIN * 60000) return withFiles({ ...cached, fromCache: true });
 
   try {
     const commits = [];
@@ -70,7 +70,7 @@ async function fetchNeetcode(repo, { force = false } = {}) {
     for (let page = 1; page <= 15; page++) {
       const batch = await gh(`https://api.github.com/repos/${repo}/commits?per_page=100&page=${page}`);
       if (page === 1 && batch.length) treeSha = batch[0].commit.tree.sha;
-      for (const c of batch) commits.push({ date: c.commit.author.date, msg: c.commit.message });
+      for (const c of batch) commits.push({ sha: c.sha, date: c.commit.author.date, msg: c.commit.message });
       if (batch.length < 100) break;
     }
     let paths = [];
@@ -78,13 +78,32 @@ async function fetchNeetcode(repo, { force = false } = {}) {
       const tree = await gh(`https://api.github.com/repos/${repo}/git/trees/${treeSha}?recursive=1`);
       paths = tree.tree.filter(t => t.type === "blob").map(t => t.path);
     }
+    // Which files each commit added. A commit never changes, so each one is looked up once and kept.
+    // (Bulk Sync puts many solves in one commit, so the message alone can't tell which problems were solved.)
+    let looked = 0;
+    for (const c of commits) {
+      if (/^initiali[sz]e/i.test(c.msg)) continue;
+      const fk = "nc-files:" + c.sha;
+      if (localStorage.getItem(fk) !== null) continue;
+      if (looked++ >= 40) break; // stay well under GitHub's 60 reads/hour; the rest load next time
+      const d = await gh(`https://api.github.com/repos/${repo}/commits/${c.sha}`);
+      const added = (d.files || []).filter(f => f.status !== "removed").map(f => f.filename);
+      try { localStorage.setItem(fk, JSON.stringify(added)); } catch (e) {}
+    }
     const data = { commits, paths, fetchedAt: Date.now() };
     try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
-    return data;
+    return withFiles(data);
   } catch (err) {
-    if (cached) return { ...cached, fromCache: true, warning: err.message };
+    if (cached) return withFiles({ ...cached, fromCache: true, warning: err.message });
     throw err;
   }
+}
+
+function withFiles(data) {
+  for (const c of data.commits) {
+    try { c.files = JSON.parse(localStorage.getItem("nc-files:" + c.sha) || "null"); } catch (e) { c.files = null; }
+  }
+  return data;
 }
 
 // Turn the raw sync into progress against the NeetCode 150.
@@ -110,19 +129,27 @@ function analyzeNeetcode(nc150, raw) {
     else if (/algorithm/i.test(parts[0])) otherSlugs.add(slug);
   }
 
-  // Dates: commits (newest first from GitHub). Try to tie a commit to a problem via its message.
+  // Dates: oldest commit first. Use the files each commit added; fall back to the message.
   const realCommits = raw.commits.filter(c => !/^initiali[sz]e/i.test(c.msg));
   const nameIndex = problems.map(p => ({ p, keys: [p.slug, ...(p.aliases || []), p.name.toLowerCase()] }));
-  for (const c of realCommits.slice().reverse()) {
-    const m = c.msg.toLowerCase();
-    const hit = nameIndex.find(x => x.keys.some(k => m.includes(k)));
-    if (hit && !hit.p.firstSolved) hit.p.firstSolved = new Date(c.date);
-  }
-
   const activityByDay = new Map();
-  for (const c of realCommits) {
-    const k = startOfDay(new Date(c.date)).getTime();
-    activityByDay.set(k, (activityByDay.get(k) || 0) + 1);
+  for (const c of realCommits.slice().reverse()) {
+    const when = new Date(c.date);
+    const day = startOfDay(when).getTime();
+    if (c.files) {
+      const subs = c.files.filter(f => /\/submission[^/]*$/i.test(f));
+      activityByDay.set(day, (activityByDay.get(day) || 0) + subs.length);
+      for (const f of subs) {
+        const parts = f.split("/");
+        const prob = bySlug.get(parts[parts.length - 2]);
+        if (prob && !prob.firstSolved) prob.firstSolved = when;
+      }
+    } else {
+      activityByDay.set(day, (activityByDay.get(day) || 0) + 1);
+      const m = c.msg.toLowerCase();
+      const hit = nameIndex.find(x => x.keys.some(k => m.includes(k)));
+      if (hit && !hit.p.firstSolved) hit.p.firstSolved = when;
+    }
   }
 
   const solved = problems.filter(p => p.solved);

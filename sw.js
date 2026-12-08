@@ -1,6 +1,6 @@
 // Offline support. Pages and data: network first (so new solves show up), cache as backup.
 // Fonts and the doodle library: cache first.
-const CACHE = "skills-ready-v1";
+const CACHE = "skills-ready-v2";
 const SHELL = [
   "./", "index.html", "problem-solver.html", "ai-proficiency.html",
   "assets/doodle.css", "assets/common.js", "data/goals.json", "data/neetcode150.json",
