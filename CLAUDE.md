@@ -14,6 +14,9 @@ More goals may come: `nextGoals` in `data/goals.json` + a card on `index.html`.
 - Weekdays alternate between NeetCode and AI. **Week A** starts Mon Dec 7, 2026: Mon NeetCode, Tue AI, Wed NeetCode,
   Thu AI, Fri NeetCode. **Week B** swaps the weekdays. **Saturday = NeetCode (~4 hrs), Sunday = AI project (~4-5 hrs).**
 - NeetCode day = 2 problems from the current category (roadmap order). Weekly target: 10 problems.
+- AI days follow the course: **one course week = two calendar weeks** (5 lessons on the AI weekdays + 2 project Sundays),
+  Dec 8, 2026 → Mar 28, 2027. The exact dates are `ai.course.weeks[].lessons` / `.sundays` in `data/goals.json` and must
+  match `PLAN.md` in `nepali234/ai-engineer-8wk`. If the plan moves, update both. `aiPlanFor()` shows the lesson for a day.
 - All of this is data in `data/goals.json → rotation`; the logic is `dayPlan()` in `assets/common.js`.
 
 ## Files

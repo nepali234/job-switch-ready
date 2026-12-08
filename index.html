@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skills Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/doodle.css?v=6">
+<link rel="stylesheet" href="assets/doodle.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <style>
   :root { --nc: #f08c00; --nc-soft: #fde7c7; --ai: #2457c5; --ai-soft: #dbe5fb; }
@@ -219,7 +219,7 @@
   <div class="footer" id="footer"></div>
 </div>
 
-<script src="assets/common.js?v=6"></script>
+<script src="assets/common.js?v=7"></script>
 <script>
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 let GOALS, NC150;
@@ -251,11 +251,11 @@ async function render() {
       ? `Current category: ${currentCat.name} (${currentCat.solved}/${currentCat.total})` + (t.solves ? ` · solved today: ${t.solves}` : "")
       : "All 150 done: keep solving";
   } else {
-    const wk = course.weeks[course.currentWeek - 1];
-    taskEl.textContent = plan.weekend ? "🤖 AI project, about 4-5 hrs" : "🤖 AI lesson";
-    document.getElementById("nowSub").textContent = plan.weekend
-      ? "Weekend project: policy-docs support bot"
-      : `Week ${course.currentWeek}: ${wk.subskill}`;
+    const ap = aiPlanFor(goals, today);
+    taskEl.textContent = plan.weekend ? "🤖 AI project, about 4-5 hrs" : "🤖 AI lesson" + (ap ? ` ${ap.n} of ${ap.of}` : "");
+    document.getElementById("nowSub").textContent = ap
+      ? `Course week ${ap.week.n}: ${ap.week.subskill} · ${ap.title}`
+      : "AI course";
   }
   const btn = document.getElementById("nowBtn");
   const todayDone = t.state === "done";
@@ -291,13 +291,16 @@ async function render() {
     const s = wkStatus[i];
     if (!s.plan) return `<div class="wd future" style="opacity:.35"><div class="dn">${DOW[i]}</div><div class="dd">${fmtShort(d)}</div><div class="k">not started</div></div>`;
     const k = s.plan.kind === "neetcode" ? "nc" : "ai";
-    const label = s.plan.kind === "neetcode" ? (s.plan.weekend ? "NeetCode<br>~4 hrs" : "NeetCode<br>2 problems") : (s.plan.weekend ? "AI project<br>~4-5 hrs" : "AI<br>lesson");
+    const ap = s.plan.kind === "ai" ? aiPlanFor(goals, d) : null;
+    const label = s.plan.kind === "neetcode" ? (s.plan.weekend ? "NeetCode<br>~4 hrs" : "NeetCode<br>2 problems")
+      : ap ? (ap.kind === "project" ? `AI project<br>wk ${ap.week.n}` : `AI lesson ${ap.n}<br>wk ${ap.week.n}`)
+      : (s.plan.weekend ? "AI project<br>~4-5 hrs" : "AI<br>lesson");
     const st = s.state === "done" ? "✓ done" : s.state === "missed" ? "✗ missed" : s.state === "today" ? "today" : "";
     const isToday = d.getTime() === today.getTime();
     const tappable = d <= today;
     return `<div class="wd ${k} ${s.state} ${isToday ? "today" : ""}" ${tappable ? `data-iso="${s.iso}" data-done="${s.state === "done" ? 1 : 0}"` : ""}>
       <div class="dn">${DOW[i]}</div><div class="dd">${fmtShort(d)}</div>
-      <div class="k">${icon(s.plan.kind)} ${label}</div><div class="st">${st}</div></div>`;
+      <div class="k" title="${ap ? esc(ap.title) : ""}">${icon(s.plan.kind)} ${label}</div><div class="st">${st}</div></div>`;
   }).join("");
 
   // ---------- THE YEAR ----------
@@ -330,7 +333,8 @@ async function render() {
       }
       if (d.getTime() === today.getTime()) cls += " today";
       if (ms) cls += ms.special ? " special" : " ms";
-      const tip = `${fmtDate(d)}${s.plan ? " · " + (s.plan.kind === "neetcode" ? "NeetCode" : "AI") + " day · " + s.state : ""}${ms ? " · " + ms.icon + " " + ms.label : ""}`;
+      const ap = s.plan && s.plan.kind === "ai" ? aiPlanFor(goals, d) : null;
+      const tip = `${fmtDate(d)}${s.plan ? " · " + (s.plan.kind === "neetcode" ? "NeetCode" : ap ? `AI ${ap.kind === "project" ? "project" : "lesson " + ap.n}, course week ${ap.week.n}` : "AI") + " · " + s.state : ""}${ap ? " · " + ap.title : ""}${ms ? " · " + ms.icon + " " + ms.label : ""}`;
       cells += `<div class="${cls}" ${ms ? `data-icon="${ms.icon}"` : ""} ${s.plan && d <= today ? `data-iso="${iso}" data-done="${s.state === "done" ? 1 : 0}"` : ""} title="${esc(tip)}"><span>${day}</span></div>`;
     }
     const label = m.toLocaleDateString(undefined, { month: "short", year: "numeric" });
@@ -359,7 +363,7 @@ async function render() {
   Object.assign(document.getElementById("g2bar").dataset, { frac: aiFrac, color: "#2457c5" });
   const lastPr = goals.ai.prs.length ? goals.ai.prs[goals.ai.prs.length - 1] : null;
   document.getElementById("g2list").innerHTML = `
-    <li>course: week ${course.currentWeek} of ${course.weeks.length} · ${esc(course.weeks[course.currentWeek - 1].subskill)}</li>
+    <li>course: week ${course.currentWeek} of ${course.weeks.length} · ${esc(course.weeks[course.currentWeek - 1].subskill)}${(() => { const pw = aiWeekFor(goals, today); return pw && pw.n !== course.currentWeek ? ` <span class="note" style="font-size:18px">(plan says week ${pw.n})</span>` : ""; })()}</li>
     <li>agent PRs last logged week: ${lastPr ? lastPr.count : "—"} / ${goals.ai.prGoalPerWeek}</li>
     <li>AI wins logged: ${goals.ai.wins.length}</li>`;
   document.getElementById("g1num").textContent = `${nc.solved} / ${nc.total}`;

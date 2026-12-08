@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skills Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/doodle.css?v=6">
+<link rel="stylesheet" href="assets/doodle.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <style>
   .hero { display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; margin-top: 18px; }
@@ -70,7 +70,7 @@
   <div class="footer">Data: <code>data/goals.json</code> in this repo · edit it on GitHub, or ask Claude to update it after a lesson.</div>
 </div>
 
-<script src="assets/common.js?v=6"></script>
+<script src="assets/common.js?v=7"></script>
 <script>
 let GOALS;
 function render() {
@@ -82,15 +82,22 @@ function render() {
   mb.dataset.frac = frac; mb.dataset.color = "#2457c5";
 
   document.getElementById("courseTitle").textContent = c.name + ` (${c.weeksDone.length}/${c.weeks.length} weeks done)`;
-  document.getElementById("datesNote").textContent = c._datesNote || "";
+  document.getElementById("datesNote").textContent = "One course week = two calendar weeks: 5 lessons on AI weekdays + 2 project Sundays. Same dates as PLAN.md in the course repo.";
+  const today = startOfDay(new Date());
+  const planWeek = aiWeekFor(GOALS, today);
   document.getElementById("weeks").innerHTML = c.weeks.map((w, i) => {
     const done = c.weeksDone.includes(w.n);
-    const now = !done && w.n === c.currentWeek;
-    const status = done ? '<span class="pill done">done ✓</span>' : now ? '<span class="pill now">now</span>' : '<span class="pill">upcoming</span>';
+    const lastDay = parseDate((w.sundays || [])[1] || w.lessons[w.lessons.length - 1]);
+    const now = !done && planWeek && planWeek.n === w.n;
+    const behind = !done && lastDay < today;
+    const status = done ? '<span class="pill done">done ✓</span>' : now ? '<span class="pill now">now</span>'
+      : behind ? '<span class="pill hard">behind</span>' : '<span class="pill">upcoming</span>';
     return `<div class="box week ${i % 2 ? "alt" : ""} ${done ? "done" : now ? "now" : ""}">
       <div class="wk">week ${w.n} · ${esc(w.dates)}</div>
       <h3>${esc(w.subskill)}</h3>
       <div style="margin:4px 0">${status}</div>
+      <div class="small">lessons: ${(w.lessons || []).map(x => fmtShort(parseDate(x))).join(", ")}</div>
+      <div class="small">project Sundays: ${(w.sundays || []).map(x => fmtShort(parseDate(x))).join(", ")}</div>
       <div class="small muted">project: ${esc(w.project)}</div>
     </div>`;
   }).join("");

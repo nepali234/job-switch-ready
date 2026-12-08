@@ -56,6 +56,29 @@ function dayPlan(goals, date) {
   return { kind, week, weekend, text };
 }
 
+// Which AI course lesson / project Sunday falls on a date (from ai.course.weeks[].lessons / sundays).
+function aiPlanFor(goals, date) {
+  const iso = todayISO(date);
+  for (const w of goals.ai.course.weeks) {
+    const li = (w.lessons || []).indexOf(iso);
+    if (li >= 0) return { week: w, kind: "lesson", n: li + 1, of: w.lessons.length,
+      title: (w.lessonTitles || [])[li] || w.subskill };
+    const si = (w.sundays || []).indexOf(iso);
+    if (si >= 0) return { week: w, kind: "project", n: si + 1, of: w.sundays.length,
+      title: (w.sundayTasks || [])[si] || ("Project: " + w.project) };
+  }
+  return null;
+}
+// The course week whose two calendar weeks contain a date.
+function aiWeekFor(goals, date) {
+  const d = startOfDay(date);
+  return goals.ai.course.weeks.find(w => {
+    const first = parseDate((w.lessons || [])[0] || goals.ai.course.start);
+    const from = mondayOf(first), to = addDays(from, 13);
+    return d >= from && d <= to;
+  }) || null;
+}
+
 function todayFocus(goals, now = new Date()) {
   const p = dayPlan(goals, now) || dayPlan(goals, parseDate(goals.started));
   return { ...p, text: (p.kind === "neetcode" ? "NeetCode day: " : "AI day: ") + p.text.replace(/^(NeetCode|AI course): /, "") };

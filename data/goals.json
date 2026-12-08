@@ -34,19 +34,24 @@
       "special": true
     },
     {
+      "date": "2027-01-31",
+      "label": "AI course halfway: Agents & tool use done",
+      "icon": "🤖"
+    },
+    {
       "date": "2027-02-14",
       "label": "NeetCode interview-ready: 92 problems (target)",
       "icon": "🧩"
     },
     {
-      "date": "2027-03-14",
-      "label": "AI course done (target, at the rotation pace)",
-      "icon": "🤖"
-    },
-    {
       "date": "2027-03-21",
       "label": "All of NeetCode 150 (target)",
       "icon": "🏁"
+    },
+    {
+      "date": "2027-03-28",
+      "label": "AI course done: all 8 course weeks",
+      "icon": "🎓"
     },
     {
       "date": "2027-03-31",
@@ -69,60 +74,158 @@
     "label": "AI Proficiency",
     "tagline": "number 1 AI user in my company",
     "course": {
-      "name": "AI Engineer in 8 Weeks",
+      "name": "AI Engineer in 8 course weeks",
       "currentWeek": 1,
       "weeksDone": [],
       "weeks": [
         {
           "n": 1,
-          "dates": "Dec 7-13",
+          "dates": "Dec 7 - Dec 20",
           "subskill": "LLM fundamentals",
-          "project": "Call a model raw and break it on purpose"
+          "project": "Call a model raw and break it on purpose",
+          "lessons": [
+            "2026-12-08",
+            "2026-12-10",
+            "2026-12-14",
+            "2026-12-16",
+            "2026-12-18"
+          ],
+          "sundays": [
+            "2026-12-13",
+            "2026-12-20"
+          ],
+          "lessonTitles": [
+            "How did \"guess the next word\" become ChatGPT?",
+            "How does a pile of numbers learn from guessing wrong?",
+            "What happens between my text and the next-token probabilities?",
+            "How does a word know what the other words mean for it?",
+            "How does a base model become an assistant?"
+          ],
+          "sundayTasks": [
+            "Project part 1: call a model raw, read the streamed reply, count tokens",
+            "Karpathy Deep Dive (first hour) + project part 2: break the model on purpose"
+          ]
         },
         {
           "n": 2,
-          "dates": "Dec 14-20",
+          "dates": "Dec 21 - Jan 3",
           "subskill": "Prompting & output",
-          "project": "Reliable JSON answers"
+          "project": "Reliable JSON answers",
+          "lessons": [
+            "2026-12-22",
+            "2026-12-24",
+            "2026-12-28",
+            "2026-12-30",
+            "2027-01-01"
+          ],
+          "sundays": [
+            "2026-12-27",
+            "2027-01-03"
+          ]
         },
         {
           "n": 3,
-          "dates": "Dec 21-27",
+          "dates": "Jan 4 - Jan 17",
           "subskill": "Embeddings & RAG",
-          "project": "Index the policy docs, answer from them"
+          "project": "Index the policy docs, answer from them",
+          "lessons": [
+            "2027-01-05",
+            "2027-01-07",
+            "2027-01-11",
+            "2027-01-13",
+            "2027-01-15"
+          ],
+          "sundays": [
+            "2027-01-10",
+            "2027-01-17"
+          ]
         },
         {
           "n": 4,
-          "dates": "Dec 28 - Jan 3",
+          "dates": "Jan 18 - Jan 31",
           "subskill": "Agents & tool use",
-          "project": "Add tools (order lookup, escalate ticket)"
+          "project": "Add tools (order lookup, escalate ticket)",
+          "lessons": [
+            "2027-01-19",
+            "2027-01-21",
+            "2027-01-25",
+            "2027-01-27",
+            "2027-01-29"
+          ],
+          "sundays": [
+            "2027-01-24",
+            "2027-01-31"
+          ]
         },
         {
           "n": 5,
-          "dates": "Jan 4-10",
+          "dates": "Feb 1 - Feb 14",
           "subskill": "Evals",
-          "project": "Test set + scoring script"
+          "project": "Test set + scoring script",
+          "lessons": [
+            "2027-02-02",
+            "2027-02-04",
+            "2027-02-08",
+            "2027-02-10",
+            "2027-02-12"
+          ],
+          "sundays": [
+            "2027-02-07",
+            "2027-02-14"
+          ]
         },
         {
           "n": 6,
-          "dates": "Jan 11-17",
+          "dates": "Feb 15 - Feb 28",
           "subskill": "Fine-tuning",
-          "project": "Fine-tune vs RAG decision, with evidence"
+          "project": "Fine-tune vs RAG decision, with evidence",
+          "lessons": [
+            "2027-02-16",
+            "2027-02-18",
+            "2027-02-22",
+            "2027-02-24",
+            "2027-02-26"
+          ],
+          "sundays": [
+            "2027-02-21",
+            "2027-02-28"
+          ]
         },
         {
           "n": 7,
-          "dates": "Jan 18-24",
+          "dates": "Mar 1 - Mar 14",
           "subskill": "Production",
-          "project": "Caching, cost/latency tracking, guardrails"
+          "project": "Caching, cost/latency tracking, guardrails",
+          "lessons": [
+            "2027-03-02",
+            "2027-03-04",
+            "2027-03-08",
+            "2027-03-10",
+            "2027-03-12"
+          ],
+          "sundays": [
+            "2027-03-07",
+            "2027-03-14"
+          ]
         },
         {
           "n": 8,
-          "dates": "Jan 25-31",
+          "dates": "Mar 15 - Mar 28",
           "subskill": "AI system design",
-          "project": "Mock interviews + final assessment"
+          "project": "Mock interviews + final assessment",
+          "lessons": [
+            "2027-03-16",
+            "2027-03-18",
+            "2027-03-22",
+            "2027-03-24",
+            "2027-03-26"
+          ],
+          "sundays": [
+            "2027-03-21",
+            "2027-03-28"
+          ]
         }
       ],
-      "_datesNote": "Planned dates. With the NeetCode/AI rotation the course runs slower, so dates are a guide, not a deadline.",
       "skills": [
         {
           "name": "LLM fundamentals",
@@ -157,7 +260,9 @@
           "level": null
         }
       ],
-      "skillTarget": 4
+      "skillTarget": 4,
+      "start": "2026-12-08",
+      "_note": "Same dates as PLAN.md in nepali234/ai-engineer-8wk. One course week = two calendar weeks: 5 lessons (AI weekdays) + 2 project Sundays. Keep both in sync."
     },
     "prGoalPerWeek": 100,
     "_prsNote": "PRs merged with coding agents, per week. Add one row per week: { \"week\": \"YYYY-MM-DD (Monday)\", \"count\": 0 }",
