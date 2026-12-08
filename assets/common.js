@@ -61,20 +61,198 @@ function todayFocus(goals, now = new Date()) {
   return { ...p, text: (p.kind === "neetcode" ? "NeetCode day: " : "AI day: ") + p.text.replace(/^(NeetCode|AI course): /, "") };
 }
 
-// ---- Days done ----
-// data/days.json holds days saved in the repo; clicks on the calendar are kept in this browser on top.
-// A NeetCode day also counts as done when a problem was marked solved that day.
+// ---- Saved state ----
+// The truth lives in the repo: data/solved.json (NeetCode ticks) and data/days.json (days done).
+// A click is written to this browser first (instant), then saved to the repo through the GitHub API
+// when saving is connected (a fine-grained token for this one repo, kept in this browser only).
+// Local entries the published copy already has are dropped on load, so nothing piles up.
+const REPO = "nepali234/job-switch-ready";
 const DAYS_KEY = "days-done";
-function localDays() { try { return JSON.parse(localStorage.getItem(DAYS_KEY) || "{}"); } catch (e) { return {}; } }
-function setDay(iso, done) {
-  const m = localDays(); m[iso] = done;
-  try { localStorage.setItem(DAYS_KEY, JSON.stringify(m)); } catch (e) {}
+const MARKS_KEY = "solved-marks";
+const TOKEN_KEY = "gh-token";
+const UNSYNCED_KEY = "unsynced";
+
+function todayISO(d = new Date()) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
+function readLS(k) { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } }
+function writeLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function localDays() { return readLS(DAYS_KEY); }
+function localMarks() { return readLS(MARKS_KEY); }
+
+function setDay(iso, done) {
+  const m = localDays(); m[iso] = done; writeLS(DAYS_KEY, m); changed();
+}
+function setMark(slug, date) {
+  // date = "YYYY-MM-DD" to mark solved, null to unmark
+  const m = localMarks(); m[slug] = date; writeLS(MARKS_KEY, m); changed();
+}
+
 async function loadDays() {
   let saved = { days: {} };
   try { saved = await loadJSON("data/days.json"); } catch (e) {}
-  return { ...(saved.days || {}), ...localDays() };
+  const base = saved.days || {};
+  const local = localDays();
+  for (const k of Object.keys(local)) if (base[k] === local[k]) delete local[k]; // already published
+  writeLS(DAYS_KEY, local);
+  return { ...base, ...local };
 }
+
+async function loadProgress(nc150) {
+  let saved = { solved: {}, extra: [] };
+  try { saved = await loadJSON("data/solved.json"); } catch (e) {}
+  const merged = { ...(saved.solved || {}) };
+  const local = localMarks();
+  for (const [slug, date] of Object.entries(local)) {
+    if ((date === null && !(slug in merged)) || merged[slug] === date) { delete local[slug]; continue; } // already published
+    if (date === null) delete merged[slug]; else merged[slug] = date;
+  }
+  writeLS(MARKS_KEY, local);
+  return analyzeProgress(nc150, merged, saved.extra || [], Object.keys(local).length);
+}
+
+// --- GitHub saving ---
+function ghToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function isUnsynced() { try { return localStorage.getItem(UNSYNCED_KEY) === "1"; } catch (e) { return false; } }
+function setUnsynced(v) { try { localStorage.setItem(UNSYNCED_KEY, v ? "1" : "0"); } catch (e) {} }
+const b64enc = str => btoa(unescape(encodeURIComponent(str)));
+const b64dec = b64 => decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
+
+async function ghApi(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+    ...opts, cache: "no-store",
+    headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${ghToken()}`, ...(opts.headers || {}) },
+  });
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error("GitHub refused the token (expired, or missing Contents: write on this repo)"), { auth: true });
+  return r;
+}
+async function ghRead(file) {
+  const r = await ghApi(`contents/${file}?ref=main`);
+  if (r.status === 404) return { sha: null, data: null };
+  if (!r.ok) throw new Error("GitHub read failed: " + r.status);
+  const j = await r.json();
+  return { sha: j.sha, data: JSON.parse(b64dec(j.content)) };
+}
+async function ghWrite(file, data, sha, message) {
+  const r = await ghApi(`contents/${file}`, {
+    method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, content: b64enc(JSON.stringify(data, null, 2) + "\n"), sha: sha || undefined, branch: "main" }),
+  });
+  if (r.status === 409 || r.status === 422) return false; // someone else wrote first: caller retries
+  if (!r.ok) throw new Error("GitHub save failed: " + r.status);
+  return true;
+}
+// Apply local changes onto the repo copy of one file; retry once if the file moved under us.
+async function pushFile(file, field, local, apply, summary) {
+  if (!Object.keys(local).length) return 0;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { sha, data } = await ghRead(file);
+    const doc = data || { [field]: {} };
+    doc[field] = doc[field] || {};
+    let n = 0;
+    for (const [k, v] of Object.entries(local)) n += apply(doc[field], k, v) ? 1 : 0;
+    if (!n) return 0;
+    if (await ghWrite(file, doc, sha, summary(n))) return n;
+  }
+  throw new Error("GitHub save conflicted twice; will retry");
+}
+
+let _syncTimer = null, _syncing = false;
+function changed() {
+  setUnsynced(true);
+  updateSaveWidget();
+  if (ghToken()) { clearTimeout(_syncTimer); _syncTimer = setTimeout(syncNow, 1500); }
+}
+async function syncNow() {
+  if (!ghToken() || _syncing) return;
+  _syncing = true; updateSaveWidget("saving");
+  try {
+    await pushFile("data/solved.json", "solved", localMarks(), (o, k, v) => {
+      if (v === null) { if (k in o) { delete o[k]; return true; } return false; }
+      if (o[k] === v) return false; o[k] = v; return true;
+    }, n => `Tracker: ${n} NeetCode tick${n > 1 ? "s" : ""} (${todayISO()})`);
+    await pushFile("data/days.json", "days", localDays(), (o, k, v) => {
+      if (o[k] === v) return false; o[k] = v; return true;
+    }, n => `Tracker: ${n} day${n > 1 ? "s" : ""} marked (${todayISO()})`);
+    setUnsynced(false);
+    try { localStorage.setItem("last-saved", String(Date.now())); } catch (e) {}
+    updateSaveWidget();
+  } catch (e) {
+    updateSaveWidget("error", e.message);
+  } finally { _syncing = false; }
+}
+
+// --- the little save-status note in the corner, plus the one-time setup box ---
+function updateSaveWidget(mode, msg) {
+  const el = document.getElementById("save-pill");
+  if (!el) return;
+  let text, cls;
+  if (mode === "saving") { text = "⟳ saving to GitHub…"; cls = ""; }
+  else if (mode === "error") { text = "⚠ not saved: " + msg + " (tap)"; cls = "warn"; }
+  else if (!ghToken()) { text = isUnsynced() ? "● saved on this device only · tap to set up saving" : "○ saving not set up · tap"; cls = isUnsynced() ? "warn" : ""; }
+  else if (isUnsynced()) { text = "● unsaved changes · tap to save"; cls = "warn"; }
+  else { text = "✓ saved to GitHub"; cls = "ok"; }
+  el.textContent = text; el.className = "save-pill " + cls;
+}
+function initSaveWidget() {
+  if (document.getElementById("save-pill")) return;
+  const pill = document.createElement("button");
+  pill.id = "save-pill"; pill.className = "save-pill";
+  pill.onclick = () => (ghToken() && isUnsynced() ? syncNow() : openSaveSetup());
+  document.body.appendChild(pill);
+  updateSaveWidget();
+  if (ghToken() && isUnsynced()) syncNow();
+}
+function openSaveSetup() {
+  let dlg = document.getElementById("save-setup");
+  if (!dlg) {
+    dlg = document.createElement("div");
+    dlg.id = "save-setup";
+    const link = "https://github.com/settings/personal-access-tokens/new?name=job-switch-ready%20tracker&description=Lets%20the%20tracker%20page%20save%20ticks&target_name=nepali234&expires_in=366&contents=write";
+    dlg.innerHTML = `<div class="box save-box">
+      <h3>Save ticks to GitHub</h3>
+      <p class="small">So every device sees the same progress. One time, about a minute:</p>
+      <ol class="small">
+        <li>Open <a href="${link}" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+        <li>Repository access: <b>Only select repositories → job-switch-ready</b>.</li>
+        <li>Permissions: <b>Contents → Read and write</b>. Nothing else.</li>
+        <li>Generate, copy it, paste it here:</li>
+      </ol>
+      <input id="tok" type="password" placeholder="github_pat_…" autocomplete="off">
+      <div class="row"><button class="doodle" id="tokSave">connect</button>
+        <button class="doodle" id="tokClose">close</button>
+        ${ghToken() ? '<button class="doodle" id="tokForget">disconnect</button>' : ""}</div>
+      <p class="small muted" id="tokMsg">The token stays in this browser only and can only write this one repo.</p>
+    </div>`;
+    document.body.appendChild(dlg);
+    dlg.querySelector("#tokClose").onclick = () => dlg.remove();
+    const f = dlg.querySelector("#tokForget");
+    if (f) f.onclick = () => { localStorage.removeItem(TOKEN_KEY); dlg.remove(); updateSaveWidget(); };
+    dlg.querySelector("#tokSave").onclick = async () => {
+      const v = dlg.querySelector("#tok").value.trim();
+      const msg = dlg.querySelector("#tokMsg");
+      if (!v) return;
+      localStorage.setItem(TOKEN_KEY, v);
+      msg.textContent = "checking…";
+      try {
+        const r = await ghApi("contents/data/days.json?ref=main");
+        if (!r.ok) throw new Error("GitHub said " + r.status);
+        msg.textContent = "connected ✓";
+        setUnsynced(true);
+        await syncNow();
+        setTimeout(() => dlg.remove(), 700);
+      } catch (e) {
+        localStorage.removeItem(TOKEN_KEY);
+        msg.textContent = "That didn't work: " + e.message;
+        updateSaveWidget();
+      }
+    };
+  }
+}
+document.addEventListener("DOMContentLoaded", initSaveWidget);
+
+// ---- The schedule's status for one day ----
+// A NeetCode day also counts as done when a problem was marked solved that day.
 function dayStatus(goals, date, days, nc, now = new Date()) {
   const plan = dayPlan(goals, date);
   if (!plan) return { plan: null, state: "before" };
@@ -87,37 +265,7 @@ function dayStatus(goals, date, days, nc, now = new Date()) {
   return { plan, state, solves, iso };
 }
 
-// ---- NeetCode progress: marked by hand ----
-// data/solved.json holds marks saved in the repo (Claude can fill these from your NeetCode page).
-// Ticks you make on the page are kept in this browser and laid on top.
-const MARKS_KEY = "solved-marks";
-
-function todayISO(d = new Date()) {
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-
-function localMarks() {
-  try { return JSON.parse(localStorage.getItem(MARKS_KEY) || "{}"); } catch (e) { return {}; }
-}
-
-function setMark(slug, date) {
-  // date = "YYYY-MM-DD" to mark solved, null to unmark
-  const m = localMarks();
-  m[slug] = date;
-  try { localStorage.setItem(MARKS_KEY, JSON.stringify(m)); } catch (e) {}
-}
-
-async function loadProgress(nc150) {
-  let saved = { solved: {}, extra: [] };
-  try { saved = await loadJSON("data/solved.json"); } catch (e) {}
-  const merged = { ...(saved.solved || {}) };
-  const local = localMarks();
-  for (const [slug, date] of Object.entries(local)) {
-    if (date === null) delete merged[slug]; else merged[slug] = date;
-  }
-  return analyzeProgress(nc150, merged, saved.extra || [], Object.keys(local).length);
-}
-
+// ---- NeetCode progress ----
 function analyzeProgress(nc150, marks, extra, localCount) {
   const problems = [];
   for (const cat of nc150.categories) {

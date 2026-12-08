@@ -7,9 +7,11 @@ A doodle-style tracker for my yearly goals, hosted on GitHub Pages.
 2. **AI Proficiency** (`ai-proficiency.html`): number 1 AI user in my company. Course progress, skill map,
    agent PRs per week and AI wins, all from `data/goals.json`.
 
+For agents: see [CLAUDE.md](CLAUDE.md).
+
 ## Updating
-- NeetCode: tick the box on the Top Problem Solver page after a problem is accepted. To put marks on every device,
-  add them to `data/solved.json` (slug -> date), or ask Claude to copy them from your NeetCode page.
+- NeetCode: tick the box on the Top Problem Solver page after a problem is accepted. Days: tap a day on the homepage.
+  With saving connected (corner note → set up once), every tick and tap is saved to `data/solved.json` / `data/days.json`.
 - AI: edit `data/goals.json` (`currentWeek`, `weeksDone`, `skills[].level`, `prs`, `wins`).
 - New goal: add it to `nextGoals` in `data/goals.json` and a card on `index.html`.
 

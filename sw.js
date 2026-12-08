@@ -1,6 +1,6 @@
 // Offline support. Pages and data: network first (so new solves show up), cache as backup.
 // Fonts and the doodle library: cache first.
-const CACHE = "skills-ready-v5";
+const CACHE = "skills-ready-v6";
 const SHELL = [
   "./", "index.html", "problem-solver.html", "ai-proficiency.html",
   "assets/doodle.css", "assets/common.js", "data/goals.json", "data/neetcode150.json", "data/solved.json", "data/days.json",
@@ -20,6 +20,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
+
+  if (url.hostname === "api.github.com") return; // saving goes straight to GitHub
 
   const staticCdn = /fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/.test(url.hostname);
   if (staticCdn) {

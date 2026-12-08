@@ -160,3 +160,18 @@ ul.plain li { padding: 3px 0; }
   h1 { font-size: 46px; }
   .big-number { font-size: 68px; }
 }
+
+/* save status + setup */
+.save-pill {
+  position: fixed; right: 14px; bottom: 14px; z-index: 50;
+  font-family: "Patrick Hand", cursive; font-size: 15px; cursor: pointer;
+  background: #fff; border: 2px solid var(--ink); border-radius: var(--wobble); padding: 3px 12px;
+  box-shadow: 2px 3px 0 rgba(0,0,0,.12);
+}
+.save-pill.ok { border-color: var(--green); color: var(--green); }
+.save-pill.warn { background: #fff8d6; border-color: var(--red); color: var(--red); }
+#save-setup { position: fixed; inset: 0; z-index: 60; background: rgba(253,251,243,.85); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.save-box { max-width: 460px; width: 100%; background: #fff; }
+.save-box ol { padding-left: 20px; }
+.save-box input { width: 100%; font: inherit; font-size: 16px; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; }
+.save-box .row { display: flex; gap: 10px; flex-wrap: wrap; }

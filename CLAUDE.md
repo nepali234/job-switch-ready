@@ -1,0 +1,67 @@
+# Job Switching Skills Ready: notes for any agent working here
+
+Sayuj's yearly-goals tracker. A hand-drawn ("doodle") static site on GitHub Pages:
+**https://nepali234.github.io/job-switch-ready/** (installable as an app; works offline).
+Started Dec 7, 2026. Sayuj wants to see *what's at stake right now* and a calendar of boxes he can fill in.
+
+## The goals (as he named them)
+1. **Top Problem Solver**: keeps going all year. NeetCode 150 first, then keep solving.
+2. **AI Proficiency**: "number 1 AI user in my company". His 8-week AI course (repo `nepali234/ai-engineer-8wk`),
+   agent PRs merged per week (goal 100/week), and AI wins.
+More goals may come: `nextGoals` in `data/goals.json` + a card on `index.html`.
+
+## The schedule (shown on the homepage)
+- Weekdays alternate between NeetCode and AI. **Week A** starts Mon Dec 7, 2026: Mon NeetCode, Tue AI, Wed NeetCode,
+  Thu AI, Fri NeetCode. **Week B** swaps the weekdays. **Saturday = NeetCode (~4 hrs), Sunday = AI project (~4-5 hrs).**
+- NeetCode day = 2 problems from the current category (roadmap order). Weekly target: 10 problems.
+- All of this is data in `data/goals.json → rotation`; the logic is `dayPlan()` in `assets/common.js`.
+
+## Files
+| File | What it is |
+|---|---|
+| `index.html` | Homepage: today's job + this week's numbers, the week strip, the full-year calendar (Jan 1 has its own ★ card), milestones, goal cards |
+| `problem-solver.html` | Tick boxes for all 150 NeetCode problems, weekly chart, year heatmap |
+| `ai-proficiency.html` | AI course weeks, skill map, agent-PR chart, AI wins |
+| `assets/common.js` | All shared logic: schedule, saving, progress math, rough.js drawing |
+| `assets/doodle.css` | The notebook look (Caveat + Patrick Hand fonts, wobbly borders) |
+| `data/goals.json` | Goals, rotation, calendar range, **milestones**, AI course/skills/PRs/wins |
+| `data/solved.json` | NeetCode problems solved: `"solved": { "<neetcode-slug>": "YYYY-MM-DD" }`, plus `extra` for problems beyond the 150 |
+| `data/days.json` | Scheduled days marked done: `"days": { "YYYY-MM-DD": true/false }` (`false` = explicitly not done) |
+| `data/neetcode150.json` | The official NeetCode 150 list in roadmap order, with NeetCode's own slugs (pulled from neetcode.io, Dec 2026) |
+| `sw.js`, `manifest.webmanifest`, `assets/icons/` | Installable-app bits |
+
+## How state is saved (important)
+- **The repo is the source of truth**: `data/solved.json` and `data/days.json`.
+- A tick or day tap on the page is written to the browser (`localStorage`) instantly, then saved to the repo through
+  the GitHub API **if saving is connected** (a fine-grained token Sayuj pasted into the page; it lives only in his browser,
+  scoped to this repo, Contents read/write). A note in the bottom-right corner shows "✓ saved to GitHub" or what's pending.
+- Each save is a commit like `Tracker: 1 NeetCode tick (2026-12-08)`. **Pull before you edit anything**, or you'll
+  conflict with his clicks.
+- Local entries that the published copy already has are dropped on load, so the browser copy never drifts.
+- **Do not** bring back NeetCode's GitHub Sync (`neetcode-submissions`). He rejected it: it pushed failed attempts too
+  and cluttered his GitHub. NeetCode progress is ticked by hand.
+
+## Common jobs
+- **"Update my NeetCode progress"**: look at his NeetCode page in Chrome (computer use, read-only view: the roadmap
+  side panel shows a green check per solved problem). Add each newly solved problem to `data/solved.json` with the date
+  he solved it (today if unsure; ask if it matters). Use the slug from `data/neetcode150.json` (NeetCode's slugs,
+  e.g. `duplicate-integer`, not LeetCode's `contains-duplicate`).
+- **After an AI course lesson** (the `ai-engineer-8wk` repo's CLAUDE.md sends you here): in `data/goals.json → ai.course`
+  set `currentWeek`, `weeksDone`, and `skills[].level` to match that repo's `STATE.md`; mark the day done in
+  `data/days.json` (`"YYYY-MM-DD": true`).
+- **Log agent PRs**: append `{ "week": "<Monday YYYY-MM-DD>", "count": N }` to `ai.prs`.
+- **Log an AI win**: add `{ "date", "title", "note" }` to the top of `ai.wins`.
+- **Add or move a milestone**: edit `milestones` in `data/goals.json` (`date`, `label`, `icon`, `special: true` for a
+  big one like Jan 1). They show on the calendar and in the countdown list automatically.
+- **Change the schedule**: edit `rotation`; never hard-code days in the HTML.
+
+## Rules for changes
+- Keep the doodle style and keep it simple. Sayuj likes simple explanations and dislikes clutter.
+- After changing `assets/*.js|css`, bump the `?v=N` on the `<script>`/`<link>` tags in all three pages **and** the
+  `CACHE` name in `sw.js`, or installed copies keep old files.
+- Day math: use `addDays` / `daysBetween` / `mondayOf` (calendar-safe); never add `24*60*60*1000` (breaks on DST).
+- Validate JSON before committing (`python3 -m json.tool data/<file>.json`).
+- Test in a headless browser before pushing (serve the folder, set timezone `America/Los_Angeles`, check the homepage,
+  a tick, and a day tap). The rough.js CDN may be blocked in a sandbox; serve a local copy in the test.
+- Pages deploys from `main` / root about a minute after a push. Check the live site after deploying.
+- Commit as Sayuj (`nepali234@users.noreply.github.com`) with a clear message.
