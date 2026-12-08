@@ -2,14 +2,14 @@
 
 A doodle-style tracker for my yearly goals, hosted on GitHub Pages.
 
-1. **Top Problem Solver** (`problem-solver.html`): keeps going all year. Reads my solves live from
-   [nepali234/neetcode-submissions](https://github.com/nepali234/neetcode-submissions) (NeetCode GitHub Sync)
-   and checks them against the NeetCode 150 (`data/neetcode150.json`).
+1. **Top Problem Solver** (`problem-solver.html`): keeps going all year. Tick problems off by hand against the
+   NeetCode 150 (`data/neetcode150.json`). Ticks live in the browser; `data/solved.json` holds marks saved in the repo.
 2. **AI Proficiency** (`ai-proficiency.html`): number 1 AI user in my company. Course progress, skill map,
    agent PRs per week and AI wins, all from `data/goals.json`.
 
 ## Updating
-- NeetCode: nothing to do. Solve on neetcode.io and the sync pushes it; the page picks it up (cached up to 10 min).
+- NeetCode: tick the box on the Top Problem Solver page after a problem is accepted. To put marks on every device,
+  add them to `data/solved.json` (slug -> date), or ask Claude to copy them from your NeetCode page.
 - AI: edit `data/goals.json` (`currentWeek`, `weeksDone`, `skills[].level`, `prs`, `wins`).
 - New goal: add it to `nextGoals` in `data/goals.json` and a card on `index.html`.
 

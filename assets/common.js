@@ -48,138 +48,74 @@ function todayFocus(goals, now = new Date()) {
   };
 }
 
-// ---- NeetCode GitHub sync ----
-const CACHE_MIN = 10;
+// ---- NeetCode progress: marked by hand ----
+// data/solved.json holds marks saved in the repo (Claude can fill these from your NeetCode page).
+// Ticks you make on the page are kept in this browser and laid on top.
+const MARKS_KEY = "solved-marks";
 
-async function gh(url) {
-  const r = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
-  if (r.status === 403 || r.status === 429) throw new Error("GitHub rate limit hit (60 reads/hour without sign-in). Showing the last saved numbers; try again later.");
-  if (!r.ok) throw new Error("GitHub said " + r.status + " for " + url);
-  return r.json();
+function todayISO(d = new Date()) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-async function fetchNeetcode(repo, { force = false } = {}) {
-  const key = "nc-sync-v2:" + repo;
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
-  if (!force && cached && Date.now() - cached.fetchedAt < CACHE_MIN * 60000) return withFiles({ ...cached, fromCache: true });
+function localMarks() {
+  try { return JSON.parse(localStorage.getItem(MARKS_KEY) || "{}"); } catch (e) { return {}; }
+}
 
-  try {
-    const commits = [];
-    let treeSha = null;
-    for (let page = 1; page <= 15; page++) {
-      const batch = await gh(`https://api.github.com/repos/${repo}/commits?per_page=100&page=${page}`);
-      if (page === 1 && batch.length) treeSha = batch[0].commit.tree.sha;
-      for (const c of batch) commits.push({ sha: c.sha, date: c.commit.author.date, msg: c.commit.message });
-      if (batch.length < 100) break;
-    }
-    let paths = [];
-    if (treeSha) {
-      const tree = await gh(`https://api.github.com/repos/${repo}/git/trees/${treeSha}?recursive=1`);
-      paths = tree.tree.filter(t => t.type === "blob").map(t => t.path);
-    }
-    // Which files each commit added. A commit never changes, so each one is looked up once and kept.
-    // (Bulk Sync puts many solves in one commit, so the message alone can't tell which problems were solved.)
-    let looked = 0;
-    for (const c of commits) {
-      if (/^initiali[sz]e/i.test(c.msg)) continue;
-      const fk = "nc-files:" + c.sha;
-      if (localStorage.getItem(fk) !== null) continue;
-      if (looked++ >= 40) break; // stay well under GitHub's 60 reads/hour; the rest load next time
-      const d = await gh(`https://api.github.com/repos/${repo}/commits/${c.sha}`);
-      const added = (d.files || []).filter(f => f.status !== "removed").map(f => f.filename);
-      try { localStorage.setItem(fk, JSON.stringify(added)); } catch (e) {}
-    }
-    const data = { commits, paths, fetchedAt: Date.now() };
-    try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
-    return withFiles(data);
-  } catch (err) {
-    if (cached) return withFiles({ ...cached, fromCache: true, warning: err.message });
-    throw err;
+function setMark(slug, date) {
+  // date = "YYYY-MM-DD" to mark solved, null to unmark
+  const m = localMarks();
+  m[slug] = date;
+  try { localStorage.setItem(MARKS_KEY, JSON.stringify(m)); } catch (e) {}
+}
+
+async function loadProgress(nc150) {
+  let saved = { solved: {}, extra: [] };
+  try { saved = await loadJSON("data/solved.json"); } catch (e) {}
+  const merged = { ...(saved.solved || {}) };
+  const local = localMarks();
+  for (const [slug, date] of Object.entries(local)) {
+    if (date === null) delete merged[slug]; else merged[slug] = date;
   }
+  return analyzeProgress(nc150, merged, saved.extra || [], Object.keys(local).length);
 }
 
-function withFiles(data) {
-  for (const c of data.commits) {
-    try { c.files = JSON.parse(localStorage.getItem("nc-files:" + c.sha) || "null"); } catch (e) { c.files = null; }
-  }
-  return data;
-}
-
-// Turn the raw sync into progress against the NeetCode 150.
-function analyzeNeetcode(nc150, raw) {
-  const bySlug = new Map();
+function analyzeProgress(nc150, marks, extra, localCount) {
   const problems = [];
   for (const cat of nc150.categories) {
     for (const p of cat.problems) {
-      const prob = { ...p, category: cat.name, solved: false, firstSolved: null, submissions: 0 };
-      problems.push(prob);
-      for (const s of [p.slug, ...(p.aliases || [])]) bySlug.set(s, prob);
+      const date = marks[p.slug] || (p.aliases || []).map(a => marks[a]).find(Boolean) || null;
+      problems.push({ ...p, category: cat.name, solved: !!date, firstSolved: date ? parseDate(date) : null });
     }
   }
-
-  // Which problems have a synced submission file
-  const otherSlugs = new Set();
-  for (const path of raw.paths) {
-    const parts = path.split("/");
-    if (parts.length < 3 || !/^submission/i.test(parts[parts.length - 1])) continue;
-    const slug = parts[parts.length - 2];
-    const prob = bySlug.get(slug);
-    if (prob) { prob.solved = true; prob.submissions++; }
-    else if (/algorithm/i.test(parts[0])) otherSlugs.add(slug);
-  }
-
-  // Dates: oldest commit first. Use the files each commit added; fall back to the message.
-  const realCommits = raw.commits.filter(c => !/^initiali[sz]e/i.test(c.msg));
-  const nameIndex = problems.map(p => ({ p, keys: [p.slug, ...(p.aliases || []), p.name.toLowerCase()] }));
   const activityByDay = new Map();
-  for (const c of realCommits.slice().reverse()) {
-    const when = new Date(c.date);
-    const day = startOfDay(when).getTime();
-    if (c.files) {
-      const subs = c.files.filter(f => /\/submission[^/]*$/i.test(f));
-      activityByDay.set(day, (activityByDay.get(day) || 0) + subs.length);
-      for (const f of subs) {
-        const parts = f.split("/");
-        const prob = bySlug.get(parts[parts.length - 2]);
-        if (prob && !prob.firstSolved) prob.firstSolved = when;
-      }
-    } else {
-      activityByDay.set(day, (activityByDay.get(day) || 0) + 1);
-      const m = c.msg.toLowerCase();
-      const hit = nameIndex.find(x => x.keys.some(k => m.includes(k)));
-      if (hit && !hit.p.firstSolved) hit.p.firstSolved = when;
-    }
-  }
+  const bump = d => { const k = startOfDay(d).getTime(); activityByDay.set(k, (activityByDay.get(k) || 0) + 1); };
+  problems.filter(p => p.firstSolved).forEach(p => bump(p.firstSolved));
+  extra.forEach(e => e.date && bump(parseDate(e.date)));
 
   const solved = problems.filter(p => p.solved);
   const byDiff = d => ({ solved: solved.filter(p => p.diff === d).length, total: problems.filter(p => p.diff === d).length });
-
   const cats = nc150.categories.map(c => {
     const ps = problems.filter(p => p.category === c.name);
     return { name: c.name, problems: ps, solved: ps.filter(p => p.solved).length, total: ps.length };
   });
-
+  const dates = [...activityByDay.keys()].sort((a, b) => b - a);
   return {
     problems, solved: solved.length, total: problems.length,
     easy: byDiff("Easy"), medium: byDiff("Medium"), hard: byDiff("Hard"),
-    cats, otherSolved: otherSlugs.size,
-    commits: realCommits, activityByDay,
-    datesKnown: problems.some(p => p.firstSolved),
-    lastSync: realCommits.length ? new Date(realCommits[0].date) : null,
+    cats, otherSolved: extra.length, extra, activityByDay, localCount,
+    lastSolve: dates.length ? new Date(dates[0]) : null,
   };
 }
 
-// New problems (or submissions, if commit messages can't be matched) per week.
+// New problems per week (by the day you marked them solved).
 function weeklyCounts(nc, weeks = 12, now = new Date()) {
   const thisMon = mondayOf(now);
   const out = [];
   for (let i = weeks - 1; i >= 0; i--) {
     const start = new Date(thisMon.getTime() - i * 7 * DAY);
     const end = new Date(start.getTime() + 7 * DAY);
-    let n;
-    if (nc.datesKnown) n = nc.problems.filter(p => p.firstSolved && p.firstSolved >= start && p.firstSolved < end).length;
-    else n = nc.commits.filter(c => { const d = new Date(c.date); return d >= start && d < end; }).length;
+    let n = 0;
+    for (const [k, v] of nc.activityByDay) if (k >= start.getTime() && k < end.getTime()) n += v;
     out.push({ start, n });
   }
   return out;

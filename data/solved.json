@@ -1,0 +1,8 @@
+{
+  "_note": "NeetCode problems marked solved, saved in the repo: slug -> date solved (YYYY-MM-DD). Slugs are NeetCode's (see data/neetcode150.json). Ticks made on the page are kept in that browser on top of these. 'extra' = problems beyond the 150: { \"name\": \"...\", \"date\": \"YYYY-MM-DD\" }",
+  "solved": {
+    "duplicate-integer": "2026-12-07",
+    "is-anagram": "2026-12-07"
+  },
+  "extra": []
+}

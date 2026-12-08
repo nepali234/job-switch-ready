@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skills Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/doodle.css?v=3">
+<link rel="stylesheet" href="assets/doodle.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <style>
   .map { position: relative; margin-top: 10px; }
@@ -118,7 +118,7 @@
   <div class="footer" id="footer"></div>
 </div>
 
-<script src="assets/common.js?v=3"></script>
+<script src="assets/common.js?v=4"></script>
 <script>
 (async function () {
   const [goals, nc150] = await Promise.all([loadJSON("data/goals.json"), loadJSON("data/neetcode150.json")]);
@@ -146,8 +146,7 @@
   // Goal 1: NeetCode (live from GitHub)
   let solverFrac = 0;
   try {
-    const raw = await fetchNeetcode(goals.problemSolver.repo);
-    const nc = analyzeNeetcode(nc150, raw);
+    const nc = await loadProgress(nc150);
     solverFrac = nc.solved / nc.total;
     const wk = weeklyCounts(nc, 1)[0].n;
     document.getElementById("g1num").textContent = `${nc.solved} / ${nc.total}`;
@@ -156,13 +155,12 @@
     const readyTotal = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.total, 0);
     const readySolved = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.solved, 0);
     document.getElementById("g1list").innerHTML = `
-      <li>this week: ${wk} / ${goals.problemSolver.weeklyTarget} ${nc.datesKnown ? "new" : "submissions"}</li>
+      <li>this week: ${wk} / ${goals.problemSolver.weeklyTarget} new</li>
       <li>interview-ready set: ${readySolved} / ${readyTotal}</li>
       <li>streak: ${streakDays(nc)} day${streakDays(nc) === 1 ? "" : "s"}${nc.otherSolved ? ` · +${nc.otherSolved} beyond the 150` : ""}</li>`;
     document.getElementById("footer").innerHTML =
-      `NeetCode data: live from <a href="https://github.com/${goals.problemSolver.repo}">${goals.problemSolver.repo}</a>` +
-      (nc.lastSync ? ` · last solve synced ${fmtDate(nc.lastSync)}` : " · no solves synced yet") +
-      (raw.warning ? ` · <span class="error">${esc(raw.warning)}</span>` : "") +
+      `NeetCode: marked by hand on the Top Problem Solver page` +
+      (nc.lastSolve ? ` · last solve ${fmtDate(nc.lastSolve)}` : "") +
       ` · AI data: <code>data/goals.json</code>`;
   } catch (e) {
     document.getElementById("g1num").textContent = "?";

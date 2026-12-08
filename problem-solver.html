@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skills Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/doodle.css?v=3">
+<link rel="stylesheet" href="assets/doodle.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <style>
   .hero { display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; margin-top: 18px; }
@@ -30,24 +30,35 @@
   .heat i.l1 { background: #c9ecd3; } .heat i.l2 { background: #8fd3a3; } .heat i.l3 { background: #4fb06f; } .heat i.l4 { background: #2f8f4e; }
   .heat i.future { border-style: dashed; border-color: rgba(0,0,0,.1); }
 
+  .cats { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   .cat h3 { font-size: 28px; }
   .cat .count { font-family: "Caveat", cursive; font-size: 26px; }
-  .cat details { margin-top: 6px; font-size: 16px; }
-  .cat summary { cursor: pointer; color: var(--blue); }
-  .cat li { display: flex; gap: 6px; align-items: baseline; }
-  .cat li a { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(0,0,0,.25); }
-  .cat li.solved a { text-decoration: line-through; text-decoration-color: rgba(47,143,78,.7); }
   .cat .star { color: var(--orange); }
+  .cat ul { margin-top: 8px; font-size: 17px; }
+  .cat li { display: flex; gap: 8px; align-items: center; padding: 2px 0; }
+  .cat li .name { flex: 1; }
+  .cat li.solved .name { text-decoration: line-through; text-decoration-color: rgba(47,143,78,.8); text-decoration-thickness: 2px; color: var(--pencil); }
+  .cat li .when { font-size: 13px; color: var(--green); }
+  .cat li a.go { text-decoration: none; font-size: 15px; }
+
+  /* hand-drawn tick box */
+  button.tick {
+    width: 24px; height: 24px; flex: none; padding: 0; cursor: pointer;
+    background: #fff; border: 2.2px solid var(--ink);
+    border-radius: 4px 7px 5px 8px / 7px 4px 8px 5px;
+    font-family: "Caveat", cursive; font-size: 26px; line-height: 14px; color: var(--green);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  button.tick:hover { background: #fff8d6; }
+  li.solved button.tick { background: #eaf7ee; }
+
   .ready-line {
     grid-column: 1 / -1;
     border-top: 3px dashed var(--red);
     padding-top: 6px;
     font-family: "Caveat", cursive; font-size: 26px; color: var(--red);
   }
-  button.refresh {
-    font-family: "Caveat", cursive; font-size: 22px;
-    background: #fff; border: 2px solid var(--ink); border-radius: var(--wobble); padding: 2px 14px; cursor: pointer;
-  }
+  .how { margin-top: 6px; }
   @media (max-width: 640px) { .hero { grid-template-columns: 1fr; gap: 6px; } }
 </style>
 </head>
@@ -72,35 +83,26 @@
     <div class="box alt"><div class="muted small">streak</div><div class="hand" style="font-size:44px" id="streak">…</div><div class="small muted" id="beyond"></div></div>
   </div>
 
+  <h2>Tick what you solved <span class="muted small">(roadmap order)</span></h2>
+  <p class="small muted how">Tick the box after NeetCode accepts your solution; it's dated today. Click again to untick. ↗ opens the problem on NeetCode.</p>
+  <div class="grid cats" id="cats"></div>
+
   <h2>Last 12 weeks</h2>
   <div class="box"><svg id="weekly"></svg><div class="small muted" id="weeklyNote"></div></div>
 
   <h2>The year so far</h2>
-  <div class="box alt"><div class="heat" id="heat"></div><div class="small muted">one square per day · darker = more submissions</div></div>
+  <div class="box alt"><div class="heat" id="heat"></div><div class="small muted">one square per day · darker = more problems solved</div></div>
 
-  <h2>By category <span class="muted small">(roadmap order)</span></h2>
-  <div class="grid" id="cats"></div>
-
-  <div class="footer">
-    <span id="sync"></span>
-    <button class="refresh" id="refresh">refresh from GitHub</button>
-  </div>
+  <div class="footer" id="sync"></div>
 </div>
 
-<script src="assets/common.js?v=3"></script>
+<script src="assets/common.js?v=4"></script>
 <script>
 let GOALS, NC150;
 
-async function render(force) {
+async function render() {
   const cfg = GOALS.problemSolver;
-  let raw, nc;
-  try {
-    raw = await fetchNeetcode(cfg.repo, { force });
-    nc = analyzeNeetcode(NC150, raw);
-  } catch (e) {
-    document.getElementById("big").innerHTML = `<span class="error small">${esc(e.message)}</span>`;
-    return;
-  }
+  const nc = await loadProgress(NC150);
 
   const readyIdx = nc.cats.findIndex(c => c.name === cfg.interviewReadyThrough);
   const readyTotal = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.total, 0);
@@ -115,55 +117,62 @@ async function render(force) {
   document.getElementById("diff").innerHTML = ["easy", "medium", "hard"].map(k =>
     `<div><span class="pill ${k}">${k}</span> ${nc[k].solved} / ${nc[k].total}</div>`).join("");
 
-  // weekly
   const weeks = weeklyCounts(nc, 12);
-  const unit = nc.datesKnown ? "new problems" : "submissions";
   const thisWeek = weeks[weeks.length - 1].n;
   document.getElementById("week").textContent = `${thisWeek} / ${cfg.weeklyTarget}`;
-  document.getElementById("weekLabel").textContent = unit + " (target " + cfg.weeklyTarget + ")";
+  document.getElementById("weekLabel").textContent = "new problems (target " + cfg.weeklyTarget + ")";
 
-  // pace: average of the last 4 full weeks (or fewer if just started)
+  // pace: average of the last 4 full weeks since starting (needs one full week)
   const started = mondayOf(parseDate(GOALS.started));
   const full = weeks.slice(0, -1).filter(w => w.start >= started).slice(-4);
-  const avg = full.length ? full.reduce((a, w) => a + w.n, 0) / full.length : thisWeek;
   const left = nc.total - nc.solved;
   const leftReady = readyTotal - readySolved;
-  const proj = n => (avg > 0 ? fmtDate(new Date(Date.now() + (n / avg) * 7 * DAY)) : "—");
-  document.getElementById("pace").innerHTML = `
-    <div class="hand" style="font-size:34px">${avg.toFixed(1)} / week</div>
-    <div class="small">${full.length ? "avg of last " + full.length + " full week" + (full.length > 1 ? "s" : "") : "this week so far"}</div>
-    <div class="small">interview-ready by: <b>${leftReady === 0 ? "done ✓" : proj(leftReady)}</b></div>
-    <div class="small">all 150 by: <b>${left === 0 ? "done ✓" : proj(left)}</b></div>`;
+  if (full.length) {
+    const avg = full.reduce((a, w) => a + w.n, 0) / full.length;
+    const proj = n => (avg > 0 ? fmtDate(new Date(Date.now() + (n / avg) * 7 * DAY)) : "—");
+    document.getElementById("pace").innerHTML = `
+      <div class="hand" style="font-size:34px">${avg.toFixed(1)} / week</div>
+      <div class="small">avg of last ${full.length} full week${full.length > 1 ? "s" : ""}</div>
+      <div class="small">interview-ready by: <b>${leftReady === 0 ? "done ✓" : proj(leftReady)}</b></div>
+      <div class="small">all 150 by: <b>${left === 0 ? "done ✓" : proj(left)}</b></div>`;
+  } else {
+    const at = n => fmtDate(new Date(Date.now() + (n / cfg.weeklyTarget) * 7 * DAY));
+    document.getElementById("pace").innerHTML = `
+      <div class="hand" style="font-size:30px">first week</div>
+      <div class="small">real pace shows after one full week</div>
+      <div class="small">at ${cfg.weeklyTarget}/week: interview-ready <b>${at(leftReady)}</b>, all 150 <b>${at(left)}</b></div>`;
+  }
 
   const s = streakDays(nc);
   document.getElementById("streak").textContent = s + (s === 1 ? " day" : " days");
-  document.getElementById("beyond").textContent = nc.otherSolved ? `+${nc.otherSolved} problems beyond the 150` : "after the 150: keep solving (they count here too)";
+  document.getElementById("beyond").textContent = nc.otherSolved ? `+${nc.otherSolved} problems beyond the 150` : "after the 150: keep solving";
 
   drawWeekly(weeks, cfg.weeklyTarget);
-  document.getElementById("weeklyNote").textContent =
-    `bars = ${unit} per week · dashed line = target (${cfg.weeklyTarget})` +
-    (nc.datesKnown ? "" : " · counting synced submissions because commit messages don't name the problem");
-
+  document.getElementById("weeklyNote").textContent = `bars = new problems per week · dashed line = target (${cfg.weeklyTarget})`;
   drawHeat(nc);
 
-  // categories
+  // categories with tick boxes
+  const openCats = new Set([...document.querySelectorAll(".cat[data-open]")].map(e => e.dataset.name));
   const cats = document.getElementById("cats");
   cats.innerHTML = "";
   nc.cats.forEach((c, i) => {
     const card = document.createElement("div");
-    card.className = "box cat " + (i % 3 === 0 ? "tilt-l" : i % 3 === 1 ? "alt" : "tilt-r");
+    card.className = "box cat " + (i % 2 ? "alt" : "");
+    card.dataset.name = c.name;
     const ready = i <= readyIdx;
     const done = c.solved === c.total;
     card.innerHTML = `
       <h3>${ready ? '<span class="star" title="interview-ready set">★</span> ' : ""}${esc(c.name)}</h3>
       <div class="count">${c.solved} / ${c.total} ${done ? '<span class="check">✓</span>' : ""}</div>
       ${barSVG(c.solved / c.total, done ? "#2f8f4e" : ready ? "#f08c00" : "#2457c5")}
-      <details><summary>problems</summary><ul class="plain">${c.problems.map(p => `
+      <ul class="plain">${c.problems.map(p => `
         <li class="${p.solved ? "solved" : ""}">
-          <span>${p.solved ? '<span class="check">✓</span>' : "○"}</span>
-          <a href="https://neetcode.io/problems/${p.slug}" target="_blank" rel="noopener">${esc(p.name)}</a>
+          <button class="tick" data-slug="${p.slug}" data-solved="${p.solved ? 1 : 0}" title="${p.solved ? "untick" : "mark solved today"}">${p.solved ? "✓" : ""}</button>
+          <span class="name">${esc(p.name)}</span>
+          ${p.solved ? `<span class="when">${fmtShort(p.firstSolved)}</span>` : ""}
           <span class="pill ${p.diff.toLowerCase()}" style="font-size:12px;padding:0 6px">${p.diff[0]}</span>
-        </li>`).join("")}</ul></details>`;
+          <a class="go" href="https://neetcode.io/problems/${p.slug}" target="_blank" rel="noopener" title="open on NeetCode">↗</a>
+        </li>`).join("")}</ul>`;
     cats.appendChild(card);
     if (i === readyIdx) {
       const line = document.createElement("div");
@@ -174,13 +183,20 @@ async function render(force) {
   });
 
   document.getElementById("sync").innerHTML =
-    `live from <a href="https://github.com/${cfg.repo}">${cfg.repo}</a> (NeetCode GitHub Sync)` +
-    (nc.lastSync ? ` · last solve synced ${fmtDate(nc.lastSync)}` : " · no solves synced yet") +
-    (raw.fromCache ? " · cached up to 10 min" : "") +
-    (raw.warning ? ` · <span class="error">${esc(raw.warning)}</span>` : "") + " · ";
+    `Ticks are saved in this browser (and in the installed app on this computer). ` +
+    `Ask Claude to "update my NeetCode progress" to copy your NeetCode checkmarks into the repo, so every device shows them.` +
+    (nc.lastSolve ? ` · last solve ${fmtDate(nc.lastSolve)}` : "");
 
   drawBarsIn();
 }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.tick");
+  if (!b) return;
+  setMark(b.dataset.slug, b.dataset.solved === "1" ? null : todayISO());
+  const y = window.scrollY;
+  render().then(() => window.scrollTo(0, y));
+});
 
 function drawWeekly(weeks, target) {
   const svg = document.getElementById("weekly");
@@ -227,7 +243,7 @@ function drawHeat(nc) {
     const n = nc.activityByDay.get(startOfDay(d).getTime()) || 0;
     if (d > today) i.className = "future";
     else if (n) i.className = n >= 6 ? "l4" : n >= 4 ? "l3" : n >= 2 ? "l2" : "l1";
-    i.title = fmtDate(d) + (n ? ` · ${n} submission${n > 1 ? "s" : ""}` : "");
+    i.title = fmtDate(d) + (n ? ` · ${n} solved` : "");
     heat.appendChild(i);
   }
   heat.scrollLeft = heat.scrollWidth;
@@ -235,9 +251,8 @@ function drawHeat(nc) {
 
 (async function () {
   [GOALS, NC150] = await Promise.all([loadJSON("data/goals.json"), loadJSON("data/neetcode150.json")]);
-  await render(false);
-  document.getElementById("refresh").onclick = () => render(true);
-  window.addEventListener("resize", () => setTimeout(() => render(false), 200));
+  await render();
+  let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(render, 200); });
 })();
 </script>
 </body>
