@@ -1,0 +1,19 @@
+{
+  "name": "Job Switching Skills Ready",
+  "short_name": "Skills Ready",
+  "description": "Doodle tracker for my yearly goals: Top Problem Solver and AI Proficiency.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdfbf3",
+  "theme_color": "#fdfbf3",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Top Problem Solver", "url": "problem-solver.html" },
+    { "name": "AI Proficiency", "url": "ai-proficiency.html" }
+  ]
+}
