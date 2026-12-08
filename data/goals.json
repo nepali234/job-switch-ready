@@ -1,0 +1,65 @@
+{
+  "title": "Job Switching Skills Ready",
+  "owner": "Sayuj",
+  "started": "2026-12-07",
+
+  "rotation": {
+    "_note": "Weekdays alternate. Week A starts Mon Dec 7, 2026; Week B is the swap. Weekends do both.",
+    "weekAStart": "2026-12-07",
+    "weekA": ["neetcode", "ai", "neetcode", "ai", "neetcode"],
+    "saturday": "NeetCode (about 4 hrs): redo misses, finish the week's category",
+    "sunday": "AI project (about 4-5 hrs): policy-docs support bot"
+  },
+
+  "problemSolver": {
+    "label": "Top Problem Solver",
+    "tagline": "keeps going all year",
+    "repo": "nepali234/neetcode-submissions",
+    "weeklyTarget": 10,
+    "interviewReadyThrough": "Graphs"
+  },
+
+  "ai": {
+    "label": "AI Proficiency",
+    "tagline": "number 1 AI user in my company",
+    "course": {
+      "name": "AI Engineer in 8 Weeks",
+      "currentWeek": 1,
+      "weeksDone": [],
+      "weeks": [
+        { "n": 1, "dates": "Dec 7-13",       "subskill": "LLM fundamentals",   "project": "Call a model raw and break it on purpose" },
+        { "n": 2, "dates": "Dec 14-20",      "subskill": "Prompting & output", "project": "Reliable JSON answers" },
+        { "n": 3, "dates": "Dec 21-27",      "subskill": "Embeddings & RAG",   "project": "Index the policy docs, answer from them" },
+        { "n": 4, "dates": "Dec 28 - Jan 3", "subskill": "Agents & tool use",  "project": "Add tools (order lookup, escalate ticket)" },
+        { "n": 5, "dates": "Jan 4-10",       "subskill": "Evals",              "project": "Test set + scoring script" },
+        { "n": 6, "dates": "Jan 11-17",      "subskill": "Fine-tuning",        "project": "Fine-tune vs RAG decision, with evidence" },
+        { "n": 7, "dates": "Jan 18-24",      "subskill": "Production",         "project": "Caching, cost/latency tracking, guardrails" },
+        { "n": 8, "dates": "Jan 25-31",      "subskill": "AI system design",   "project": "Mock interviews + final assessment" }
+      ],
+      "_datesNote": "Planned dates. With the NeetCode/AI rotation the course runs slower, so dates are a guide, not a deadline.",
+      "skills": [
+        { "name": "LLM fundamentals",   "level": 1 },
+        { "name": "Prompting & output", "level": null },
+        { "name": "Embeddings & RAG",   "level": 0 },
+        { "name": "Agents & tool use",  "level": 2 },
+        { "name": "Evals",              "level": 0 },
+        { "name": "Fine-tuning",        "level": null },
+        { "name": "Production",         "level": null },
+        { "name": "AI system design",   "level": null }
+      ],
+      "skillTarget": 4
+    },
+
+    "prGoalPerWeek": 100,
+    "_prsNote": "PRs merged with coding agents, per week. Add one row per week: { \"week\": \"YYYY-MM-DD (Monday)\", \"count\": 0 }",
+    "prs": [],
+
+    "_winsNote": "Things you shipped or did with AI. Newest first: { \"date\": \"YYYY-MM-DD\", \"title\": \"...\", \"note\": \"...\" }",
+    "wins": [
+      { "date": "2026", "title": "Agentic latency analyzer", "note": "Built it for the customer service home page's dependencies; adopted org-wide after a town hall" },
+      { "date": "2026", "title": "Agentic Weblab cleanup tool", "note": "Used it to hit a VP goal: zero long-launched Weblabs" }
+    ]
+  },
+
+  "nextGoals": []
+}

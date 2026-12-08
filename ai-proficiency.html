@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Proficiency · Job Switching Skills Ready</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/doodle.css">
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<style>
+  .hero { display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; margin-top: 18px; }
+  .hero .bar { height: 34px; }
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .week h3 { font-size: 26px; }
+  .week .wk { font-family: "Caveat", cursive; font-size: 22px; color: var(--pencil); }
+  .week.now { background: #fff8d6; }
+  .week.done { background: #eaf7ee; }
+  .skill { display: grid; grid-template-columns: 190px 1fr 80px; gap: 14px; align-items: center; padding: 4px 0; }
+  .skill .lvl { font-family: "Caveat", cursive; font-size: 24px; }
+  #prs { width: 100%; height: 200px; display: block; }
+  .win { margin-bottom: 14px; }
+  .win .date { font-family: "Caveat", cursive; font-size: 22px; color: var(--pencil); }
+  .win h3 { font-size: 28px; }
+  @media (max-width: 860px) { .weeks { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) {
+    .hero { grid-template-columns: 1fr; gap: 6px; }
+    .skill { grid-template-columns: 1fr 60px; }
+    .skill .bar { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="index.html">← Job Switching Skills Ready</a>
+  <h1>AI Proficiency</h1>
+  <div class="muted">goal #2 · <span class="hl">number 1 AI user in my company</span></div>
+
+  <div class="hero">
+    <div class="big-number" id="big">…</div>
+    <div>
+      <svg class="bar" id="mainBar"></svg>
+      <div class="small muted">skill score: every subskill at <span id="tgt"></span>/5 = 100%</div>
+    </div>
+  </div>
+
+  <h2 id="courseTitle">The course</h2>
+  <div class="weeks" id="weeks"></div>
+  <p class="small muted" id="datesNote"></p>
+
+  <h2>Skill map</h2>
+  <div class="box alt" id="skills"></div>
+  <p class="small muted">0 unaware · 1 heard of it · 2 can follow along · 3 can do with help · 4 independent · 5 can teach it · <span style="color:var(--red)">red line</span> = target</p>
+
+  <h2>Agent PRs merged per week</h2>
+  <div class="box"><svg id="prs"></svg><div class="small muted" id="prNote"></div></div>
+
+  <h2>AI wins</h2>
+  <div id="wins"></div>
+
+  <div class="footer">Data: <code>data/goals.json</code> in this repo · edit it on GitHub, or ask Claude to update it after a lesson.</div>
+</div>
+
+<script src="assets/common.js"></script>
+<script>
+let GOALS;
+function render() {
+  const ai = GOALS.ai, c = ai.course;
+  const frac = aiProgress(GOALS);
+  document.getElementById("big").textContent = Math.round(frac * 100) + "%";
+  document.getElementById("tgt").textContent = c.skillTarget;
+  const mb = document.getElementById("mainBar");
+  mb.dataset.frac = frac; mb.dataset.color = "#2457c5";
+
+  document.getElementById("courseTitle").textContent = c.name + ` (${c.weeksDone.length}/${c.weeks.length} weeks done)`;
+  document.getElementById("datesNote").textContent = c._datesNote || "";
+  document.getElementById("weeks").innerHTML = c.weeks.map((w, i) => {
+    const done = c.weeksDone.includes(w.n);
+    const now = !done && w.n === c.currentWeek;
+    const status = done ? '<span class="pill done">done ✓</span>' : now ? '<span class="pill now">now</span>' : '<span class="pill">upcoming</span>';
+    return `<div class="box week ${i % 2 ? "alt" : ""} ${done ? "done" : now ? "now" : ""}">
+      <div class="wk">week ${w.n} · ${esc(w.dates)}</div>
+      <h3>${esc(w.subskill)}</h3>
+      <div style="margin:4px 0">${status}</div>
+      <div class="small muted">project: ${esc(w.project)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("skills").innerHTML = c.skills.map(s => `
+    <div class="skill">
+      <div>${esc(s.name)}</div>
+      ${barSVG((s.level || 0) / 5, (s.level || 0) >= c.skillTarget ? "#2f8f4e" : "#2457c5", String(c.skillTarget / 5))}
+      <div class="lvl">${s.level === null || s.level === undefined ? '<span class="muted">not tested</span>' : s.level + " / 5"}</div>
+    </div>`).join("");
+
+  drawPRs(ai.prs, ai.prGoalPerWeek);
+  document.getElementById("prNote").textContent = ai.prs.length
+    ? `dashed line = goal (${ai.prGoalPerWeek}/week)`
+    : `nothing logged yet · goal: ${ai.prGoalPerWeek} PRs merged with coding agents per week · add a row per week in data/goals.json → ai.prs`;
+
+  const wins = ai.wins.slice();
+  document.getElementById("wins").innerHTML = wins.length ? wins.map((w, i) => `
+    <div class="box win ${i % 2 ? "alt tilt-r" : "tilt-l"}">
+      <div class="date">${esc(w.date)}</div>
+      <h3>${esc(w.title)}</h3>
+      <div>${esc(w.note || "")}</div>
+    </div>`).join("") : '<p class="muted">No wins logged yet.</p>';
+
+  drawBarsIn();
+}
+
+function drawPRs(prs, goal) {
+  const svg = document.getElementById("prs");
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  if (!window.rough) return;
+  const w = svg.clientWidth, h = svg.clientHeight;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const r = rough.svg(svg);
+  const pad = { l: 34, r: 10, t: 14, b: 28 };
+  const data = prs.slice(-12);
+  const max = Math.max(goal * 1.15, ...data.map(d => d.count), 1);
+  const y = v => h - pad.b - (v / max) * (h - pad.t - pad.b);
+  svg.appendChild(r.line(pad.l, h - pad.b, w - pad.r, h - pad.b, { stroke: "#2b2b2b", strokeWidth: 1.8, seed: 2 }));
+  const slots = Math.max(data.length, 12);
+  const bw = (w - pad.l - pad.r) / slots;
+  data.forEach((d, i) => {
+    const x = pad.l + i * bw + bw * 0.18;
+    if (d.count > 0) svg.appendChild(r.rectangle(x, y(d.count), bw * 0.64, h - pad.b - y(d.count), {
+      fill: d.count >= goal ? "#2f8f4e" : "#2457c5", fillStyle: "hachure", hachureGap: 4, stroke: "#2b2b2b", strokeWidth: 1.4, seed: 30 + i }));
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", x + bw * 0.32); t.setAttribute("y", h - 8); t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-family", "Patrick Hand"); t.setAttribute("font-size", "13"); t.setAttribute("fill", "#6b6b6b");
+    t.textContent = fmtShort(parseDate(d.week)) + " · " + d.count;
+    svg.appendChild(t);
+  });
+  svg.appendChild(r.line(pad.l, y(goal), w - pad.r, y(goal), { stroke: "#d2453a", strokeWidth: 2, strokeLineDash: [9, 7], seed: 4 }));
+  const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  t.setAttribute("x", w - pad.r); t.setAttribute("y", y(goal) - 6); t.setAttribute("text-anchor", "end");
+  t.setAttribute("font-family", "Caveat"); t.setAttribute("font-size", "20"); t.setAttribute("fill", "#d2453a");
+  t.textContent = goal + " / week";
+  svg.appendChild(t);
+}
+
+(async function () {
+  GOALS = await loadJSON("data/goals.json");
+  render();
+  window.addEventListener("resize", () => setTimeout(render, 200));
+})();
+</script>
+</body>
+</html>

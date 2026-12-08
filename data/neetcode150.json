@@ -1,0 +1,1144 @@
+{
+ "list": "NeetCode 150",
+ "source": "neetcode.io/practice (Dec 2026)",
+ "categories": [
+  {
+   "name": "Arrays & Hashing",
+   "problems": [
+    {
+     "name": "Contains Duplicate",
+     "diff": "Easy",
+     "slug": "duplicate-integer",
+     "aliases": [
+      "contains-duplicate"
+     ]
+    },
+    {
+     "name": "Valid Anagram",
+     "diff": "Easy",
+     "slug": "is-anagram",
+     "aliases": [
+      "valid-anagram"
+     ]
+    },
+    {
+     "name": "Two Sum",
+     "diff": "Easy",
+     "slug": "two-integer-sum",
+     "aliases": [
+      "two-sum"
+     ]
+    },
+    {
+     "name": "Group Anagrams",
+     "diff": "Medium",
+     "slug": "anagram-groups",
+     "aliases": [
+      "group-anagrams"
+     ]
+    },
+    {
+     "name": "Top K Frequent Elements",
+     "diff": "Medium",
+     "slug": "top-k-elements-in-list",
+     "aliases": [
+      "top-k-frequent-elements"
+     ]
+    },
+    {
+     "name": "Encode and Decode Strings",
+     "diff": "Medium",
+     "slug": "string-encode-and-decode",
+     "aliases": [
+      "encode-and-decode-strings"
+     ]
+    },
+    {
+     "name": "Product of Array Except Self",
+     "diff": "Medium",
+     "slug": "products-of-array-discluding-self",
+     "aliases": [
+      "product-of-array-except-self"
+     ]
+    },
+    {
+     "name": "Valid Sudoku",
+     "diff": "Medium",
+     "slug": "valid-sudoku",
+     "aliases": []
+    },
+    {
+     "name": "Longest Consecutive Sequence",
+     "diff": "Medium",
+     "slug": "longest-consecutive-sequence",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Two Pointers",
+   "problems": [
+    {
+     "name": "Valid Palindrome",
+     "diff": "Easy",
+     "slug": "is-palindrome",
+     "aliases": [
+      "valid-palindrome"
+     ]
+    },
+    {
+     "name": "Two Sum II Input Array Is Sorted",
+     "diff": "Medium",
+     "slug": "two-integer-sum-ii",
+     "aliases": [
+      "two-sum-ii-input-array-is-sorted"
+     ]
+    },
+    {
+     "name": "3Sum",
+     "diff": "Medium",
+     "slug": "three-integer-sum",
+     "aliases": [
+      "3sum"
+     ]
+    },
+    {
+     "name": "Container With Most Water",
+     "diff": "Medium",
+     "slug": "max-water-container",
+     "aliases": [
+      "container-with-most-water"
+     ]
+    },
+    {
+     "name": "Trapping Rain Water",
+     "diff": "Hard",
+     "slug": "trapping-rain-water",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Sliding Window",
+   "problems": [
+    {
+     "name": "Best Time to Buy And Sell Stock",
+     "diff": "Easy",
+     "slug": "buy-and-sell-crypto",
+     "aliases": [
+      "best-time-to-buy-and-sell-stock"
+     ]
+    },
+    {
+     "name": "Longest Substring Without Repeating Characters",
+     "diff": "Medium",
+     "slug": "longest-substring-without-duplicates",
+     "aliases": [
+      "longest-substring-without-repeating-characters"
+     ]
+    },
+    {
+     "name": "Longest Repeating Character Replacement",
+     "diff": "Medium",
+     "slug": "longest-repeating-substring-with-replacement",
+     "aliases": [
+      "longest-repeating-character-replacement"
+     ]
+    },
+    {
+     "name": "Permutation In String",
+     "diff": "Medium",
+     "slug": "permutation-string",
+     "aliases": [
+      "permutation-in-string"
+     ]
+    },
+    {
+     "name": "Minimum Window Substring",
+     "diff": "Hard",
+     "slug": "minimum-window-with-characters",
+     "aliases": [
+      "minimum-window-substring"
+     ]
+    },
+    {
+     "name": "Sliding Window Maximum",
+     "diff": "Hard",
+     "slug": "sliding-window-maximum",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Binary Search",
+   "problems": [
+    {
+     "name": "Binary Search",
+     "diff": "Easy",
+     "slug": "binary-search",
+     "aliases": []
+    },
+    {
+     "name": "Search a 2D Matrix",
+     "diff": "Medium",
+     "slug": "search-2d-matrix",
+     "aliases": [
+      "search-a-2d-matrix"
+     ]
+    },
+    {
+     "name": "Koko Eating Bananas",
+     "diff": "Medium",
+     "slug": "eating-bananas",
+     "aliases": [
+      "koko-eating-bananas"
+     ]
+    },
+    {
+     "name": "Find Minimum In Rotated Sorted Array",
+     "diff": "Medium",
+     "slug": "find-minimum-in-rotated-sorted-array",
+     "aliases": []
+    },
+    {
+     "name": "Search In Rotated Sorted Array",
+     "diff": "Medium",
+     "slug": "find-target-in-rotated-sorted-array",
+     "aliases": [
+      "search-in-rotated-sorted-array"
+     ]
+    },
+    {
+     "name": "Time Based Key Value Store",
+     "diff": "Medium",
+     "slug": "time-based-key-value-store",
+     "aliases": []
+    },
+    {
+     "name": "Median of Two Sorted Arrays",
+     "diff": "Hard",
+     "slug": "median-of-two-sorted-arrays",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Linked List",
+   "problems": [
+    {
+     "name": "Reverse Linked List",
+     "diff": "Easy",
+     "slug": "reverse-a-linked-list",
+     "aliases": [
+      "reverse-linked-list"
+     ]
+    },
+    {
+     "name": "Merge Two Sorted Lists",
+     "diff": "Easy",
+     "slug": "merge-two-sorted-linked-lists",
+     "aliases": [
+      "merge-two-sorted-lists"
+     ]
+    },
+    {
+     "name": "Linked List Cycle",
+     "diff": "Easy",
+     "slug": "linked-list-cycle-detection",
+     "aliases": [
+      "linked-list-cycle"
+     ]
+    },
+    {
+     "name": "Reorder List",
+     "diff": "Medium",
+     "slug": "reorder-linked-list",
+     "aliases": [
+      "reorder-list"
+     ]
+    },
+    {
+     "name": "Remove Nth Node From End of List",
+     "diff": "Medium",
+     "slug": "remove-node-from-end-of-linked-list",
+     "aliases": [
+      "remove-nth-node-from-end-of-list"
+     ]
+    },
+    {
+     "name": "Copy List With Random Pointer",
+     "diff": "Medium",
+     "slug": "copy-linked-list-with-random-pointer",
+     "aliases": [
+      "copy-list-with-random-pointer"
+     ]
+    },
+    {
+     "name": "Add Two Numbers",
+     "diff": "Medium",
+     "slug": "add-two-numbers",
+     "aliases": []
+    },
+    {
+     "name": "Find The Duplicate Number",
+     "diff": "Medium",
+     "slug": "find-duplicate-integer",
+     "aliases": [
+      "find-the-duplicate-number"
+     ]
+    },
+    {
+     "name": "LRU Cache",
+     "diff": "Medium",
+     "slug": "lru-cache",
+     "aliases": []
+    },
+    {
+     "name": "Merge K Sorted Lists",
+     "diff": "Hard",
+     "slug": "merge-k-sorted-linked-lists",
+     "aliases": [
+      "merge-k-sorted-lists"
+     ]
+    },
+    {
+     "name": "Reverse Nodes In K Group",
+     "diff": "Hard",
+     "slug": "reverse-nodes-in-k-group",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Stack",
+   "problems": [
+    {
+     "name": "Valid Parentheses",
+     "diff": "Easy",
+     "slug": "validate-parentheses",
+     "aliases": [
+      "valid-parentheses"
+     ]
+    },
+    {
+     "name": "Min Stack",
+     "diff": "Medium",
+     "slug": "minimum-stack",
+     "aliases": [
+      "min-stack"
+     ]
+    },
+    {
+     "name": "Evaluate Reverse Polish Notation",
+     "diff": "Medium",
+     "slug": "evaluate-reverse-polish-notation",
+     "aliases": []
+    },
+    {
+     "name": "Daily Temperatures",
+     "diff": "Medium",
+     "slug": "daily-temperatures",
+     "aliases": []
+    },
+    {
+     "name": "Car Fleet",
+     "diff": "Medium",
+     "slug": "car-fleet",
+     "aliases": []
+    },
+    {
+     "name": "Largest Rectangle In Histogram",
+     "diff": "Hard",
+     "slug": "largest-rectangle-in-histogram",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Trees",
+   "problems": [
+    {
+     "name": "Invert Binary Tree",
+     "diff": "Easy",
+     "slug": "invert-a-binary-tree",
+     "aliases": [
+      "invert-binary-tree"
+     ]
+    },
+    {
+     "name": "Maximum Depth of Binary Tree",
+     "diff": "Easy",
+     "slug": "depth-of-binary-tree",
+     "aliases": [
+      "maximum-depth-of-binary-tree"
+     ]
+    },
+    {
+     "name": "Diameter of Binary Tree",
+     "diff": "Easy",
+     "slug": "binary-tree-diameter",
+     "aliases": [
+      "diameter-of-binary-tree"
+     ]
+    },
+    {
+     "name": "Balanced Binary Tree",
+     "diff": "Easy",
+     "slug": "balanced-binary-tree",
+     "aliases": []
+    },
+    {
+     "name": "Same Tree",
+     "diff": "Easy",
+     "slug": "same-binary-tree",
+     "aliases": [
+      "same-tree"
+     ]
+    },
+    {
+     "name": "Subtree of Another Tree",
+     "diff": "Easy",
+     "slug": "subtree-of-a-binary-tree",
+     "aliases": [
+      "subtree-of-another-tree"
+     ]
+    },
+    {
+     "name": "Lowest Common Ancestor of a Binary Search Tree",
+     "diff": "Medium",
+     "slug": "lowest-common-ancestor-in-binary-search-tree",
+     "aliases": [
+      "lowest-common-ancestor-of-a-binary-search-tree"
+     ]
+    },
+    {
+     "name": "Binary Tree Level Order Traversal",
+     "diff": "Medium",
+     "slug": "level-order-traversal-of-binary-tree",
+     "aliases": [
+      "binary-tree-level-order-traversal"
+     ]
+    },
+    {
+     "name": "Binary Tree Right Side View",
+     "diff": "Medium",
+     "slug": "binary-tree-right-side-view",
+     "aliases": []
+    },
+    {
+     "name": "Count Good Nodes In Binary Tree",
+     "diff": "Medium",
+     "slug": "count-good-nodes-in-binary-tree",
+     "aliases": []
+    },
+    {
+     "name": "Validate Binary Search Tree",
+     "diff": "Medium",
+     "slug": "valid-binary-search-tree",
+     "aliases": [
+      "validate-binary-search-tree"
+     ]
+    },
+    {
+     "name": "Kth Smallest Element In a Bst",
+     "diff": "Medium",
+     "slug": "kth-smallest-integer-in-bst",
+     "aliases": [
+      "kth-smallest-element-in-a-bst"
+     ]
+    },
+    {
+     "name": "Construct Binary Tree From Preorder And Inorder Traversal",
+     "diff": "Medium",
+     "slug": "binary-tree-from-preorder-and-inorder-traversal",
+     "aliases": [
+      "construct-binary-tree-from-preorder-and-inorder-traversal"
+     ]
+    },
+    {
+     "name": "Binary Tree Maximum Path Sum",
+     "diff": "Hard",
+     "slug": "binary-tree-maximum-path-sum",
+     "aliases": []
+    },
+    {
+     "name": "Serialize And Deserialize Binary Tree",
+     "diff": "Hard",
+     "slug": "serialize-and-deserialize-binary-tree",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Tries",
+   "problems": [
+    {
+     "name": "Implement Trie Prefix Tree",
+     "diff": "Medium",
+     "slug": "implement-prefix-tree",
+     "aliases": [
+      "implement-trie-prefix-tree"
+     ]
+    },
+    {
+     "name": "Design Add And Search Words Data Structure",
+     "diff": "Medium",
+     "slug": "design-word-search-data-structure",
+     "aliases": [
+      "design-add-and-search-words-data-structure"
+     ]
+    },
+    {
+     "name": "Word Search II",
+     "diff": "Hard",
+     "slug": "search-for-word-ii",
+     "aliases": [
+      "word-search-ii"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Backtracking",
+   "problems": [
+    {
+     "name": "Subsets",
+     "diff": "Medium",
+     "slug": "subsets",
+     "aliases": []
+    },
+    {
+     "name": "Combination Sum",
+     "diff": "Medium",
+     "slug": "combination-target-sum",
+     "aliases": [
+      "combination-sum"
+     ]
+    },
+    {
+     "name": "Combination Sum II",
+     "diff": "Medium",
+     "slug": "combination-target-sum-ii",
+     "aliases": [
+      "combination-sum-ii"
+     ]
+    },
+    {
+     "name": "Permutations",
+     "diff": "Medium",
+     "slug": "permutations",
+     "aliases": []
+    },
+    {
+     "name": "Subsets II",
+     "diff": "Medium",
+     "slug": "subsets-ii",
+     "aliases": []
+    },
+    {
+     "name": "Generate Parentheses",
+     "diff": "Medium",
+     "slug": "generate-parentheses",
+     "aliases": []
+    },
+    {
+     "name": "Word Search",
+     "diff": "Medium",
+     "slug": "search-for-word",
+     "aliases": [
+      "word-search"
+     ]
+    },
+    {
+     "name": "Palindrome Partitioning",
+     "diff": "Medium",
+     "slug": "palindrome-partitioning",
+     "aliases": []
+    },
+    {
+     "name": "Letter Combinations of a Phone Number",
+     "diff": "Medium",
+     "slug": "combinations-of-a-phone-number",
+     "aliases": [
+      "letter-combinations-of-a-phone-number"
+     ]
+    },
+    {
+     "name": "N Queens",
+     "diff": "Hard",
+     "slug": "n-queens",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Heap / Priority Queue",
+   "problems": [
+    {
+     "name": "Kth Largest Element In a Stream",
+     "diff": "Easy",
+     "slug": "kth-largest-integer-in-a-stream",
+     "aliases": [
+      "kth-largest-element-in-a-stream"
+     ]
+    },
+    {
+     "name": "Last Stone Weight",
+     "diff": "Easy",
+     "slug": "last-stone-weight",
+     "aliases": []
+    },
+    {
+     "name": "K Closest Points to Origin",
+     "diff": "Medium",
+     "slug": "k-closest-points-to-origin",
+     "aliases": []
+    },
+    {
+     "name": "Kth Largest Element In An Array",
+     "diff": "Medium",
+     "slug": "kth-largest-element-in-an-array",
+     "aliases": []
+    },
+    {
+     "name": "Task Scheduler",
+     "diff": "Medium",
+     "slug": "task-scheduling",
+     "aliases": [
+      "task-scheduler"
+     ]
+    },
+    {
+     "name": "Design Twitter",
+     "diff": "Medium",
+     "slug": "design-twitter-feed",
+     "aliases": [
+      "design-twitter"
+     ]
+    },
+    {
+     "name": "Find Median From Data Stream",
+     "diff": "Hard",
+     "slug": "find-median-in-a-data-stream",
+     "aliases": [
+      "find-median-from-data-stream"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Graphs",
+   "problems": [
+    {
+     "name": "Number of Islands",
+     "diff": "Medium",
+     "slug": "count-number-of-islands",
+     "aliases": [
+      "number-of-islands"
+     ]
+    },
+    {
+     "name": "Max Area of Island",
+     "diff": "Medium",
+     "slug": "max-area-of-island",
+     "aliases": []
+    },
+    {
+     "name": "Clone Graph",
+     "diff": "Medium",
+     "slug": "clone-graph",
+     "aliases": []
+    },
+    {
+     "name": "Walls And Gates",
+     "diff": "Medium",
+     "slug": "islands-and-treasure",
+     "aliases": [
+      "walls-and-gates"
+     ]
+    },
+    {
+     "name": "Rotting Oranges",
+     "diff": "Medium",
+     "slug": "rotting-fruit",
+     "aliases": [
+      "rotting-oranges"
+     ]
+    },
+    {
+     "name": "Pacific Atlantic Water Flow",
+     "diff": "Medium",
+     "slug": "pacific-atlantic-water-flow",
+     "aliases": []
+    },
+    {
+     "name": "Surrounded Regions",
+     "diff": "Medium",
+     "slug": "surrounded-regions",
+     "aliases": []
+    },
+    {
+     "name": "Course Schedule",
+     "diff": "Medium",
+     "slug": "course-schedule",
+     "aliases": []
+    },
+    {
+     "name": "Course Schedule II",
+     "diff": "Medium",
+     "slug": "course-schedule-ii",
+     "aliases": []
+    },
+    {
+     "name": "Graph Valid Tree",
+     "diff": "Medium",
+     "slug": "valid-tree",
+     "aliases": [
+      "graph-valid-tree"
+     ]
+    },
+    {
+     "name": "Number of Connected Components In An Undirected Graph",
+     "diff": "Medium",
+     "slug": "count-connected-components",
+     "aliases": [
+      "number-of-connected-components-in-an-undirected-graph"
+     ]
+    },
+    {
+     "name": "Redundant Connection",
+     "diff": "Medium",
+     "slug": "redundant-connection",
+     "aliases": []
+    },
+    {
+     "name": "Word Ladder",
+     "diff": "Hard",
+     "slug": "word-ladder",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Advanced Graphs",
+   "problems": [
+    {
+     "name": "Network Delay Time",
+     "diff": "Medium",
+     "slug": "network-delay-time",
+     "aliases": []
+    },
+    {
+     "name": "Reconstruct Itinerary",
+     "diff": "Hard",
+     "slug": "reconstruct-flight-path",
+     "aliases": [
+      "reconstruct-itinerary"
+     ]
+    },
+    {
+     "name": "Min Cost to Connect All Points",
+     "diff": "Medium",
+     "slug": "min-cost-to-connect-points",
+     "aliases": [
+      "min-cost-to-connect-all-points"
+     ]
+    },
+    {
+     "name": "Swim In Rising Water",
+     "diff": "Hard",
+     "slug": "swim-in-rising-water",
+     "aliases": []
+    },
+    {
+     "name": "Alien Dictionary",
+     "diff": "Hard",
+     "slug": "foreign-dictionary",
+     "aliases": [
+      "alien-dictionary"
+     ]
+    },
+    {
+     "name": "Cheapest Flights Within K Stops",
+     "diff": "Medium",
+     "slug": "cheapest-flight-path",
+     "aliases": [
+      "cheapest-flights-within-k-stops"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "1-D Dynamic Programming",
+   "problems": [
+    {
+     "name": "Climbing Stairs",
+     "diff": "Easy",
+     "slug": "climbing-stairs",
+     "aliases": []
+    },
+    {
+     "name": "Min Cost Climbing Stairs",
+     "diff": "Easy",
+     "slug": "min-cost-climbing-stairs",
+     "aliases": []
+    },
+    {
+     "name": "House Robber",
+     "diff": "Medium",
+     "slug": "house-robber",
+     "aliases": []
+    },
+    {
+     "name": "House Robber II",
+     "diff": "Medium",
+     "slug": "house-robber-ii",
+     "aliases": []
+    },
+    {
+     "name": "Longest Palindromic Substring",
+     "diff": "Medium",
+     "slug": "longest-palindromic-substring",
+     "aliases": []
+    },
+    {
+     "name": "Palindromic Substrings",
+     "diff": "Medium",
+     "slug": "palindromic-substrings",
+     "aliases": []
+    },
+    {
+     "name": "Decode Ways",
+     "diff": "Medium",
+     "slug": "decode-ways",
+     "aliases": []
+    },
+    {
+     "name": "Coin Change",
+     "diff": "Medium",
+     "slug": "coin-change",
+     "aliases": []
+    },
+    {
+     "name": "Maximum Product Subarray",
+     "diff": "Medium",
+     "slug": "maximum-product-subarray",
+     "aliases": []
+    },
+    {
+     "name": "Word Break",
+     "diff": "Medium",
+     "slug": "word-break",
+     "aliases": []
+    },
+    {
+     "name": "Longest Increasing Subsequence",
+     "diff": "Medium",
+     "slug": "longest-increasing-subsequence",
+     "aliases": []
+    },
+    {
+     "name": "Partition Equal Subset Sum",
+     "diff": "Medium",
+     "slug": "partition-equal-subset-sum",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "2-D Dynamic Programming",
+   "problems": [
+    {
+     "name": "Unique Paths",
+     "diff": "Medium",
+     "slug": "count-paths",
+     "aliases": [
+      "unique-paths"
+     ]
+    },
+    {
+     "name": "Longest Common Subsequence",
+     "diff": "Medium",
+     "slug": "longest-common-subsequence",
+     "aliases": []
+    },
+    {
+     "name": "Best Time to Buy And Sell Stock With Cooldown",
+     "diff": "Medium",
+     "slug": "buy-and-sell-crypto-with-cooldown",
+     "aliases": [
+      "best-time-to-buy-and-sell-stock-with-cooldown"
+     ]
+    },
+    {
+     "name": "Coin Change II",
+     "diff": "Medium",
+     "slug": "coin-change-ii",
+     "aliases": []
+    },
+    {
+     "name": "Target Sum",
+     "diff": "Medium",
+     "slug": "target-sum",
+     "aliases": []
+    },
+    {
+     "name": "Interleaving String",
+     "diff": "Medium",
+     "slug": "interleaving-string",
+     "aliases": []
+    },
+    {
+     "name": "Longest Increasing Path In a Matrix",
+     "diff": "Hard",
+     "slug": "longest-increasing-path-in-matrix",
+     "aliases": [
+      "longest-increasing-path-in-a-matrix"
+     ]
+    },
+    {
+     "name": "Distinct Subsequences",
+     "diff": "Hard",
+     "slug": "count-subsequences",
+     "aliases": [
+      "distinct-subsequences"
+     ]
+    },
+    {
+     "name": "Edit Distance",
+     "diff": "Medium",
+     "slug": "edit-distance",
+     "aliases": []
+    },
+    {
+     "name": "Burst Balloons",
+     "diff": "Hard",
+     "slug": "burst-balloons",
+     "aliases": []
+    },
+    {
+     "name": "Regular Expression Matching",
+     "diff": "Hard",
+     "slug": "regular-expression-matching",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Greedy",
+   "problems": [
+    {
+     "name": "Maximum Subarray",
+     "diff": "Medium",
+     "slug": "maximum-subarray",
+     "aliases": []
+    },
+    {
+     "name": "Jump Game",
+     "diff": "Medium",
+     "slug": "jump-game",
+     "aliases": []
+    },
+    {
+     "name": "Jump Game II",
+     "diff": "Medium",
+     "slug": "jump-game-ii",
+     "aliases": []
+    },
+    {
+     "name": "Gas Station",
+     "diff": "Medium",
+     "slug": "gas-station",
+     "aliases": []
+    },
+    {
+     "name": "Hand of Straights",
+     "diff": "Medium",
+     "slug": "hand-of-straights",
+     "aliases": []
+    },
+    {
+     "name": "Merge Triplets to Form Target Triplet",
+     "diff": "Medium",
+     "slug": "merge-triplets-to-form-target",
+     "aliases": [
+      "merge-triplets-to-form-target-triplet"
+     ]
+    },
+    {
+     "name": "Partition Labels",
+     "diff": "Medium",
+     "slug": "partition-labels",
+     "aliases": []
+    },
+    {
+     "name": "Valid Parenthesis String",
+     "diff": "Medium",
+     "slug": "valid-parenthesis-string",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Intervals",
+   "problems": [
+    {
+     "name": "Insert Interval",
+     "diff": "Medium",
+     "slug": "insert-new-interval",
+     "aliases": [
+      "insert-interval"
+     ]
+    },
+    {
+     "name": "Merge Intervals",
+     "diff": "Medium",
+     "slug": "merge-intervals",
+     "aliases": []
+    },
+    {
+     "name": "Non Overlapping Intervals",
+     "diff": "Medium",
+     "slug": "non-overlapping-intervals",
+     "aliases": []
+    },
+    {
+     "name": "Meeting Rooms",
+     "diff": "Easy",
+     "slug": "meeting-schedule",
+     "aliases": [
+      "meeting-rooms"
+     ]
+    },
+    {
+     "name": "Meeting Rooms II",
+     "diff": "Medium",
+     "slug": "meeting-schedule-ii",
+     "aliases": [
+      "meeting-rooms-ii"
+     ]
+    },
+    {
+     "name": "Minimum Interval to Include Each Query",
+     "diff": "Hard",
+     "slug": "minimum-interval-including-query",
+     "aliases": [
+      "minimum-interval-to-include-each-query"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bit Manipulation",
+   "problems": [
+    {
+     "name": "Single Number",
+     "diff": "Easy",
+     "slug": "single-number",
+     "aliases": []
+    },
+    {
+     "name": "Number of 1 Bits",
+     "diff": "Easy",
+     "slug": "number-of-one-bits",
+     "aliases": [
+      "number-of-1-bits"
+     ]
+    },
+    {
+     "name": "Counting Bits",
+     "diff": "Easy",
+     "slug": "counting-bits",
+     "aliases": []
+    },
+    {
+     "name": "Reverse Bits",
+     "diff": "Easy",
+     "slug": "reverse-bits",
+     "aliases": []
+    },
+    {
+     "name": "Missing Number",
+     "diff": "Easy",
+     "slug": "missing-number",
+     "aliases": []
+    },
+    {
+     "name": "Sum of Two Integers",
+     "diff": "Medium",
+     "slug": "sum-of-two-integers",
+     "aliases": []
+    },
+    {
+     "name": "Reverse Integer",
+     "diff": "Medium",
+     "slug": "reverse-integer",
+     "aliases": []
+    }
+   ]
+  },
+  {
+   "name": "Math & Geometry",
+   "problems": [
+    {
+     "name": "Rotate Image",
+     "diff": "Medium",
+     "slug": "rotate-matrix",
+     "aliases": [
+      "rotate-image"
+     ]
+    },
+    {
+     "name": "Spiral Matrix",
+     "diff": "Medium",
+     "slug": "spiral-matrix",
+     "aliases": []
+    },
+    {
+     "name": "Set Matrix Zeroes",
+     "diff": "Medium",
+     "slug": "set-zeroes-in-matrix",
+     "aliases": [
+      "set-matrix-zeroes"
+     ]
+    },
+    {
+     "name": "Happy Number",
+     "diff": "Easy",
+     "slug": "non-cyclical-number",
+     "aliases": [
+      "happy-number"
+     ]
+    },
+    {
+     "name": "Plus One",
+     "diff": "Easy",
+     "slug": "plus-one",
+     "aliases": []
+    },
+    {
+     "name": "Pow(x, n)",
+     "diff": "Medium",
+     "slug": "pow-x-n",
+     "aliases": [
+      "powx-n"
+     ]
+    },
+    {
+     "name": "Multiply Strings",
+     "diff": "Medium",
+     "slug": "multiply-strings",
+     "aliases": []
+    },
+    {
+     "name": "Detect Squares",
+     "diff": "Medium",
+     "slug": "count-squares",
+     "aliases": [
+      "detect-squares"
+     ]
+    }
+   ]
+  }
+ ]
+}

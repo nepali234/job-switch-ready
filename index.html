@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Switching Skills Ready</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/doodle.css">
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<style>
+  .map { position: relative; margin-top: 10px; }
+  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+  .main-node {
+    position: relative;
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 26px 30px 22px;
+    border: 3px solid var(--ink);
+    border-radius: 48% 52% 46% 54% / 55% 45% 55% 45%;
+    background: rgba(255,255,255,.7);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .main-node h1 { font-size: 60px; }
+  .main-node .overall { font-family: "Caveat", cursive; font-size: 30px; margin-top: 6px; }
+  .main-node .bar { max-width: 360px; margin: 6px auto 0; }
+
+  .today {
+    text-align: center;
+    margin: 0 auto 18px;
+    font-size: 20px;
+  }
+  .today .tag { font-family: "Caveat", cursive; font-size: 26px; }
+
+  .goals {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.7fr;
+    gap: 34px;
+    margin-top: 90px;
+    align-items: start;
+  }
+  .goal { display: block; color: inherit; text-decoration: none; transition: transform .15s; }
+  .goal:hover { transform: rotate(0deg) scale(1.02); }
+  .goal .num { font-family: "Caveat", cursive; font-size: 34px; color: var(--pencil); }
+  .goal h3 { font-size: 38px; margin-top: 2px; }
+  .goal .tagline { color: var(--pencil); margin-bottom: 10px; }
+  .goal .headline { font-family: "Caveat", cursive; font-size: 54px; font-weight: 700; line-height: 1; }
+  .goal .open { font-family: "Caveat", cursive; font-size: 24px; color: var(--blue); margin-top: 8px; }
+  .goal ul { margin: 8px 0 0; }
+
+  .next-goal { color: var(--pencil); text-align: center; padding-top: 30px; padding-bottom: 30px; }
+  .next-goal .plus { font-family: "Caveat", cursive; font-size: 60px; line-height: .8; }
+
+  @media (max-width: 860px) {
+    .goals { grid-template-columns: 1fr; margin-top: 30px; }
+    .main-node h1 { font-size: 42px; }
+    .main-node { padding: 22px 18px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="muted small" id="since">yearly goals</p>
+
+  <div class="today" id="today"></div>
+
+  <div class="map" id="map">
+    <svg class="arrows" id="arrows"></svg>
+
+    <a class="main-node tilt-l" id="main" href="#">
+      <h1>Job Switching<br><span class="hl">Skills Ready</span></h1>
+      <div class="overall" id="overall">loading…</div>
+      <svg class="bar" id="overallBar"></svg>
+    </a>
+
+    <div class="goals">
+      <a class="goal box tape tilt-l" id="g1" href="problem-solver.html">
+        <div class="num">#1</div>
+        <h3>Top Problem Solver</h3>
+        <div class="tagline">keeps going all year</div>
+        <div class="headline" id="g1num">…</div>
+        <svg class="bar" id="g1bar"></svg>
+        <ul class="plain small" id="g1list"></ul>
+        <div class="open">open →</div>
+      </a>
+
+      <a class="goal box alt tape tilt-r" id="g2" href="ai-proficiency.html">
+        <div class="num">#2</div>
+        <h3>AI Proficiency</h3>
+        <div class="tagline">number 1 AI user in my company</div>
+        <div class="headline" id="g2num">…</div>
+        <svg class="bar" id="g2bar"></svg>
+        <ul class="plain small" id="g2list"></ul>
+        <div class="open">open →</div>
+      </a>
+
+      <div class="goal box dashed next-goal" id="g3">
+        <div class="plus">+</div>
+        <div>goal #3?</div>
+        <div class="small">add it to <code>data/goals.json</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" id="footer"></div>
+</div>
+
+<script src="assets/common.js"></script>
+<script>
+(async function () {
+  const [goals, nc150] = await Promise.all([loadJSON("data/goals.json"), loadJSON("data/neetcode150.json")]);
+
+  document.getElementById("since").textContent = "yearly goals · started " + fmtDate(parseDate(goals.started));
+
+  // Today's focus
+  const f = todayFocus(goals);
+  const icon = f.kind === "neetcode" ? "🧩" : f.kind === "ai" ? "🤖" : "🧩 + 🤖";
+  document.getElementById("today").innerHTML =
+    `<span class="tag">today →</span> <span class="hl">${icon} ${esc(f.text)}</span> <span class="muted small">(week ${f.week})</span>`;
+
+  // Goal 2: AI
+  const ai = goals.ai, course = ai.course;
+  const aiFrac = aiProgress(goals);
+  document.getElementById("g2num").textContent = Math.round(aiFrac * 100) + "%";
+  document.getElementById("g2bar").dataset.frac = aiFrac;
+  document.getElementById("g2bar").dataset.color = "#2457c5";
+  const lastPr = ai.prs.length ? ai.prs[ai.prs.length - 1] : null;
+  document.getElementById("g2list").innerHTML = `
+    <li>course: week ${course.currentWeek} of ${course.weeks.length} · ${esc(course.weeks[course.currentWeek - 1].subskill)}</li>
+    <li>agent PRs last logged week: ${lastPr ? lastPr.count : "—"} / ${ai.prGoalPerWeek}</li>
+    <li>AI wins logged: ${ai.wins.length}</li>`;
+
+  // Goal 1: NeetCode (live from GitHub)
+  let solverFrac = 0;
+  try {
+    const raw = await fetchNeetcode(goals.problemSolver.repo);
+    const nc = analyzeNeetcode(nc150, raw);
+    solverFrac = nc.solved / nc.total;
+    const wk = weeklyCounts(nc, 1)[0].n;
+    document.getElementById("g1num").textContent = `${nc.solved} / ${nc.total}`;
+    document.getElementById("g1bar").dataset.frac = solverFrac;
+    const readyIdx = nc.cats.findIndex(c => c.name === goals.problemSolver.interviewReadyThrough);
+    const readyTotal = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.total, 0);
+    const readySolved = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.solved, 0);
+    document.getElementById("g1list").innerHTML = `
+      <li>this week: ${wk} / ${goals.problemSolver.weeklyTarget} ${nc.datesKnown ? "new" : "submissions"}</li>
+      <li>interview-ready set: ${readySolved} / ${readyTotal}</li>
+      <li>streak: ${streakDays(nc)} day${streakDays(nc) === 1 ? "" : "s"}${nc.otherSolved ? ` · +${nc.otherSolved} beyond the 150` : ""}</li>`;
+    document.getElementById("footer").innerHTML =
+      `NeetCode data: live from <a href="https://github.com/${goals.problemSolver.repo}">${goals.problemSolver.repo}</a>` +
+      (nc.lastSync ? ` · last solve synced ${fmtDate(nc.lastSync)}` : " · no solves synced yet") +
+      (raw.warning ? ` · <span class="error">${esc(raw.warning)}</span>` : "") +
+      ` · AI data: <code>data/goals.json</code>`;
+  } catch (e) {
+    document.getElementById("g1num").textContent = "?";
+    document.getElementById("g1list").innerHTML = `<li class="error">${esc(e.message)}</li>`;
+  }
+
+  const overall = (solverFrac + aiFrac) / 2;
+  document.getElementById("overall").innerHTML = `overall: <b>${Math.round(overall * 100)}%</b> ready`;
+  document.getElementById("overallBar").dataset.frac = overall;
+  document.getElementById("overallBar").dataset.color = "#f08c00";
+
+  drawBarsIn();
+  drawArrows();
+  window.addEventListener("resize", () => setTimeout(drawArrows, 160));
+})();
+
+function drawArrows() {
+  const svg = document.getElementById("arrows");
+  if (!window.rough) return;
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const map = document.getElementById("map").getBoundingClientRect();
+  const main = document.getElementById("main").getBoundingClientRect();
+  // only draw arrows when the goal cards sit side by side
+  const t1 = document.getElementById("g1").getBoundingClientRect().top;
+  const t2 = document.getElementById("g2").getBoundingClientRect().top;
+  if (Math.abs(t1 - t2) > 40) return;
+  const r = rough.svg(svg);
+  const from = { x: main.left + main.width / 2 - map.left, y: main.bottom - map.top - 4 };
+  ["g1", "g2", "g3"].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const b = el.getBoundingClientRect();
+    const to = { x: b.left + b.width / 2 - map.left, y: b.top - map.top - 14 };
+    const midX = (from.x + to.x) / 2 + (i - 1) * 30;
+    const midY = from.y + (to.y - from.y) * 0.45;
+    const dashed = id === "g3";
+    const opt = { stroke: dashed ? "#6b6b6b" : "#2b2b2b", strokeWidth: 2.2, roughness: 1.3, bowing: 2, seed: 11 + i,
+                  strokeLineDash: dashed ? [8, 7] : undefined };
+    svg.appendChild(r.curve([[from.x, from.y], [midX, midY], [to.x, to.y]], opt));
+    // arrow head
+    const ang = Math.atan2(to.y - midY, to.x - midX);
+    const L = 16;
+    const a1 = [to.x - L * Math.cos(ang - 0.45), to.y - L * Math.sin(ang - 0.45)];
+    const a2 = [to.x - L * Math.cos(ang + 0.45), to.y - L * Math.sin(ang + 0.45)];
+    svg.appendChild(r.linearPath([a1, [to.x, to.y], a2], { ...opt, strokeLineDash: undefined }));
+  });
+}
+</script>
+</body>
+</html>

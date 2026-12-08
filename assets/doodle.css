@@ -1,0 +1,162 @@
+/* Hand-drawn notebook look */
+:root {
+  --paper: #fdfbf3;
+  --grid: rgba(80, 130, 200, 0.10);
+  --margin: rgba(220, 80, 80, 0.35);
+  --ink: #2b2b2b;
+  --pencil: #6b6b6b;
+  --blue: #2457c5;
+  --red: #d2453a;
+  --green: #2f8f4e;
+  --yellow: #ffe066;
+  --orange: #f08c00;
+  --wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --wobble2: 15px 255px 15px 225px / 225px 15px 255px 15px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+  font-size: 19px;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, transparent 63px, var(--margin) 63px, var(--margin) 65px, transparent 65px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 28px 60px 88px;
+}
+
+h1, h2, h3, .hand {
+  font-family: "Caveat", "Patrick Hand", cursive;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+}
+h1 { font-size: 64px; }
+h2 { font-size: 40px; margin: 34px 0 12px; }
+h3 { font-size: 30px; }
+
+a { color: var(--blue); }
+
+.muted { color: var(--pencil); }
+.small { font-size: 16px; }
+
+/* highlighter swipe */
+.hl {
+  background: linear-gradient(104deg, transparent 2%, var(--yellow) 4%, var(--yellow) 94%, transparent 97%);
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+/* sketchy box */
+.box {
+  border: 2.5px solid var(--ink);
+  border-radius: var(--wobble);
+  padding: 18px 22px;
+  background: rgba(255, 255, 255, 0.55);
+  position: relative;
+}
+.box.alt { border-radius: var(--wobble2); }
+.box.dashed { border-style: dashed; border-color: var(--pencil); background: transparent; }
+
+.tilt-l { transform: rotate(-1.2deg); }
+.tilt-r { transform: rotate(1deg); }
+
+/* tape on top of a card */
+.tape::before {
+  content: "";
+  position: absolute;
+  top: -12px; left: 50%;
+  width: 90px; height: 22px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(255, 224, 102, 0.75);
+  border-left: 2px dashed rgba(0,0,0,.08);
+  border-right: 2px dashed rgba(0,0,0,.08);
+}
+
+.back {
+  font-family: "Caveat", cursive;
+  font-size: 26px;
+  text-decoration: none;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.big-number {
+  font-family: "Caveat", cursive;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.pill {
+  display: inline-block;
+  border: 2px solid var(--ink);
+  border-radius: var(--wobble);
+  padding: 0 10px;
+  font-size: 16px;
+  background: #fff;
+}
+.pill.easy { border-color: var(--green); color: var(--green); }
+.pill.medium { border-color: var(--orange); color: var(--orange); }
+.pill.hard { border-color: var(--red); color: var(--red); }
+.pill.done { background: #dff3e4; border-color: var(--green); }
+.pill.now { background: var(--yellow); }
+
+/* rough progress bars are drawn into these by rough.js */
+.bar { width: 100%; height: 26px; display: block; }
+
+.grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.stat-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch; }
+.stat-row > .box { flex: 1 1 200px; }
+
+.note {
+  font-family: "Caveat", cursive;
+  font-size: 24px;
+  color: var(--red);
+}
+
+.check { color: var(--green); font-weight: bold; }
+
+ul.plain { list-style: none; padding: 0; margin: 0; }
+ul.plain li { padding: 3px 0; }
+
+.footer {
+  margin-top: 50px;
+  font-size: 15px;
+  color: var(--pencil);
+  border-top: 2px dashed rgba(0,0,0,.15);
+  padding-top: 10px;
+}
+
+.error {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+@media (max-width: 640px) {
+  body { font-size: 17px; background-size: 100% 100%, 28px 28px, 28px 28px; }
+  body { background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px, 28px 28px; }
+  .page { padding: 18px 16px 40px; }
+  h1 { font-size: 46px; }
+  .big-number { font-size: 68px; }
+}
