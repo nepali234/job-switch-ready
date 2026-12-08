@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skills Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/doodle.css?v=4">
+<link rel="stylesheet" href="assets/doodle.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <style>
   .hero { display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; margin-top: 18px; }
@@ -96,7 +96,7 @@
   <div class="footer" id="sync"></div>
 </div>
 
-<script src="assets/common.js?v=4"></script>
+<script src="assets/common.js?v=5"></script>
 <script>
 let GOALS, NC150;
 
@@ -237,8 +237,8 @@ function drawHeat(nc) {
   const heat = document.getElementById("heat");
   heat.innerHTML = "";
   const today = startOfDay(new Date());
-  const start = new Date(mondayOf(today).getTime() - 52 * 7 * DAY);
-  for (let d = start; d <= new Date(mondayOf(today).getTime() + 6 * DAY); d = new Date(d.getTime() + DAY)) {
+  const start = addDays(mondayOf(today), -52 * 7);
+  for (let d = start; d <= addDays(mondayOf(today), 6); d = addDays(d, 1)) {
     const i = document.createElement("i");
     const n = nc.activityByDay.get(startOfDay(d).getTime()) || 0;
     if (d > today) i.className = "future";

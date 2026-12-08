@@ -15,198 +15,390 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skills Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/doodle.css?v=4">
+<link rel="stylesheet" href="assets/doodle.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
 <style>
-  .map { position: relative; margin-top: 10px; }
-  .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  :root { --nc: #f08c00; --nc-soft: #fde7c7; --ai: #2457c5; --ai-soft: #dbe5fb; }
 
+  .top { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
   .main-node {
-    position: relative;
-    max-width: 560px;
-    margin: 0 auto;
-    text-align: center;
-    padding: 26px 30px 22px;
-    border: 3px solid var(--ink);
+    display: block; text-decoration: none; color: inherit; text-align: center;
+    padding: 16px 30px 14px; border: 3px solid var(--ink); background: rgba(255,255,255,.7);
     border-radius: 48% 52% 46% 54% / 55% 45% 55% 45%;
-    background: rgba(255,255,255,.7);
-    text-decoration: none;
-    color: inherit;
-    display: block;
   }
-  .main-node h1 { font-size: 60px; }
-  .main-node .overall { font-family: "Caveat", cursive; font-size: 30px; margin-top: 6px; }
-  .main-node .bar { max-width: 360px; margin: 6px auto 0; }
+  .main-node h1 { font-size: 44px; }
+  .main-node .overall { font-family: "Caveat", cursive; font-size: 24px; }
+  .main-node .bar { width: 260px; height: 20px; margin: 2px auto 0; }
 
-  .today {
-    text-align: center;
-    margin: 0 auto 18px;
-    font-size: 20px;
+  /* RIGHT NOW */
+  .now { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  .now .label { font-family: "Caveat", cursive; font-size: 24px; color: var(--red); }
+  .now .task { font-family: "Caveat", cursive; font-weight: 700; font-size: 42px; line-height: 1.05; margin: 4px 0 8px; }
+  .now .task.nc { color: var(--nc); } .now .task.ai { color: var(--ai); }
+  .now .sub { color: var(--pencil); }
+  .stake li { padding: 3px 0; }
+  .stake b { font-family: "Caveat", cursive; font-size: 26px; }
+  button.doodle {
+    font-family: "Caveat", cursive; font-size: 24px; cursor: pointer; margin-top: 10px;
+    background: #fff; border: 2.5px solid var(--ink); border-radius: var(--wobble); padding: 2px 16px;
   }
-  .today .tag { font-family: "Caveat", cursive; font-size: 26px; }
+  button.doodle.done { background: #dff3e4; border-color: var(--green); color: var(--green); }
 
-  .goals {
-    display: grid;
-    grid-template-columns: 1fr 1fr 0.7fr;
-    gap: 34px;
-    margin-top: 90px;
-    align-items: start;
+  /* THIS WEEK */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+  .wd {
+    border: 2.5px solid var(--ink); border-radius: var(--wobble); padding: 8px 8px 10px; text-align: center;
+    background: #fff; cursor: pointer; position: relative; min-height: 112px;
   }
+  .wd:nth-child(even) { border-radius: var(--wobble2); }
+  .wd .dn { font-family: "Caveat", cursive; font-size: 24px; }
+  .wd .dd { font-size: 14px; color: var(--pencil); }
+  .wd .k { font-size: 15px; margin-top: 6px; line-height: 1.15; }
+  .wd .st { font-family: "Caveat", cursive; font-size: 22px; margin-top: 4px; }
+  .wd.nc { background: var(--nc-soft); } .wd.ai { background: var(--ai-soft); }
+  .wd.done .st { color: var(--green); }
+  .wd.missed .st { color: var(--red); }
+  .wd.today { outline: 3px dashed var(--red); outline-offset: 4px; }
+  .wd.future { cursor: default; opacity: .75; }
+
+  /* THE YEAR */
+  .year-head { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px; margin: 6px 0 14px; align-items: center; }
+  .legend .c { display: inline-flex; vertical-align: middle; margin-right: 4px; cursor: default; }
+  .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .month { padding: 10px 12px 12px; }
+  .month h3 { font-size: 28px; margin-bottom: 4px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal .wl { font-size: 12px; color: var(--pencil); text-align: center; }
+  .c {
+    aspect-ratio: 1; border: 1.8px solid rgba(0,0,0,.55); border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
+    position: relative; font-size: 11px; line-height: 1; display: flex; align-items: center; justify-content: center;
+    color: rgba(0,0,0,.45); cursor: default; background: #fff; user-select: none;
+  }
+  .c.empty { border: none; background: transparent; }
+  .c.before { border-style: dotted; border-color: rgba(0,0,0,.2); color: rgba(0,0,0,.25); }
+  .c.nc { background: var(--nc-soft); } .c.ai { background: var(--ai-soft); }
+  .c.future { border-style: dashed; border-color: rgba(0,0,0,.3); }
+  .c.done.nc { background: var(--nc); border-color: var(--ink); color: #fff; }
+  .c.done.ai { background: var(--ai); border-color: var(--ink); color: #fff; }
+  .c.done::after { content: "✓"; position: absolute; font-family: "Caveat", cursive; font-size: 20px; color: #fff; }
+  .c.done span { visibility: hidden; }
+  .c.missed { background-image: repeating-linear-gradient(135deg, rgba(210,69,58,.28) 0 2px, transparent 2px 6px); }
+  .c.clickable { cursor: pointer; }
+  .c.clickable:hover { transform: scale(1.15); z-index: 2; }
+  .c.today { outline: 2.5px solid var(--red); outline-offset: 2px; z-index: 1; }
+  .c.ms { border-color: #b8860b; border-width: 2.5px; }
+  .c.ms::before { content: attr(data-icon); position: absolute; top: -9px; right: -8px; font-size: 13px; }
+  .c.special { background: var(--yellow) !important; border: 2.5px solid var(--ink); transform: rotate(-4deg) scale(1.12); z-index: 1; }
+  .c.special::before { content: "★"; position: absolute; top: -12px; right: -9px; font-size: 18px; color: var(--red); }
+
+  .jan1 {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    background: #fff8d6; border-width: 3px;
+  }
+  .jan1 .star { font-size: 54px; line-height: 1; color: var(--red); }
+  .jan1 .big { font-family: "Caveat", cursive; font-size: 46px; font-weight: 700; line-height: 1; }
+  .jan1 .cd { font-family: "Caveat", cursive; font-size: 26px; }
+
+  /* MILESTONES */
+  .ms-list { position: relative; padding-left: 26px; }
+  .ms-list::before { content: ""; position: absolute; left: 10px; top: 6px; bottom: 6px; border-left: 3px dashed rgba(0,0,0,.3); }
+  .ms-item { position: relative; padding: 6px 8px; display: grid; grid-template-columns: 34px 120px 1fr auto; gap: 8px; align-items: center; }
+  .ms-item .ic { font-size: 22px; }
+  .ms-item .dt { font-family: "Caveat", cursive; font-size: 22px; }
+  .ms-item .cd { font-family: "Caveat", cursive; font-size: 22px; color: var(--red); white-space: nowrap; }
+  .ms-item.past { color: var(--pencil); } .ms-item.past .cd { color: var(--green); }
+  .ms-item.next { background: #fff8d6; border-radius: 10px; }
+  .ms-item.special .lb { font-weight: bold; }
+
+  /* GOALS */
+  .goals { display: grid; grid-template-columns: 1fr 1fr 0.6fr; gap: 26px; align-items: start; }
   .goal { display: block; color: inherit; text-decoration: none; transition: transform .15s; }
   .goal:hover { transform: rotate(0deg) scale(1.02); }
-  .goal .num { font-family: "Caveat", cursive; font-size: 34px; color: var(--pencil); }
-  .goal h3 { font-size: 38px; margin-top: 2px; }
-  .goal .tagline { color: var(--pencil); margin-bottom: 10px; }
-  .goal .headline { font-family: "Caveat", cursive; font-size: 54px; font-weight: 700; line-height: 1; }
-  .goal .open { font-family: "Caveat", cursive; font-size: 24px; color: var(--blue); margin-top: 8px; }
-  .goal ul { margin: 8px 0 0; }
+  .goal .num { font-family: "Caveat", cursive; font-size: 28px; color: var(--pencil); }
+  .goal h3 { font-size: 34px; }
+  .goal .tagline { color: var(--pencil); margin-bottom: 6px; }
+  .goal .headline { font-family: "Caveat", cursive; font-size: 46px; font-weight: 700; line-height: 1; }
+  .goal .open { font-family: "Caveat", cursive; font-size: 24px; color: var(--blue); margin-top: 6px; }
+  .next-goal { color: var(--pencil); text-align: center; padding-top: 28px; padding-bottom: 28px; }
+  .next-goal .plus { font-family: "Caveat", cursive; font-size: 56px; line-height: .8; }
 
-  .next-goal { color: var(--pencil); text-align: center; padding-top: 30px; padding-bottom: 30px; }
-  .next-goal .plus { font-family: "Caveat", cursive; font-size: 60px; line-height: .8; }
-
+  @media (max-width: 980px) { .months { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 860px) {
-    .goals { grid-template-columns: 1fr; margin-top: 30px; }
-    .main-node h1 { font-size: 42px; }
-    .main-node { padding: 22px 18px 18px; }
+    .top { grid-template-columns: 1fr; }
+    .now { grid-template-columns: 1fr; }
+    .goals { grid-template-columns: 1fr; }
+    .months { grid-template-columns: repeat(2, 1fr); }
+    .week { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .months { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .month { padding: 8px; }
+    .week { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .ms-item { grid-template-columns: 28px 1fr auto; }
+    .ms-item .dt { grid-column: 2; grid-row: 1; }
+    .ms-item .lb { grid-column: 2 / -1; grid-row: 2; }
   }
 </style>
 </head>
 <body>
 <div class="page">
-  <p class="muted small" id="since">yearly goals</p>
-
-  <div class="today" id="today"></div>
-
-  <div class="map" id="map">
-    <svg class="arrows" id="arrows"></svg>
-
-    <a class="main-node tilt-l" id="main" href="#">
+  <div class="top">
+    <a class="main-node tilt-l" href="index.html" title="Job Switching Skills Ready">
       <h1>Job Switching<br><span class="hl">Skills Ready</span></h1>
-      <div class="overall" id="overall">loading…</div>
+      <div class="overall" id="overall">…</div>
       <svg class="bar" id="overallBar"></svg>
     </a>
+    <div>
+      <div class="muted small" id="since">yearly goals</div>
+      <div class="hand" style="font-size:30px" id="dateLine"></div>
+    </div>
+  </div>
 
-    <div class="goals">
-      <a class="goal box tape tilt-l" id="g1" href="problem-solver.html">
-        <div class="num">#1</div>
-        <h3>Top Problem Solver</h3>
-        <div class="tagline">keeps going all year</div>
-        <div class="headline" id="g1num">…</div>
-        <svg class="bar" id="g1bar"></svg>
-        <ul class="plain small" id="g1list"></ul>
-        <div class="open">open →</div>
-      </a>
+  <h2>What's at stake right now</h2>
+  <div class="box tape now">
+    <div>
+      <div class="label" id="nowLabel">today</div>
+      <div class="task" id="nowTask">…</div>
+      <div class="sub" id="nowSub"></div>
+      <button class="doodle" id="nowBtn">mark today done</button>
+    </div>
+    <ul class="plain stake" id="stake"></ul>
+  </div>
 
-      <a class="goal box alt tape tilt-r" id="g2" href="ai-proficiency.html">
-        <div class="num">#2</div>
-        <h3>AI Proficiency</h3>
-        <div class="tagline">number 1 AI user in my company</div>
-        <div class="headline" id="g2num">…</div>
-        <svg class="bar" id="g2bar"></svg>
-        <ul class="plain small" id="g2list"></ul>
-        <div class="open">open →</div>
-      </a>
+  <h2 id="weekTitle">This week</h2>
+  <div class="week" id="week"></div>
+  <p class="small muted">🧩 NeetCode day · 🤖 AI day · tap a day to mark it done (a NeetCode day also counts once you tick a problem that day)</p>
 
-      <div class="goal box dashed next-goal" id="g3">
-        <div class="plus">+</div>
-        <div>goal #3?</div>
-        <div class="small">add it to <code>data/goals.json</code></div>
-      </div>
+  <div class="year-head">
+    <h2 id="yearTitle">The year</h2>
+    <div class="hand" style="font-size:26px" id="yearStats"></div>
+  </div>
+  <div class="legend">
+    <span><span class="c nc" style="width:18px"></span>NeetCode day</span>
+    <span><span class="c ai" style="width:18px"></span>AI day</span>
+    <span><span class="c nc done" style="width:18px"></span>done</span>
+    <span><span class="c nc missed" style="width:18px"></span>missed</span>
+    <span><span class="c nc today" style="width:18px"></span>today</span>
+    <span><span class="c nc ms" data-icon="🧩" style="width:18px"></span>milestone</span>
+    <span><span class="c special" style="width:18px"></span>Jan 1</span>
+  </div>
+  <div class="months" id="months"></div>
+
+  <h2>Milestones along the way</h2>
+  <div class="box alt"><div class="ms-list" id="milestones"></div></div>
+  <p class="small muted">Target dates assume 10 problems a week and the NeetCode/AI rotation. Edit them in <code>data/goals.json</code>.</p>
+
+  <h2>The goals</h2>
+  <div class="goals">
+    <a class="goal box tape tilt-l" href="problem-solver.html">
+      <div class="num">#1</div>
+      <h3>Top Problem Solver</h3>
+      <div class="tagline">keeps going all year</div>
+      <div class="headline" id="g1num">…</div>
+      <svg class="bar" id="g1bar"></svg>
+      <ul class="plain small" id="g1list"></ul>
+      <div class="open">tick problems →</div>
+    </a>
+    <a class="goal box alt tape tilt-r" href="ai-proficiency.html">
+      <div class="num">#2</div>
+      <h3>AI Proficiency</h3>
+      <div class="tagline">number 1 AI user in my company</div>
+      <div class="headline" id="g2num">…</div>
+      <svg class="bar" id="g2bar"></svg>
+      <ul class="plain small" id="g2list"></ul>
+      <div class="open">open →</div>
+    </a>
+    <div class="goal box dashed next-goal">
+      <div class="plus">+</div>
+      <div>goal #3?</div>
+      <div class="small">add it to <code>data/goals.json</code></div>
     </div>
   </div>
 
   <div class="footer" id="footer"></div>
 </div>
 
-<script src="assets/common.js?v=4"></script>
+<script src="assets/common.js?v=5"></script>
 <script>
-(async function () {
-  const [goals, nc150] = await Promise.all([loadJSON("data/goals.json"), loadJSON("data/neetcode150.json")]);
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+let GOALS, NC150;
+
+function icon(kind) { return kind === "neetcode" ? "🧩" : "🤖"; }
+function niceDays(n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`; }
+
+async function render() {
+  const now = new Date();
+  const today = startOfDay(now);
+  const [nc, days] = await Promise.all([loadProgress(NC150), loadDays()]);
+  const goals = GOALS;
+  const status = d => dayStatus(goals, d, days, nc, now);
 
   document.getElementById("since").textContent = "yearly goals · started " + fmtDate(parseDate(goals.started));
+  document.getElementById("dateLine").textContent = today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
-  // Today's focus
-  const f = todayFocus(goals);
-  const icon = f.kind === "neetcode" ? "🧩" : f.kind === "ai" ? "🤖" : "🧩 + 🤖";
-  document.getElementById("today").innerHTML =
-    `<span class="tag">today →</span> <span class="hl">${icon} ${esc(f.text)}</span> <span class="muted small">(week ${f.week})</span>`;
+  // ---------- RIGHT NOW ----------
+  const t = status(today);
+  const plan = t.plan || dayPlan(goals, parseDate(goals.started));
+  const currentCat = nc.cats.find(c => c.solved < c.total);
+  const course = goals.ai.course;
+  const taskEl = document.getElementById("nowTask");
+  taskEl.className = "task " + (plan.kind === "neetcode" ? "nc" : "ai");
+  document.getElementById("nowLabel").textContent = `today · ${DOW[(today.getDay() + 6) % 7]} · week ${plan.week}`;
+  if (plan.kind === "neetcode") {
+    taskEl.textContent = plan.weekend ? "🧩 NeetCode, about 4 hrs" : "🧩 NeetCode: 2 problems";
+    document.getElementById("nowSub").textContent = currentCat
+      ? `Current category: ${currentCat.name} (${currentCat.solved}/${currentCat.total})` + (t.solves ? ` · solved today: ${t.solves}` : "")
+      : "All 150 done: keep solving";
+  } else {
+    const wk = course.weeks[course.currentWeek - 1];
+    taskEl.textContent = plan.weekend ? "🤖 AI project, about 4-5 hrs" : "🤖 AI lesson";
+    document.getElementById("nowSub").textContent = plan.weekend
+      ? "Weekend project: policy-docs support bot"
+      : `Week ${course.currentWeek}: ${wk.subskill}`;
+  }
+  const btn = document.getElementById("nowBtn");
+  const todayDone = t.state === "done";
+  btn.textContent = todayDone ? "✓ done today" : "mark today done";
+  btn.className = "doodle" + (todayDone ? " done" : "");
+  btn.onclick = () => { setDay(todayISO(today), !todayDone); render(); };
 
-  // Goal 2: AI
-  const ai = goals.ai, course = ai.course;
+  // this week numbers
+  const mon = mondayOf(today);
+  const weekDays = [...Array(7)].map((_, i) => addDays(mon, i));
+  const wkStatus = weekDays.map(status);
+  const sofar = wkStatus.filter((s, i) => s.plan && weekDays[i] <= today);
+  const count = kind => ({
+    planned: wkStatus.filter(s => s.plan && s.plan.kind === kind).length,
+    done: wkStatus.filter(s => s.plan && s.plan.kind === kind && s.state === "done").length,
+    due: sofar.filter(s => s.plan.kind === kind).length,
+  });
+  const ncDays = count("neetcode"), aiDays = count("ai");
+  const newThisWeek = weeklyCounts(nc, 1, now)[0].n;
+  const upcoming = goals.milestones.map(m => ({ ...m, d: parseDate(m.date) })).filter(m => m.d > today).sort((a, b) => a.d - b.d);
+  const nextMs = upcoming[0];
+  const missedThisWeek = sofar.filter(s => s.state === "missed").length;
+  document.getElementById("stake").innerHTML = `
+    <li>this week: <b>${newThisWeek} / ${goals.problemSolver.weeklyTarget}</b> NeetCode problems</li>
+    <li>🧩 NeetCode days: <b>${ncDays.done} / ${ncDays.planned}</b> <span class="muted small">(${ncDays.due} due so far)</span></li>
+    <li>🤖 AI days: <b>${aiDays.done} / ${aiDays.planned}</b> <span class="muted small">(${aiDays.due} due so far)</span></li>
+    ${missedThisWeek ? `<li class="note">${missedThisWeek} missed day${missedThisWeek > 1 ? "s" : ""} this week: catch up on Saturday</li>` : ""}
+    ${nextMs ? `<li>next: ${nextMs.icon} <b>${esc(nextMs.label.split(":")[0])}</b> ${niceDays(daysBetween(today, nextMs.d))}</li>` : ""}`;
+
+  // ---------- THIS WEEK ----------
+  document.getElementById("weekTitle").textContent = `This week · week ${plan.week} · ${fmtShort(mon)} – ${fmtShort(addDays(mon, 6))}`;
+  document.getElementById("week").innerHTML = weekDays.map((d, i) => {
+    const s = wkStatus[i];
+    if (!s.plan) return `<div class="wd future" style="opacity:.35"><div class="dn">${DOW[i]}</div><div class="dd">${fmtShort(d)}</div><div class="k">not started</div></div>`;
+    const k = s.plan.kind === "neetcode" ? "nc" : "ai";
+    const label = s.plan.kind === "neetcode" ? (s.plan.weekend ? "NeetCode<br>~4 hrs" : "NeetCode<br>2 problems") : (s.plan.weekend ? "AI project<br>~4-5 hrs" : "AI<br>lesson");
+    const st = s.state === "done" ? "✓ done" : s.state === "missed" ? "✗ missed" : s.state === "today" ? "today" : "";
+    const isToday = d.getTime() === today.getTime();
+    const tappable = d <= today;
+    return `<div class="wd ${k} ${s.state} ${isToday ? "today" : ""}" ${tappable ? `data-iso="${s.iso}" data-done="${s.state === "done" ? 1 : 0}"` : ""}>
+      <div class="dn">${DOW[i]}</div><div class="dd">${fmtShort(d)}</div>
+      <div class="k">${icon(s.plan.kind)} ${label}</div><div class="st">${st}</div></div>`;
+  }).join("");
+
+  // ---------- THE YEAR ----------
+  const calFrom = parseDate(goals.calendar.from), calTo = parseDate(goals.calendar.to);
+  const msByIso = {};
+  goals.milestones.forEach(m => { msByIso[m.date] = m; });
+  let schedSoFar = 0, doneSoFar = 0;
+  let html = "";
+  for (let m = new Date(calFrom.getFullYear(), calFrom.getMonth(), 1); m <= calTo; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+    if (m.getMonth() === 0) {
+      const toJan1 = daysBetween(today, m);
+      html += `<div class="box jan1 tilt-r">
+        <div class="star">★</div><div class="big">Jan 1, ${m.getFullYear()}</div>
+        <div class="cd">${toJan1 > 0 ? niceDays(toJan1) : toJan1 === 0 ? "today!" : "✓ new year started"}</div>
+        <div class="small muted">first check-in: where are the numbers?</div></div>`;
+    }
+    const lead = (m.getDay() + 6) % 7;
+    const dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    let cells = DOW.map(d => `<div class="wl">${d[0]}</div>`).join("") + `<div class="c empty"></div>`.repeat(lead);
+    for (let day = 1; day <= dim; day++) {
+      const d = new Date(m.getFullYear(), m.getMonth(), day);
+      const iso = todayISO(d);
+      const s = status(d);
+      const ms = msByIso[iso];
+      let cls = "c";
+      if (!s.plan) cls += " before";
+      else {
+        cls += " " + (s.plan.kind === "neetcode" ? "nc" : "ai") + " " + s.state;
+        if (d <= today) { cls += " clickable"; schedSoFar++; if (s.state === "done") doneSoFar++; }
+      }
+      if (d.getTime() === today.getTime()) cls += " today";
+      if (ms) cls += ms.special ? " special" : " ms";
+      const tip = `${fmtDate(d)}${s.plan ? " · " + (s.plan.kind === "neetcode" ? "NeetCode" : "AI") + " day · " + s.state : ""}${ms ? " · " + ms.icon + " " + ms.label : ""}`;
+      cells += `<div class="${cls}" ${ms ? `data-icon="${ms.icon}"` : ""} ${s.plan && d <= today ? `data-iso="${iso}" data-done="${s.state === "done" ? 1 : 0}"` : ""} title="${esc(tip)}"><span>${day}</span></div>`;
+    }
+    const label = m.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+    html += `<div class="box month ${m.getMonth() % 2 ? "alt" : ""}"><h3>${label}</h3><div class="cal">${cells}</div></div>`;
+  }
+  document.getElementById("months").innerHTML = html;
+  const mLabel = d => d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+  document.getElementById("yearTitle").textContent = `The year · ${mLabel(calFrom)} → ${mLabel(calTo)}`;
+  document.getElementById("yearStats").textContent = `${doneSoFar} / ${schedSoFar} days done so far · ${daysBetween(today, calTo)} days left`;
+
+  // ---------- MILESTONES ----------
+  const all = goals.milestones.map(m => ({ ...m, d: parseDate(m.date) })).sort((a, b) => a.d - b.d);
+  document.getElementById("milestones").innerHTML = all.map(m => {
+    const n = daysBetween(today, m.d);
+    const past = n < 0;
+    const isNext = nextMs && m.date === nextMs.date;
+    return `<div class="ms-item ${past ? "past" : ""} ${isNext ? "next" : ""} ${m.special ? "special" : ""}">
+      <span class="ic">${m.icon}</span><span class="dt">${fmtShort(m.d)}${m.d.getFullYear() !== today.getFullYear() ? " " + m.d.getFullYear() : ""}</span>
+      <span class="lb">${esc(m.label)}</span><span class="cd">${past ? "✓ passed" : niceDays(n)}</span></div>`;
+  }).join("");
+
+  // ---------- GOALS ----------
   const aiFrac = aiProgress(goals);
+  const solverFrac = nc.solved / nc.total;
   document.getElementById("g2num").textContent = Math.round(aiFrac * 100) + "%";
-  document.getElementById("g2bar").dataset.frac = aiFrac;
-  document.getElementById("g2bar").dataset.color = "#2457c5";
-  const lastPr = ai.prs.length ? ai.prs[ai.prs.length - 1] : null;
+  Object.assign(document.getElementById("g2bar").dataset, { frac: aiFrac, color: "#2457c5" });
+  const lastPr = goals.ai.prs.length ? goals.ai.prs[goals.ai.prs.length - 1] : null;
   document.getElementById("g2list").innerHTML = `
     <li>course: week ${course.currentWeek} of ${course.weeks.length} · ${esc(course.weeks[course.currentWeek - 1].subskill)}</li>
-    <li>agent PRs last logged week: ${lastPr ? lastPr.count : "—"} / ${ai.prGoalPerWeek}</li>
-    <li>AI wins logged: ${ai.wins.length}</li>`;
-
-  // Goal 1: NeetCode (live from GitHub)
-  let solverFrac = 0;
-  try {
-    const nc = await loadProgress(nc150);
-    solverFrac = nc.solved / nc.total;
-    const wk = weeklyCounts(nc, 1)[0].n;
-    document.getElementById("g1num").textContent = `${nc.solved} / ${nc.total}`;
-    document.getElementById("g1bar").dataset.frac = solverFrac;
-    const readyIdx = nc.cats.findIndex(c => c.name === goals.problemSolver.interviewReadyThrough);
-    const readyTotal = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.total, 0);
-    const readySolved = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.solved, 0);
-    document.getElementById("g1list").innerHTML = `
-      <li>this week: ${wk} / ${goals.problemSolver.weeklyTarget} new</li>
-      <li>interview-ready set: ${readySolved} / ${readyTotal}</li>
-      <li>streak: ${streakDays(nc)} day${streakDays(nc) === 1 ? "" : "s"}${nc.otherSolved ? ` · +${nc.otherSolved} beyond the 150` : ""}</li>`;
-    document.getElementById("footer").innerHTML =
-      `NeetCode: marked by hand on the Top Problem Solver page` +
-      (nc.lastSolve ? ` · last solve ${fmtDate(nc.lastSolve)}` : "") +
-      ` · AI data: <code>data/goals.json</code>`;
-  } catch (e) {
-    document.getElementById("g1num").textContent = "?";
-    document.getElementById("g1list").innerHTML = `<li class="error">${esc(e.message)}</li>`;
-  }
+    <li>agent PRs last logged week: ${lastPr ? lastPr.count : "—"} / ${goals.ai.prGoalPerWeek}</li>
+    <li>AI wins logged: ${goals.ai.wins.length}</li>`;
+  document.getElementById("g1num").textContent = `${nc.solved} / ${nc.total}`;
+  Object.assign(document.getElementById("g1bar").dataset, { frac: solverFrac, color: "#f08c00" });
+  const readyIdx = nc.cats.findIndex(c => c.name === goals.problemSolver.interviewReadyThrough);
+  const readyTotal = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.total, 0);
+  const readySolved = nc.cats.slice(0, readyIdx + 1).reduce((a, c) => a + c.solved, 0);
+  const sk = streakDays(nc, now);
+  document.getElementById("g1list").innerHTML = `
+    <li>interview-ready set: ${readySolved} / ${readyTotal}</li>
+    <li>solving streak: ${sk} day${sk === 1 ? "" : "s"}${nc.otherSolved ? ` · +${nc.otherSolved} beyond the 150` : ""}</li>`;
 
   const overall = (solverFrac + aiFrac) / 2;
   document.getElementById("overall").innerHTML = `overall: <b>${Math.round(overall * 100)}%</b> ready`;
-  document.getElementById("overallBar").dataset.frac = overall;
-  document.getElementById("overallBar").dataset.color = "#f08c00";
+  Object.assign(document.getElementById("overallBar").dataset, { frac: overall, color: "#f08c00" });
+
+  document.getElementById("footer").innerHTML =
+    `Clicks and ticks are saved in this browser (and the app installed from it). Ask Claude to save them to the repo to see them on every device. · Data: <code>data/goals.json</code>, <code>data/solved.json</code>, <code>data/days.json</code>`;
 
   drawBarsIn();
-  drawArrows();
-  window.addEventListener("resize", () => setTimeout(drawArrows, 160));
-})();
-
-function drawArrows() {
-  const svg = document.getElementById("arrows");
-  if (!window.rough) return;
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const map = document.getElementById("map").getBoundingClientRect();
-  const main = document.getElementById("main").getBoundingClientRect();
-  // only draw arrows when the goal cards sit side by side
-  const t1 = document.getElementById("g1").getBoundingClientRect().top;
-  const t2 = document.getElementById("g2").getBoundingClientRect().top;
-  if (Math.abs(t1 - t2) > 40) return;
-  const r = rough.svg(svg);
-  const from = { x: main.left + main.width / 2 - map.left, y: main.bottom - map.top - 4 };
-  ["g1", "g2", "g3"].forEach((id, i) => {
-    const el = document.getElementById(id);
-    const b = el.getBoundingClientRect();
-    const to = { x: b.left + b.width / 2 - map.left, y: b.top - map.top - 14 };
-    const midX = (from.x + to.x) / 2 + (i - 1) * 30;
-    const midY = from.y + (to.y - from.y) * 0.45;
-    const dashed = id === "g3";
-    const opt = { stroke: dashed ? "#6b6b6b" : "#2b2b2b", strokeWidth: 2.2, roughness: 1.3, bowing: 2, seed: 11 + i,
-                  strokeLineDash: dashed ? [8, 7] : undefined };
-    svg.appendChild(r.curve([[from.x, from.y], [midX, midY], [to.x, to.y]], opt));
-    // arrow head
-    const ang = Math.atan2(to.y - midY, to.x - midX);
-    const L = 16;
-    const a1 = [to.x - L * Math.cos(ang - 0.45), to.y - L * Math.sin(ang - 0.45)];
-    const a2 = [to.x - L * Math.cos(ang + 0.45), to.y - L * Math.sin(ang + 0.45)];
-    svg.appendChild(r.linearPath([a1, [to.x, to.y], a2], { ...opt, strokeLineDash: undefined }));
-  });
 }
+
+// tap a past/today day (calendar or week strip) to toggle done
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-iso]");
+  if (!el) return;
+  setDay(el.dataset.iso, el.dataset.done !== "1");
+  const y = window.scrollY;
+  render().then(() => window.scrollTo(0, y));
+});
+
+(async function () {
+  [GOALS, NC150] = await Promise.all([loadJSON("data/goals.json"), loadJSON("data/neetcode150.json")]);
+  document.body.dataset.day = todayISO();
+  await render();
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawBarsIn, 150); });
+  // roll over at midnight if the app stays open
+  setInterval(() => { if (todayISO() !== document.body.dataset.day) { document.body.dataset.day = todayISO(); render(); } }, 60000);
+})();
 </script>
 </body>
 </html>

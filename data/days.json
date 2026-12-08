@@ -1,0 +1,4 @@
+{
+  "_note": "Scheduled days marked done, saved in the repo: date (YYYY-MM-DD) -> true/false. Clicks on the calendar are kept in that browser on top of these. NeetCode days also count as done when a problem was solved that day.",
+  "days": {}
+}

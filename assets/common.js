@@ -1,4 +1,4 @@
-// Shared helpers: data loading, NeetCode sync reading, rough doodle drawing.
+// Shared helpers: data loading, schedule, NeetCode marks, rough doodle drawing.
 
 const DAY = 86400000;
 
@@ -16,10 +16,13 @@ function parseDate(s) {
 
 function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 
+// Calendar-safe day math (no 24h arithmetic, so daylight-saving changes can't shift a day)
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function daysBetween(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / DAY); }
+
 function mondayOf(d) {
   const x = startOfDay(d);
-  const dow = (x.getDay() + 6) % 7; // Mon = 0
-  return new Date(x.getTime() - dow * DAY);
+  return addDays(x, -((x.getDay() + 6) % 7)); // Mon = 0
 }
 
 function fmtDate(d) {
@@ -29,23 +32,59 @@ function fmtShort(d) {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-// ---- Today's focus from the A/B rotation ----
-function todayFocus(goals, now = new Date()) {
+// ---- The schedule: A/B rotation ----
+// Week A (from weekAStart): Mon NeetCode, Tue AI, Wed NeetCode, Thu AI, Fri NeetCode. Week B swaps.
+// Saturday and Sunday each have a fixed kind (rotation.saturdayKind / sundayKind).
+function dayPlan(goals, date) {
   const rot = goals.rotation;
-  const start = mondayOf(parseDate(rot.weekAStart));
+  const d = startOfDay(date);
+  if (d < parseDate(goals.started)) return null;
+  const weeks = Math.round(daysBetween(mondayOf(parseDate(rot.weekAStart)), mondayOf(d)) / 7);
+  const week = weeks % 2 === 0 ? "A" : "B";
+  const dow = (d.getDay() + 6) % 7; // Mon = 0 ... Sun = 6
+  let kind;
+  if (dow === 5) kind = rot.saturdayKind || "neetcode";
+  else if (dow === 6) kind = rot.sundayKind || "ai";
+  else {
+    kind = rot.weekA[dow];
+    if (week === "B") kind = kind === "neetcode" ? "ai" : "neetcode";
+  }
+  const weekend = dow >= 5;
+  const text = kind === "neetcode"
+    ? (weekend ? rot.saturday : "NeetCode: 2 problems from your current category")
+    : (weekend ? rot.sunday : "AI course: today's lesson");
+  return { kind, week, weekend, text };
+}
+
+function todayFocus(goals, now = new Date()) {
+  const p = dayPlan(goals, now) || dayPlan(goals, parseDate(goals.started));
+  return { ...p, text: (p.kind === "neetcode" ? "NeetCode day: " : "AI day: ") + p.text.replace(/^(NeetCode|AI course): /, "") };
+}
+
+// ---- Days done ----
+// data/days.json holds days saved in the repo; clicks on the calendar are kept in this browser on top.
+// A NeetCode day also counts as done when a problem was marked solved that day.
+const DAYS_KEY = "days-done";
+function localDays() { try { return JSON.parse(localStorage.getItem(DAYS_KEY) || "{}"); } catch (e) { return {}; } }
+function setDay(iso, done) {
+  const m = localDays(); m[iso] = done;
+  try { localStorage.setItem(DAYS_KEY, JSON.stringify(m)); } catch (e) {}
+}
+async function loadDays() {
+  let saved = { days: {} };
+  try { saved = await loadJSON("data/days.json"); } catch (e) {}
+  return { ...(saved.days || {}), ...localDays() };
+}
+function dayStatus(goals, date, days, nc, now = new Date()) {
+  const plan = dayPlan(goals, date);
+  if (!plan) return { plan: null, state: "before" };
+  const iso = todayISO(date);
+  const solves = nc ? (nc.activityByDay.get(startOfDay(date).getTime()) || 0) : 0;
+  let done = days[iso];
+  if (done === undefined) done = plan.kind === "neetcode" && solves > 0;
   const today = startOfDay(now);
-  const dow = (today.getDay() + 6) % 7; // Mon = 0 ... Sun = 6
-  const weeks = Math.floor((mondayOf(today) - start) / (7 * DAY));
-  const isWeekA = ((weeks % 2) + 2) % 2 === 0;
-  if (dow === 5) return { kind: "both", text: "Saturday: " + rot.saturday, week: isWeekA ? "A" : "B" };
-  if (dow === 6) return { kind: "both", text: "Sunday: " + rot.sunday, week: isWeekA ? "A" : "B" };
-  let k = rot.weekA[dow];
-  if (!isWeekA) k = k === "neetcode" ? "ai" : "neetcode";
-  return {
-    kind: k,
-    week: isWeekA ? "A" : "B",
-    text: k === "neetcode" ? "NeetCode day: 2 problems from your current category" : "AI day: today's course lesson",
-  };
+  const state = done ? "done" : startOfDay(date) < today ? "missed" : startOfDay(date).getTime() === today.getTime() ? "today" : "future";
+  return { plan, state, solves, iso };
 }
 
 // ---- NeetCode progress: marked by hand ----
@@ -112,8 +151,8 @@ function weeklyCounts(nc, weeks = 12, now = new Date()) {
   const thisMon = mondayOf(now);
   const out = [];
   for (let i = weeks - 1; i >= 0; i--) {
-    const start = new Date(thisMon.getTime() - i * 7 * DAY);
-    const end = new Date(start.getTime() + 7 * DAY);
+    const start = addDays(thisMon, -7 * i);
+    const end = addDays(start, 7);
     let n = 0;
     for (const [k, v] of nc.activityByDay) if (k >= start.getTime() && k < end.getTime()) n += v;
     out.push({ start, n });
@@ -123,9 +162,9 @@ function weeklyCounts(nc, weeks = 12, now = new Date()) {
 
 function streakDays(nc, now = new Date()) {
   let d = startOfDay(now);
-  if (!nc.activityByDay.get(d.getTime())) d = new Date(d.getTime() - DAY); // today not done yet is OK
+  if (!nc.activityByDay.get(d.getTime())) d = addDays(d, -1); // today not done yet is OK
   let n = 0;
-  while (nc.activityByDay.get(d.getTime())) { n++; d = new Date(d.getTime() - DAY); }
+  while (nc.activityByDay.get(d.getTime())) { n++; d = addDays(d, -1); }
   return n;
 }
 
