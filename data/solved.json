@@ -3,10 +3,10 @@
   "solved": {
     "duplicate-integer": "2026-12-07",
     "is-anagram": "2026-12-07",
-    "two-integer-sum": "2026-12-12",
-    "anagram-groups": "2026-12-12",
+    "two-integer-sum": "2026-12-09",
+    "anagram-groups": "2026-12-11",
     "top-k-elements-in-list": "2026-12-12",
-    "string-encode-and-decode": "2026-12-14",
+    "string-encode-and-decode": "2026-12-13",
     "is-palindrome": "2026-12-14",
     "validate-parentheses": "2026-12-14"
   },
