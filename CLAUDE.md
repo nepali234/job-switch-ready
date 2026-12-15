@@ -1,5 +1,11 @@
 # Job Switching Skills Ready: notes for any agent working here
 
+**Dec 14, 2026: the homepage is now a LeetCode-only tracker** (Sayuj: "I just wanna do leetcode" and see where his pace takes him).
+`index.html` = NeetCode 150 list with a "done" button per problem (saves today's date to `data/solved.json`), problems per day
+and per week, pace (last 7 days ÷ 7), "where will I be" table at the checkpoints in `data/goals.json → leetcode`, and a
+trajectory graph (solved so far, at-your-pace line, needed-to-hit-goal line). Goal = `leetcode.goal` by `leetcode.goalDate`.
+The old goals homepage moved to `goals.html` (still works, linked from the footer). Everything below describes the old setup.
+
 Sayuj's yearly-goals tracker. A hand-drawn ("doodle") static site on GitHub Pages:
 **https://nepali234.github.io/job-switch-ready/** (installable as an app; works offline).
 Started Dec 7, 2026. Sayuj wants to see *what's at stake right now* and a calendar of boxes he can fill in.
@@ -22,7 +28,8 @@ More goals may come: `nextGoals` in `data/goals.json` + a card on `index.html`.
 ## Files
 | File | What it is |
 |---|---|
-| `index.html` | Homepage: today's job + this week's numbers, the week strip, the full-year calendar (Jan 1 has its own ★ card), milestones, goal cards |
+| `index.html` | LeetCode tracker (see top) |
+| `goals.html` | Old homepage: today's job + this week's numbers, the week strip, the full-year calendar (Jan 1 has its own ★ card), milestones, goal cards |
 | `problem-solver.html` | Tick boxes for all 150 NeetCode problems, weekly chart, year heatmap |
 | `ai-proficiency.html` | AI course weeks, skill map, agent-PR chart, AI wins |
 | `assets/common.js` | All shared logic: schedule, saving, progress math, rough.js drawing |

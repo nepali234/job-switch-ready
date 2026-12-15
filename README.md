@@ -1,5 +1,8 @@
 # Job Switching Skills Ready
 
+**Homepage = LeetCode tracker:** click *done* on a NeetCode 150 problem; the page shows problems per day/week, your pace,
+and where that pace puts you (table + trajectory graph). Old goals page: `goals.html`.
+
 A doodle-style tracker for my yearly goals, hosted on GitHub Pages.
 
 1. **Top Problem Solver** (`problem-solver.html`): keeps going all year. Tick problems off by hand against the

@@ -281,5 +281,37 @@
       }
     ]
   },
-  "nextGoals": []
+  "nextGoals": [],
+  "leetcode": {
+    "_note": "LeetCode tracker settings. goal = total problems to reach by goalDate. checkpoints = dates the 'where will I be' table projects to.",
+    "goal": 150,
+    "goalDate": "2027-03-21",
+    "goalLabel": "NeetCode 150 done",
+    "checkpoints": [
+      {
+        "date": "2026-12-31",
+        "label": "End of 2026"
+      },
+      {
+        "date": "2027-01-31",
+        "label": "End of Jan"
+      },
+      {
+        "date": "2027-02-28",
+        "label": "End of Feb"
+      },
+      {
+        "date": "2027-03-31",
+        "label": "Ready to apply"
+      },
+      {
+        "date": "2027-06-30",
+        "label": "Mid 2027"
+      },
+      {
+        "date": "2027-12-31",
+        "label": "End of 2027"
+      }
+    ]
+  }
 }
