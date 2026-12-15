@@ -5,7 +5,8 @@
     "is-anagram": "2026-12-07",
     "two-integer-sum": "2026-12-12",
     "anagram-groups": "2026-12-12",
-    "top-k-elements-in-list": "2026-12-12"
+    "top-k-elements-in-list": "2026-12-12",
+    "string-encode-and-decode": "2026-12-14"
   },
   "extra": []
 }
