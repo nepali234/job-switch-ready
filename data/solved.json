@@ -11,7 +11,8 @@
     "validate-parentheses": "2026-12-14",
     "products-of-array-discluding-self": "2026-12-19",
     "valid-sudoku": "2026-12-19",
-    "longest-consecutive-sequence": "2026-12-19"
+    "longest-consecutive-sequence": "2026-12-19",
+    "minimum-stack": "2026-12-19"
   },
   "extra": []
 }
