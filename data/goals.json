@@ -44,7 +44,7 @@
       "icon": "🧩"
     },
     {
-      "date": "2027-02-26",
+      "date": "2027-03-01",
       "label": "All of NeetCode 150 (target)",
       "icon": "🏁"
     },
@@ -285,7 +285,7 @@
   "leetcode": {
     "_note": "LeetCode tracker settings. goal = total problems to reach by goalDate. checkpoints = dates the 'where will I be' table projects to.",
     "goal": 150,
-    "goalDate": "2027-02-26",
+    "goalDate": "2027-03-01",
     "goalLabel": "NeetCode 150 done",
     "checkpoints": [
       {
