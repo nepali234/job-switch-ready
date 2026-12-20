@@ -19,7 +19,8 @@ More goals may come: `nextGoals` in `data/goals.json` + a card on `index.html`.
 ## The schedule (shown on the homepage)
 - Weekdays alternate between NeetCode and AI. **Week A** starts Mon Dec 7, 2026: Mon NeetCode, Tue AI, Wed NeetCode,
   Thu AI, Fri NeetCode. **Week B** swaps the weekdays. **Saturday = NeetCode (~4 hrs), Sunday = AI project (~4-5 hrs).**
-- NeetCode day = 2 problems from the current category (roadmap order). Weekly target: 10 problems.
+- **Dec 19, 2026: the LeetCode plan is 2 problems every single day** (AI days and Sundays too), in roadmap order. Weekly target: 14.
+  From 12 solved on Dec 19 that means interview-ready (92) on Jan 28, 2027 and all 150 on Feb 26, 2027.
 - AI days follow the course: **one course week = two calendar weeks** (5 lessons on the AI weekdays + 2 project Sundays),
   Dec 8, 2026 → Mar 28, 2027. The exact dates are `ai.course.weeks[].lessons` / `.sundays` in `data/goals.json` and must
   match `PLAN.md` in `nepali234/ai-engineer-8wk`. If the plan moves, update both. `aiPlanFor()` shows the lesson for a day.
