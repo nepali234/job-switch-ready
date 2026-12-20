@@ -9,7 +9,8 @@
     "string-encode-and-decode": "2026-12-13",
     "is-palindrome": "2026-12-14",
     "validate-parentheses": "2026-12-14",
-    "products-of-array-discluding-self": "2026-12-19"
+    "products-of-array-discluding-self": "2026-12-19",
+    "valid-sudoku": "2026-12-19"
   },
   "extra": []
 }
