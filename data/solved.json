@@ -13,7 +13,8 @@
     "valid-sudoku": "2026-12-19",
     "longest-consecutive-sequence": "2026-12-19",
     "minimum-stack": "2026-12-19",
-    "evaluate-reverse-polish-notation": "2026-12-19"
+    "evaluate-reverse-polish-notation": "2026-12-19",
+    "daily-temperatures": "2026-12-20"
   },
   "extra": []
 }
