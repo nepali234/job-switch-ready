@@ -193,7 +193,7 @@ function bigHtml() {
   return `<div class="big" role="img" aria-label="${n} days until ${y}"><p class="num" aria-hidden="true">T-${reels}</p><p class="till" aria-hidden="true">until ${y}</p></div>`;
 }
 function roll() { // off they go
-  const b = $("#mirror .big"); b.classList.add("on"); window.Chart?.ping(); if (calm) return;
+  const b = $("#mirror .big"); b.classList.add("on"); if (calm) return;
   b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
   $$(".reel>span", b).forEach((e, i) => e.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-getComputedStyle(e).getPropertyValue("--n")}em)` }], { duration: 2100 + 650 * i, easing: "cubic-bezier(.16,.62,.12,1)", fill: "backwards" }));
 }
