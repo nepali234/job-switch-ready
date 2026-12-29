@@ -5,8 +5,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = async p => { const r = await fetch(p, { cache: "no-store" }); if (!r.ok) throw new Error("Could not load " + p); return r.json(); };
 
-// Dates are "YYYY-MM-DD" in local time. No 24-hour math, so clock changes can't shift a day.
-const iso = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+// Dates are "YYYY-MM-DD". No 24-hour math, so clock changes can't shift a day.
+// "Today" is always the date in Seattle, whatever the device's clock is set to.
+const iso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const date = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const gap = (a, b) => Math.round((date(b) - date(a)) / 864e5);
 const nice = (s, o = { month: "long", day: "numeric" }) => date(s).toLocaleDateString("en-US", o);
@@ -110,10 +111,9 @@ const worked = (g, plan) => plan.days.filter(d => P.days[dayKey(g, d.date)]).len
 // One square per day, one column per week (Monday on top). pick: the selected day, if squares are buttons.
 function tracker(g, plan, pick) {
   const now = iso(), ds = plan.days, lead = (date(ds[0].date).getDay() + 6) % 7;
-  const months = []; let last = "", at = -9;
-  for (let i = 0; i < ds.length; i += 7) {
-    const m = nice(ds[Math.min(i + 6, ds.length - 1)].date, { month: "short" }), col = i / 7;
-    months.push(m !== last && col - at > 1 ? (at = col, m) : ""); last = m;
+  const months = []; let last = "";
+  for (let i = 0; i < ds.length; i += 7) { // named after the week's first day
+    const m = nice(ds[i].date, { month: "short" }); months.push(m !== last ? m : ""); last = m;
   }
   const sq = ds.map((d, i) => {
     const done = P.days[dayKey(g, d.date)], st = done ? "done" : d.date < now ? "miss" : "";
