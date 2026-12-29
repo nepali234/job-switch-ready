@@ -15,9 +15,9 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   dark text outline (`stroke`) for a halo: it turns white and buries the words. The chart labels use the `#halo` filter instead.
 - "Today" is always the date in **Seattle** (`iso()` in `boot.js`), never the device's time zone.
 - Files: `boot.js` loads the data and starts everything. `store.js` = saving. `app.js` = the note, goal screens, task pages and swiping.
-  `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = 153 quotes
+  `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = 131 quotes
   (Stoics, war, peace, trying with grace), each with a line on what was happening; `nextQuote()` in `app.js` deals them like a shuffled deck.
-  Every one was checked word for word against its source, so check new ones too. He found the first, general set "not that touching".
+  Every one was checked word for word against its source, so check new ones too. No religious quotes: no scripture, God or prayer. He found the first, general set "not that touching".
 - Home-screen icon: one soft white ring on black, heavier at the lower left (`icons/halo-*.png`). He rejected cowboys, a comet with stars, and detailed
   missiles: one plain shape only. Phones keep an old icon until he removes and re-adds the page.
 - `data/goals.json` = AI goal name and deadline. `data/ai-agents.json` = its plan. `data/progress.json` = what he marked: `days`
