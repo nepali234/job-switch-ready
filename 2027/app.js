@@ -206,14 +206,14 @@ function reflect() { // type the note, every time he lands on it
   m.innerHTML = `<div class="msg"><h1 data-pace="h1">${ink("A note to self")}</h1><div><p class="tell" data-pace="hail">${ink("Welcome, soldier.")}</p><p class="tell" data-pace="tell">${ink("These are the promises that you made to yourself.")}</p></div>
     <ul>${VOWS.map(([k, s]) => `<li><button class="vow" data-vow="${k}" data-pace="vow" aria-pressed="${!!S.vows[k]}">${ink(`“${s}”`)}</button></li>`).join("")}</ul>
     <p class="guest" data-pace="guest">${ink(`${STORY[by].replace(/\.$/, ":")} “${q}”`)}</p>
-    <div><p class="tell" data-pace="tell">${ink("And lastly, when times get tough, remember what you told yourself.")}</p><p class="tell" data-pace="hail" data-wait="1100">${ink("Repeat after me.")}</p><p class="creed last" data-pace="creed">${ink(CREED)}<span class="shut" aria-hidden="true">”</span></p></div></div>${bigHtml()}`;
+    <div><p class="tell" data-pace="tell">${ink("And lastly, when times get tough, remember what you told yourself.")}</p><p class="tell" data-pace="hail">${ink("Repeat after me.")}</p><p class="creed last" data-pace="creed">${ink(CREED)}<span class="shut" aria-hidden="true">”</span></p></div></div>${bigHtml()}`;
   fitMirror(); sea = window.Sea?.start($(".sea", m), `T-${String(yearEnd().n).padStart(3, "0")}`, $(".num", m)); const last = $(".last .ink", m), end = () => { typed = true; roll(); }; // the closing mark appears, the cursor is gone: the note has ended
   if (calm) return end();
   let follow = true; const msg = $(".msg", m), letGo = () => follow = false; for (const ev of ["wheel", "touchmove"]) msg.addEventListener(ev, letGo, { passive: true }); // the page scrolls along with the message until he scrolls it himself
   // Every letter already has its place, only unseen, so nothing jumps around while it types.
   const lines = $$("[data-pace]", m).map(e => { const s = $(".ink", e), text = s.textContent; s.innerHTML = `<span></span><b class="caret busy" aria-hidden="true"></b><span class="yet">${esc(text)}</span>`; e.classList.add("wait"); return { e, s, text, on: s.children[0], rest: s.children[2], ms: PACE[e.dataset.pace] }; });
   const put = (l, c) => { l.on.textContent = l.text.slice(0, c); l.rest.textContent = l.text.slice(c); };
-  const marks = []; let t = 700; lines.forEach((l, i) => { t += +l.e.dataset.wait || 0; for (let c = 1; c <= l.text.length; c++) { const was = l.text[c - 2]; t += l.ms * (1 + .2 * c / l.text.length) * (.7 + Math.random() * .6) + (was === "," ? 90 : was === "." && c < l.text.length ? 260 : 0); marks.push([t, i, c]); } t += REST; });
+  const marks = []; let t = 700; lines.forEach((l, i) => { for (let c = 1; c <= l.text.length; c++) { const was = l.text[c - 2]; t += l.ms * (1 + .2 * c / l.text.length) * (.7 + Math.random() * .6) + (was === "," ? 90 : was === "." && c < l.text.length ? 260 : 0); marks.push([t, i, c]); } t += REST; });
   let k = 0, now = 0; lines[0].e.classList.remove("wait");
   typing = d3.timer(ms => {
     let to = 0; while (k < marks.length && marks[k][0] <= ms) { const [, i, c] = marks[k++]; if (i !== now) { put(lines[now], lines[now].text.length); lines[now].e.classList.add("past"); lines[i].e.classList.remove("wait"); now = i; } to = c; }

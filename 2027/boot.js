@@ -2,7 +2,7 @@
 const iso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); // today is always Seattle's date
 let DATA;
 (async () => {
-  const V = "?v=14", add = (src, type) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + V; if (type) s.type = type; s.onload = ok; s.onerror = () => no(new Error("Could not load " + src)); document.body.append(s); });
+  const V = "?v=15", add = (src, type) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src + V; if (type) s.type = type; s.onload = ok; s.onerror = () => no(new Error("Could not load " + src)); document.body.append(s); });
   try {
     const [plan, list, settings, setup] = await Promise.all([Store.json("data/ai-agents.json"), Store.json("../data/neetcode150.json"), Store.json("../data/goals.json"), Store.json("data/goals.json"), Store.load()]);
     DATA = { ai: { ...plan, books: Object.fromEntries(Object.entries(plan.books).map(([k, b]) => [k, b.title])) }, aiGoal: setup.goals.find(g => g.id === "ai-agents"), ncDue: settings.leetcode.goalDate, nc: list.categories.map(c => ({ name: c.name, problems: c.problems.map(p => [p.name, p.diff, p.slug]) })) };
