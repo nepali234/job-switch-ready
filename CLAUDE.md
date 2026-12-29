@@ -4,7 +4,7 @@
 Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. One page, black, soft white, one muted green
 (`--green`). Fonts: Inter Tight, and Kode Mono on the note. D3 and Three.js are self-hosted in `lib/`. Colors are at the top of `app.css`.
 - **Sideways = goals, down = today's task.** First screen: "A note to self", typed out on every visit and every return: four promises
-  (tap to strike), a small quote (a new one on every visit), his own quote in green, then the days left until 2028 roll in, inside an oval of
+  (tap to strike), a small quote (one a day), his own quote in green, then the days left until 2028 roll in, inside an oval of
   rings that stands still and only drifts with the mouse. Nothing else may move on this screen while the note types. Stars sit behind every screen. Then one screen per
   goal: T-minus, flight path to the target, horizon, an astronaut falling into contour lines. Down opens the task and the grid.
 - **Rejected, so don't bring it back:** many colors, bright or glowing green, saturated blue, bright white giant numbers, Earth photos,
@@ -18,9 +18,11 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   dark text outline (`stroke`) for a halo: it turns white and buries the words. The chart labels use the `#halo` filter instead.
 - "Today" is always the date in **Seattle** (`iso()` in `boot.js`), never the device's time zone.
 - Files: `boot.js` loads the data and starts everything. `store.js` = saving. `app.js` = the note, goal screens, task pages and swiping.
-  `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = 131 quotes
-  (Stoics, war, peace, trying with grace), each with a line on what was happening; `nextQuote()` in `app.js` deals them like a shuffled deck.
-  Every one was checked word for word against its source, so check new ones too. No religious quotes: no scripture, God or prayer. He found the first, general set "not that touching".
+  `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = 67 quotes
+  (Stoics, war, peace, trying with grace), each with a line on what was happening. **One a day** (`todaysQuote()` in `app.js`), the same all day and on
+  every device, because he wants time to reflect; a new one on every visit was rejected. Every one was checked word for word against its source, so
+  check new ones too. No religious quotes: no scripture, God or prayer. He wants depth: he rejected two sets with pretty one-liners. His benchmark is the
+  Marcus Aurelius passage in the House of Wisdom ("such a banger"): it talks straight to him and says something hard.
 - Home-screen icon: one soft white ring on black, heavier at the lower left (`icons/halo-*.png`). He rejected cowboys, a comet with stars, and detailed
   missiles: one plain shape only. Phones keep an old icon until he removes and re-adds the page.
 - `data/goals.json` = AI goal name and deadline. `data/ai-agents.json` = its plan. `data/progress.json` = what he marked: `days`

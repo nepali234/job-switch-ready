@@ -201,23 +201,15 @@ function roll() { // off they go
   $$(".reel>span", b).forEach((e, i) => e.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-getComputedStyle(e).getPropertyValue("--n")}em)` }], { duration: 2100 + 650 * i, easing: "cubic-bezier(.16,.62,.12,1)", fill: "backwards" }));
 }
 function leave() { typing?.stop(); typing = null; typed = false; $("#mirror").innerHTML = ""; } // gone to a goal: the note starts over when he comes back
-// The quotes are dealt like a shuffled deck: a new one on every visit, and none comes back until he has seen them all. The deck is kept in this browser.
-let deck = null;
-function nextQuote() {
-  const all = d3.range(QUOTES.length), size = all.length;
-  if (!deck) { try { deck = JSON.parse(localStorage.getItem("quotes-2027")); } catch {} if (deck?.size !== size || !Array.isArray(deck.left)) deck = { size, left: [], last: -1 }; }
-  if (!deck.left.length) { deck.left = d3.shuffle(all); if (deck.left.at(-1) === deck.last) deck.left.reverse(); }
-  deck.last = deck.left.pop(); try { localStorage.setItem("quotes-2027", JSON.stringify(deck)); } catch {}
-  const [q, by, lead] = QUOTES[deck.last]; return `${lead || STORY[by]} “${q}”`;
-}
-document.addEventListener("visibilitychange", () => { if (document.hidden || !typed || list[at].id !== "mirror") return; $("#mirror .guest .ink").textContent = nextQuote(); fitMirror(); }); // he left the app open and came back: a new one is waiting
+// One quote a day, the same on every visit and every device, so he can sit with it. It changes at midnight in Seattle.
+function todaysQuote() { const n = QUOTES.length, [lead, q] = QUOTES[((gap("2026-12-29", iso()) % n) + n) % n]; return `${lead} “${q}”`; }
 function reflect() { // type the note, every time he lands on it
   const m = $("#mirror"), ink = s => `<span class="ink">${esc(s)}</span>`;
   if (typing) return fitMirror();
   if (typed) { VOWS.forEach(([k]) => $(`[data-vow="${k}"]`, m).setAttribute("aria-pressed", !!S.vows[k])); return fitMirror(); } // still on the page, so only the size may have changed
   m.innerHTML = `<div class="msg"><h1 data-pace="h1">${ink("A note to self")}</h1><div><p class="tell" data-pace="hail">${ink("Welcome, soldier.")}</p><p class="tell" data-pace="tell">${ink("These are the promises that you made to yourself.")}</p></div>
     <ul>${VOWS.map(([k, s]) => `<li><button class="vow" data-vow="${k}" data-pace="vow" aria-pressed="${!!S.vows[k]}">${ink(`“${s}”`)}</button></li>`).join("")}</ul>
-    <p class="guest" data-pace="guest">${ink(nextQuote())}</p>
+    <p class="guest" data-pace="guest">${ink(todaysQuote())}</p>
     <div><p class="tell" data-pace="tell">${ink("And lastly, when times get tough, remember what you told yourself.")}</p><p class="tell" data-pace="hail">${ink("Repeat after me.")}</p><p class="creed last" data-pace="creed">${ink(CREED)}<span class="shut" aria-hidden="true">”</span></p></div></div>${bigHtml()}`;
   fitMirror(); const last = $(".last .ink", m), end = () => { typed = true; roll(); }; // the closing mark appears, the cursor is gone: the note has ended
   if (calm) return end();
