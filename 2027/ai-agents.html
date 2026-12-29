@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI agents, 2027</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="icons/icon-48.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body data-goal="ai-agents">
 <main>
@@ -16,7 +16,7 @@
 <p class="soft" id="count" style="margin-top:28px"></p>
 <div id="grid"></div>
 </main>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 (async () => {
   try {
@@ -34,7 +34,7 @@
     const cls = b => (did(b) ? " did" : "") + (today(b) ? " now" : "");
     const cell = b => `<button class="cell${cls(b)}" data-box="${b.id}"><span>${esc(b.step)}</span>${b.daily ? "" : `<small>${did(b) ? "✓ Done" : today(b) ? "Today" : where(b)}</small>`}</button>`;
     const nine = (list, mid) => [...list.slice(0, 4), mid, ...list.slice(4)].join("");
-    const head = (s, i) => `<button class="cell head" data-skill="${i}">${esc(s.name)}</button>`;
+    const head = (s, i) => `<button class="cell head" data-skill="${i}" style="--p:${s.steps.filter(did).length / 8 * 100}%">${esc(s.name)}</button>`;
     const core = `<div class="cell core">${esc(plan.center)}</div>`;
     const block = i => S[i] ? nine(S[i].steps.map(b => cell(all[b.id])), head(S[i], i)) : S.map((s, k) => s ? head(s, k) : core).join("");
 
