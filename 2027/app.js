@@ -17,7 +17,10 @@ const ai = DATA.ai;
 const box = {}; ai.skills.forEach((s, i) => s && s.steps.forEach(b => box[b.id] = { ...b, i, skill: s }));
 ai.days.forEach(d => d.boxes.forEach(id => box[id].day = d.date));
 const tasks = Object.values(box).filter(b => b.from);
-const planDay = () => { const t = iso(), a = ai.days; return t < a[0].date ? a[0] : a.find(d => d.date === t) || a.at(-1); };
+// The task at hand is the first one he has not marked done. The calendar never moves it: only he does. A finished one stays up for the rest of that day, unless he asks for the next.
+let ahead = ""; try { ahead = localStorage.getItem("g27-ahead") || ""; } catch {} // the finished task he has already moved on from
+const planDay = () => { const t = iso(), a = ai.days, open = a.find(d => !S.days[d.date]) || null, last = a.filter(d => S.days[d.date] === t && (!open || d.date < open.date)).at(-1); return !open ? a.at(-1) : last && last.date !== ahead ? last : open; };
+const behind = () => { const d = planDay(), a = ai.days; return gap(a[0].date, iso()) - a.indexOf(d); }; // in days; below zero is ahead
 const solved = () => S.solved;
 const probs = DATA.nc.flatMap(c => c.problems.map(([name, diff, slug]) => ({ name, diff, slug, cat: c.name })));
 function twoToday() {
@@ -27,7 +30,7 @@ function twoToday() {
 // Each goal gives the graph three things: the plan, what he did, and how far along today is (all from 0 to 1).
 const clamp = v => Math.max(0, Math.min(1, v));
 function aiGraph() {
-  const ds = ai.days, all = tasks.length, now = ds.indexOf(planDay()), dates = tasks.map(b => S.boxes[b.id]).filter(Boolean);
+  const ds = ai.days, all = tasks.length, now = Math.max(0, Math.min(ds.length - 1, gap(ds[0].date, iso()))), dates = tasks.map(b => S.boxes[b.id]).filter(Boolean);
   let n = 0; const want = ds.map(d => (n += d.boxes.length) / all);
   return { from: ds[0].date, at: now / (ds.length - 1), have: dates.length, all, plan: p => want[Math.round(p * (ds.length - 1))], mine: p => { const d = ds[Math.round(p * (ds.length - 1))].date; return dates.filter(o => o <= d).length / all; } };
 }
@@ -340,16 +343,16 @@ function gridHtml() {
   return `<div class="nine">${ai.skills.map((s, i) => { if (!s) return `<div class="block" data-b="4">${ai.skills.map((k, j) => k ? head(j, true) : core).join("")}</div>`;
     const c = s.steps.map(b => cell(box[b.id], today)); c.splice(4, 0, head(i)); return `<div class="block" data-b="${i}">${c.join("")}</div>`; }).join("")}</div>`;
 }
-const todayGroup = () => { const t = iso(), id = planDay().boxes[0] || ai.days.find(d => d.date > t && d.boxes.length)?.boxes[0]; return id ? box[id].i : 4; };
+const todayGroup = () => { const now = planDay(), id = now.boxes[0] || ai.days.find(d => d.date > now.date && d.boxes.length)?.boxes[0]; return id ? box[id].i : 4; };
 function goTo(i, smooth) {
   const p = $(".pan"), b = $(`.block[data-b="${i}"]`); if (!p || !b || p.scrollWidth <= p.clientWidth) return;
   const r = b.getBoundingClientRect(), q = p.getBoundingClientRect();
   p.scrollTo({ left: p.scrollLeft + r.left - q.left - (p.clientWidth - r.width) / 2, top: p.scrollTop + r.top - q.top - (p.clientHeight - r.height) / 2, behavior: smooth && !calm ? "smooth" : "auto" });
 }
 function weekRows() {
-  const at = ai.days.indexOf(planDay()), w = Math.floor(at / 7), t = iso();
-  return ai.days.slice(w * 7, w * 7 + 7).map(d => `<div class="row"><b>${d.date === t ? "Today" : nice(d.date, { weekday: "long" })}</b><div>${d.date === t ? `<b>${esc(d.make)}</b>` : esc(d.make)}<span class="soft">Read: ${esc(d.read)}</span></div>
-    <button class="tick" data-day="${d.date}" aria-pressed="${!!S.days[d.date]}" aria-label="${nice(d.date)} done">✓</button></div>`).join("");
+  const now = planDay(), w = Math.floor(ai.days.indexOf(now) / 7);
+  return ai.days.slice(w * 7, w * 7 + 7).map((d, i) => `<div class="row"><b>${d === now ? "Today" : `Day ${w * 7 + i + 1}`}</b><div>${d === now ? `<b>${esc(d.make)}</b>` : esc(d.make)}<span class="soft">Read: ${esc(d.read)}</span></div>
+    <button class="tick" data-day="${d.date}" aria-pressed="${!!S.days[d.date]}" aria-label="Day ${w * 7 + i + 1} done">✓</button></div>`).join("");
 }
 function books() {
   const now = planDay();
@@ -362,11 +365,11 @@ function books() {
 const foot = () => `<p class="foot"><span id="save" aria-live="polite">${esc(Store.text())}</span> <button data-sync>${Store.token() ? "Sync settings" : "Sync my devices"}</button> <button data-hit>Preview the final hit</button></p>`;
 const crisp = () => { const p = $(".pan"); if (p) p.style.setProperty("--w", Math.floor((p.clientWidth - 22) / 9) + "px"); }; // whole pixels keep every line equally sharp
 function aiPage() {
-  const d = planDay(), t = iso(), b = d.boxes.map(id => box[id])[0], open = $$("#page details[open]").map(e => e.dataset.book), pan = $(".pan"), at = pan && [pan.scrollLeft, pan.scrollTop];
+  const d = planDay(), did = S.days[d.date], late = behind(), more = ai.days.some(x => !S.days[x.date]), s = n => `${n} day${n === 1 ? "" : "s"}`, open = $$("#page details[open]").map(e => e.dataset.book), pan = $(".pan"), at = pan && [pan.scrollLeft, pan.scrollTop];
   const n = tasks.filter(k => S.boxes[k.id]).length;
-  $("#page").innerHTML = `<section class="job"><p class="name">${d.date === t ? "Today" : nice(d.date)}, day ${gap(ai.days[0].date, d.date) + 1} of ${ai.days.length}</p><h1>${esc(d.make)}</h1>
+  $("#page").innerHTML = `<section class="job"><p class="name">Day ${ai.days.indexOf(d) + 1} of ${ai.days.length}${late > 0 ? `, ${s(late)} behind the plan` : late < 0 ? `, ${s(-late)} ahead of the plan` : ""}</p><h1>${esc(d.make)}</h1>
       <p class="read">Read: ${esc(ai.books[d.book])}. ${esc(d.read)}.</p>
-      <div class="acts">${doneBtn("today", S.days[d.date], "I did today's work")}</div></section>
+      <div class="acts">${did && more ? '<button class="go" data-onward>Start the next one</button>' : ""}${doneBtn("today", did, "I did it")}</div></section>
     <section class="sec" id="grid"><h2>The grid</h2><p>${n} of ${tasks.length} boxes done.</p>
       <div class="key"><span><i style="--k:#fff"></i>Today's task</span><span><i style="--k:var(--green)"></i>Skill</span><span><i style="--k:var(--deep)"></i>Done</span></div>
       <div class="map" role="group" aria-label="Jump to a group">${ai.skills.map((s, i) => `<button data-jump="${i}" >${s ? esc(s.name) : "The goal"}</button>`).join("")}</div>
@@ -453,8 +456,9 @@ document.addEventListener("click", e => {
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
   else if ("down" in x) glide(tall());
   else if ("hit" in x) { preview = true; scrollTo(0, 0); }
-  else if ("today" in x) { flip("days", planDay().date, true); again(); $("[data-today]").focus({ preventScroll: true }); }
-  else if (x.day) { flip("days", x.day, true); again(); $(`[data-day="${x.day}"]`).focus({ preventScroll: true }); }
+  else if ("today" in x) { flip("days", planDay().date, t); again(); $("[data-today]").focus({ preventScroll: true }); }
+  else if ("onward" in x) { ahead = planDay().date; try { localStorage.setItem("g27-ahead", ahead); } catch {} again(); goTo(todayGroup()); $("[data-today]").focus({ preventScroll: true }); }
+  else if (x.day) { flip("days", x.day, t); again(); $(`[data-day="${x.day}"]`).focus({ preventScroll: true }); }
   else if (x.solve) { flip("solved", x.solve, t); again(); }
   else if (x.can) { flip("boxes", x.can, t); sheet.close(); again(); pop($(`[data-box="${x.can}"]`), [{ transform: "scale(1.35)", position: "relative", zIndex: 3 }, {}], 500); }
   else if (x.box) fit && innerWidth <= 940 ? zoom(+b.closest(".block").dataset.b) : openBox(x.box);

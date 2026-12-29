@@ -19,6 +19,8 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
 - **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. On phones it opens zoomed in on today's group.
 - He uses Brave on a phone with Night Mode on, which repaints pages (Dark Reader). `darkreader-lock` in `index.html` asks it not to. Never use a
   dark text outline (`stroke`) for a halo: it turns white and buries the words. The chart labels use the `#halo` filter instead.
+- **The AI task never moves by itself** (he asked for this, Dec 29, 2026). `planDay()` in `app.js` returns the first task he has not marked done, whatever the
+  date. A finished one stays up until midnight, or until he taps "Start the next one". The dates in the plan only say how far behind or ahead he is.
 - "Today" is always the date in **Seattle** (`iso()` in `boot.js`), never the device's time zone.
 - Files: `boot.js` loads the data and starts everything. `store.js` = saving. `app.js` = the note, goal screens, task pages and swiping.
   `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = 67 quotes
@@ -29,7 +31,7 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
 - Home-screen icon: one soft white ring on black, heavier at the lower left (`icons/halo-*.png`). He rejected cowboys, a comet with stars, and detailed
   missiles: one plain shape only. Phones keep an old icon until he removes and re-adds the page.
 - `data/goals.json` = AI goal name and deadline. `data/ai-agents.json` = its plan. `data/progress.json` = what he marked: `days`
-  `{"ai-agents/YYYY-MM-DD": true}`, `boxes` `{"ai-agents/<box id>": "YYYY-MM-DD"}`, `vows` `{"ai": "YYYY-MM-DD"}` (kept promises), `goals`
+  `{"ai-agents/<planned date of the task>": "<the day he marked it done>"}`, `boxes` `{"ai-agents/<box id>": "YYYY-MM-DD"}`, `vows` `{"ai": "YYYY-MM-DD"}` (kept promises), `goals`
   `{"<id>": {name, due, from}}` (goals he adds on the page). NeetCode ticks go to `../data/solved.json`, shared with the LeetCode tracker;
   its deadline is `leetcode.goalDate` in `../data/goals.json`. He writes these from the page, so pull first.
 - Saving uses the same browser token as the old tracker (`gh-token`). Ticks wait in the browser until the published copy has them.
