@@ -144,11 +144,11 @@ function climb(svg, g, plan) {
   svg.innerHTML = `<title>You can do ${have} of ${all} boxes on day ${now + 1} of ${ds.length}</title>
     ${ends.map((e, i) => `<line x1="${x(e)}" x2="${x(e)}" y1="${want[e][1]}" y2="${H - B}" stroke="#5a5a63"/><text x="${i === 3 ? x(e) : (x(i ? ends[i - 1] : 0) + x(e)) / 2}" y="${H - B + 24}" text-anchor="${i === 3 ? "end" : "middle"}">Book ${i + 1}</text>`).join("")}
     <line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#5a5a63"/>
-    <path d="${path(want)}" fill="none" stroke="#a3a3ad" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
-    <path d="${path(mine)}" fill="none" stroke="#3d8bff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${want.at(-1)[0]}" cy="${want.at(-1)[1]}" r="9" fill="#d3202f"/><text class="big" x="${W - R + 9}" y="${T - 34}" text-anchor="end">Disgustingly good</text><text x="${W - R + 9}" y="${T - 15}" text-anchor="end">${all} boxes by ${short(g.deadline)}</text>
-    <circle cx="${mx + 1}" cy="${my}" r="15" fill="#ffd84d" opacity=".28"/><circle cx="${mx + 1}" cy="${my}" r="7" fill="#ffd84d"/>
-    <text class="big" x="${have ? mx + (right ? -22 : 24) : L}" y="${my + (have ? 28 : -64)}" text-anchor="${right ? "end" : "start"}">You, ${have} box${have === 1 ? "" : "es"}</text>
+    <path d="${path(want)}" fill="none" stroke="#8d8d99" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+    <path d="${path(mine)}" fill="none" stroke="#f0f0fa" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${want.at(-1)[0]}" cy="${want.at(-1)[1]}" r="9" fill="#d92d3a"/><text class="big" x="${W - R + 9}" y="${T - 34}" text-anchor="end">Disgustingly good</text><text x="${W - R + 9}" y="${T - 15}" text-anchor="end">${all} boxes by ${short(g.deadline)}</text>
+    <circle cx="${mx + 1}" cy="${my}" r="15" fill="#f3cf7a" opacity=".28"/><circle cx="${mx + 1}" cy="${my}" r="7" fill="#f3cf7a"/>
+    <text class="big" x="${have ? mx + (right ? -22 : 24) : L}" y="${my + (have ? 28 : small ? -104 : -64)}" text-anchor="${right ? "end" : "start"}">You, ${have} box${have === 1 ? "" : "es"}</text>
     ${small ? "" : `<text x="${x(38)}" y="${want[38][1] - 22}" text-anchor="end">The plan</text>`}`;
 }
 // The whole plan: where you are, the four books, and every week. The current week is open.
