@@ -40,6 +40,7 @@ const goals = () => [
   { id: "ai-agents", nav: "AI agents", name: DATA.aiGoal.name, due: DATA.aiGoal.deadline, graph: aiGraph() },
   { id: "neetcode", nav: "NeetCode", name: "Finish NeetCode 150", due: DATA.ncDue, graph: ncGraph() },
   ...S.goals.map((g, i) => { const from = g.from || iso(); return { ...g, nav: g.name.length > 16 ? g.name.slice(0, 15).trim() + "…" : g.name, mine: i, graph: { from, at: clamp(gap(from, iso()) / Math.max(1, gap(from, g.due))), plan: p => p, mine: () => 0 } }; }),
+  { id: "wisdom", nav: "House of Wisdom", name: "House of Wisdom", graph: null }, // a passage to read slowly
   { id: "new", nav: "Next goal", name: "Your next goal", graph: null },
 ];
 
@@ -127,10 +128,11 @@ function hit(real) { // T-0: into the target, and a shockwave runs along the hor
   if (calm || real && Math.hypot(dx, dy) < 6) return boom();
   flight = d3.timer(t => { const p = Math.min(1, t / 1700), s = len * d3.easeQuadIn(p); put(me, path, s, k); point(me); svg.select(".mine").attr("stroke-dasharray", `${total + Math.max(0, s - craft.L * .42)} 99999`); if (p === 1) { flight.stop(); boom(); } });
 }
-const tabs = g => { document.body.classList.toggle("mirror", g.id === "mirror"); $(".yr").classList.toggle("on", g.id === "mirror");
+const tabs = g => { document.body.classList.toggle("mirror", g.id === "mirror"); document.body.classList.toggle("wisdom", g.id === "wisdom"); $(".yr").classList.toggle("on", g.id === "mirror");
   $$("[data-nav]").forEach(a => { const on = a.dataset.nav === g.id; a.classList.toggle("on", on); if (on) a.parentNode.scrollTo({ left: a.offsetLeft - a.parentNode.offsetLeft - 60, behavior: calm ? "auto" : "smooth" }); }); };
 function draw(move) {
-  tabs(list[at]); if (list[at].id === "mirror") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; const k = space(); window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(.1) }; dispatchEvent(new Event("horizon")); return reflect(); } // the horizon gets ready out of sight
+  tabs(list[at]); if (list[at].id === "wisdom") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; return recite(); }
+  shutBook(); if (list[at].id === "mirror") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; const k = space(); window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(.1) }; dispatchEvent(new Event("horizon")); return reflect(); } // the horizon gets ready out of sight
   leave(); const g = list[at], k = space(), q = g.graph, time = calm || !move ? 0 : 220, tr = svg.transition().duration(time).ease(d3.easeCubicInOut), fresh = first || !!move, land = landing(g);
   flight?.stop(); clearTimeout(waitFor); craft.L = 30; craft.shock = null;
   window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(q ? q.at : .5) }; dispatchEvent(new Event("horizon"));
@@ -178,7 +180,8 @@ function home() {
   list = goals(); at = Math.min(at, list.length - 1);
   $("#nav").innerHTML = list.slice(1).map(g => `<a href="#${esc(g.id)}" data-nav="${esc(g.id)}">${esc(g.nav)}</a>`).join("");
   if (!$("#mirror")) rail.innerHTML = '<section class="mirror" id="mirror" aria-label="A note to self"></section>';
-  $$("i", rail).forEach(e => e.remove()); rail.insertAdjacentHTML("beforeend", "<i></i>".repeat(list.length - 1));
+  const book = $("#wise") || Object.assign(document.createElement("section"), { id: "wise", className: "wise", ariaLabel: "House of Wisdom" }), top = $(".leaf", book)?.scrollTop || 0;
+  $$("i", rail).forEach(e => e.remove()); list.slice(1).forEach(g => rail.append(g.id === "wisdom" ? book : document.createElement("i"))); if (top) $(".leaf", book).scrollTop = top;
 }
 
 // ---- the mirror: a note to himself, typed out each time he opens the page. A promise he has kept gets a line through it. ----
@@ -238,10 +241,34 @@ function fitMirror() { // the biggest letters that fill the screen. If those wou
   set(lo); const long = !fits(); if (!long) { set(hi); if (!fits()) { for (let i = 0; i < 9; i++) { const f = (lo + hi) / 2; set(f); if (fits()) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4); } }
   msg.classList.toggle("long", long); document.body.classList.toggle("deep", long);
 }
+// ---- the House of Wisdom: the whole passage is there from the start, dim, and a light moves through it phrase by phrase ----
+function shutBook() { const w = $("#wise"); if (!w?.firstChild) return; typing?.stop(); typing = null; w.innerHTML = ""; }
+function recite(again) {
+  const w = $("#wise"); if (w.firstChild && !again) return fitWise(); // only the size may have changed
+  leave(); const q = WISDOM[0], word = s => s.split(/\s+/).length; let heart = false;
+  const phrases = s => s.split("|").map(p => { if (p.includes("*") && !heart) heart = true; const h = heart; if (p.trimEnd().endsWith("*")) heart = false; return `${/^\s/.test(p) ? " " : ""}<span class="ph${h ? " heart" : ""}">${esc(p.replace(/\*/g, "").trim())}</span>`; }).join("");
+  w.innerHTML = `<div class="leaf"><header><h1>House of Wisdom</h1><p class="lead">${esc(q.lead)}</p></header><blockquote>${q.text.map((t, i) => `<p>${phrases(t)}${i === q.text.length - 1 ? '<span class="end" aria-hidden="true">”</span>' : ""}</p>`).join("")}</blockquote>
+    <footer><p class="by">${esc(q.by)}<br><span>${esc(q.from)}</span></p><button class="go off" data-again>Read it again</button></footer></div>`;
+  fitWise(); const leaf = $(".leaf", w), ph = $$(".ph", w), end = () => { typing?.stop(); typing = null; ph.forEach(e => { e.classList.remove("now"); e.classList.add("was"); }); leaf.classList.add("read"); };
+  if (calm) return end();
+  let t = 1800; const starts = ph.map(e => { const s = e.textContent, at = t; t += 280 + word(s) * 250 + (/[.?]$/.test(s) ? 520 : /;$/.test(s) ? 380 : /,$/.test(s) ? 120 : 0); return at; }); // a calm reading pace, with a breath at every stop
+  let k = -1, follow = true, pos = 0, was = 0; const free = () => follow = false; for (const ev of ["wheel", "touchmove"]) leaf.addEventListener(ev, free, { passive: true }); // it scrolls along until he scrolls it himself
+  typing = d3.timer(ms => {
+    while (k + 1 < ph.length && starts[k + 1] <= ms) { ph[k]?.classList.replace("now", "was"); ph[++k].classList.add("now"); }
+    const dt = Math.min(60, ms - was); was = ms;
+    if (follow && k >= 0) { const r = ph[k].getBoundingClientRect(), max = leaf.scrollHeight - leaf.clientHeight, to = Math.min(max, leaf.scrollTop + (r.top + r.bottom) / 2 - leaf.clientHeight * .45); if (to > pos) { pos += (to - pos) * (1 - Math.exp(-dt / 700)); leaf.scrollTop = pos; } }
+    if (ms >= t) end(); });
+  typing.done = end; typing.free = free;
+}
+function fitWise() { // the biggest letters that show the whole passage at once. On a phone they stay big and the page scrolls.
+  const w = $("#wise"), leaf = $(".leaf", w), W = innerWidth, set = f => w.style.setProperty("--f", f + "px"); let lo = W < 560 ? 23 : 20, hi = Math.max(lo, Math.min(36, W / 38));
+  set(hi); if (W < 1000 || leaf.scrollHeight <= leaf.clientHeight + 1) return; for (let i = 0; i < 8; i++) { const f = (lo + hi) / 2; set(f); if (leaf.scrollHeight <= leaf.clientHeight + 1) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4);
+}
+const pageOf = () => list[at].id === "mirror" ? $(".msg") : list[at].id === "wisdom" ? $(".leaf") : null, taller = e => e && (e.matches(".msg") ? e.matches(".long") : e.scrollHeight > e.clientHeight + 1); // the two screens made of words, which may scroll by themselves
 const rail = $("#rail"), tall = () => $("#home").offsetHeight;
 // Sideways moves between goals. The words follow your finger; the graph bends into the next goal's.
 rail.addEventListener("scroll", () => {
-  const p = rail.scrollLeft / rail.clientWidth; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
+  const p = rail.scrollLeft / rail.clientWidth; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); $("#wise").style.opacity = Math.max(0, 1 - Math.abs(p - list.findIndex(g => g.id === "wisdom")) * 1.9); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
   if (!calm) { const w = $(".stage .say"); w.style.transform = `translateX(${-off * rail.clientWidth * .5}px)`; w.style.opacity = 1 - Math.abs(off) * 1.9; }
   if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } select(true); } // a new goal always opens on its main page
 }, { passive: true });
@@ -267,7 +294,7 @@ function sideways(dir) { // from a task page: up to the main page first, then ac
   const g = list[at + dir]; if (g) jump(g.id);
 }
 addEventListener("wheel", e => {
-  if (sheet.open || e.ctrlKey) return; if (list[at].id === "mirror" && $(".msg.long") && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return; // the message is longer than the screen: let it scroll
+  if (sheet.open || e.ctrlKey) return; if (taller(pageOf()) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return; // the message is longer than the screen: let it scroll
   const now = e.timeStamp, H = tall(), s = swipe, // the trackpad's own clock, so a busy page can't split one swipe into two
      dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, dy = e.shiftKey ? 0 : e.deltaY, size = Math.hypot(dx, dy), y = scrollY, home = y < H - 1;
   // A new swipe: after a pause, or when a fading one suddenly speeds up again.
@@ -294,7 +321,7 @@ addEventListener("scroll", () => {
 }, { passive: true });
 addEventListener("keydown", e => {
   if (typing && ["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); return typing.done(); }
-  if (list[at].id === "mirror" && !sheet.open && ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key)) { e.preventDefault(); return $(".msg").scrollBy({ top: (/Up/.test(e.key) ? -1 : 1) * innerHeight * (/Page/.test(e.key) ? .8 : .25), behavior: "smooth" }); }
+  if (pageOf() && !sheet.open && ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key)) { e.preventDefault(); typing?.free?.(); return pageOf().scrollBy({ top: (/Up/.test(e.key) ? -1 : 1) * innerHeight * (/Page/.test(e.key) ? .8 : .25), behavior: "smooth" }); }
   if (sheet.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
   e.preventDefault(); sideways(e.key === "ArrowRight" ? 1 : -1);
 });
@@ -421,6 +448,7 @@ document.addEventListener("click", e => {
   if ("close" in x) sheet.close();
   else if ("unsync" in x) { Store.disconnect(); sheet.close(); }
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
+  else if ("again" in x) recite(true);
   else if ("down" in x) glide(tall());
   else if ("hit" in x) { preview = true; scrollTo(0, 0); }
   else if ("today" in x) { flip("days", planDay().date, true); again(); $("[data-today]").focus({ preventScroll: true }); }
