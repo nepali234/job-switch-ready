@@ -233,29 +233,42 @@ function fitMirror() { // the biggest letters that fill the screen. If those wou
   set(lo); const long = !fits(); if (!long) { set(hi); if (!fits()) { for (let i = 0; i < 9; i++) { const f = (lo + hi) / 2; set(f); if (fits()) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4); } }
   msg.classList.toggle("long", long); document.body.classList.toggle("deep", long);
 }
-// ---- the House of Wisdom: the whole passage is there from the start, dim, and a light moves through it phrase by phrase ----
-function shutBook() { const w = $("#wise"); if (!w?.firstChild) return; typing?.stop(); typing = null; w.innerHTML = ""; }
-function recite(again) {
-  const w = $("#wise"); if (w.firstChild && !again) return fitWise(); // only the size may have changed
-  leave(); const q = WISDOM[0], word = s => s.split(/\s+/).length; let heart = false;
-  const phrases = s => s.split("|").map(p => { if (p.includes("*") && !heart) heart = true; const h = heart; if (p.trimEnd().endsWith("*")) heart = false; return `${/^\s/.test(p) ? " " : ""}<span class="ph${h ? " heart" : ""}">${esc(p.replace(/\*/g, "").trim())}</span>`; }).join("");
-  w.innerHTML = `<div class="leaf"><header><h1>House of Wisdom</h1><p class="lead">${esc(q.lead)}</p></header><blockquote>${q.text.map((t, i) => `<p>${phrases(t)}${i === q.text.length - 1 ? '<span class="end" aria-hidden="true">”</span>' : ""}</p>`).join("")}</blockquote>
-    <footer><p class="by">${esc(q.by)}<br><span>${esc(q.from)}</span></p><button class="go off" data-again>Read it again</button></footer></div>`;
-  fitWise(); const leaf = $(".leaf", w), ph = $$(".ph", w), end = () => { typing?.stop(); typing = null; ph.forEach(e => { e.classList.remove("now"); e.classList.add("was"); }); leaf.classList.add("read"); };
-  if (calm) return end();
-  let t = 1800; const starts = ph.map(e => { const s = e.textContent, at = t; t += 280 + word(s) * 250 + (/[.?]$/.test(s) ? 520 : /;$/.test(s) ? 380 : /,$/.test(s) ? 120 : 0); return at; }); // a calm reading pace, with a breath at every stop
-  let k = -1, follow = true, pos = 0, was = 0; const free = () => follow = false; for (const ev of ["wheel", "touchmove"]) leaf.addEventListener(ev, free, { passive: true }); // it scrolls along until he scrolls it himself
-  typing = d3.timer(ms => {
-    while (k + 1 < ph.length && starts[k + 1] <= ms) { ph[k]?.classList.replace("now", "was"); ph[++k].classList.add("now"); }
-    const dt = Math.min(60, ms - was); was = ms;
-    if (follow && k >= 0) { const r = ph[k].getBoundingClientRect(), max = leaf.scrollHeight - leaf.clientHeight, to = Math.min(max, leaf.scrollTop + (r.top + r.bottom) / 2 - leaf.clientHeight * .45); if (to > pos) { pos += (to - pos) * (1 - Math.exp(-dt / 700)); leaf.scrollTop = pos; } }
-    if (ms >= t) end(); });
-  typing.done = end; typing.free = free;
+// ---- the House of Wisdom: the whole passage, to read at his own pace ----
+function shutBook() { const w = $("#wise"); if (w) w.innerHTML = ""; drift = null; }
+let drift = null; // what moves on that page: wake() after a scroll, nudge(d) when everything fits and there is nothing to scroll
+function recite() {
+  const w = $("#wise"); if (w.firstChild) { fitWise(); return drift.wake(); } // only the size may have changed
+  leave(); const q = WISDOM[0], words = t => esc(t).replace(/\*(.+?)\*/g, '<span class="heart">$1</span>');
+  w.innerHTML = `<div class="dawn" aria-hidden="true"></div><div class="leaf"><header><h1>House of Wisdom</h1><p class="lead">${esc(q.lead)}</p></header>
+    <blockquote>${q.text.map((t, i) => `<p>${words(t)}${i === q.text.length - 1 ? '<span class="end" aria-hidden="true">”</span>' : ""}</p>`).join("")}</blockquote><footer><p class="by">${esc(q.by)}<br><span>${esc(q.from)}</span></p></footer></div>`;
+  fitWise(); drift = floating(w);
+}
+function floating(w) { // Everything here trails his scroll a little and comes to rest slowly. When he stops, it stops.
+  const leaf = $(".leaf", w), parts = $$("header,blockquote p,footer", w), room = () => leaf.scrollHeight - leaf.clientHeight;
+  let spot = 0, light = -1, slow = 0, last = 0, busy = false;
+  const frame = now => {
+    if (!leaf.isConnected) return; const dt = Math.min(50, now - last); last = now;
+    const r = room(), real = r > 1, y = leaf.scrollTop, p = real ? clamp(y / r) : spot, H = leaf.clientHeight;
+    if (light < 0 || calm) { light = p; slow = y; } light += (p - light) * (1 - Math.exp(-dt / 420)); slow += (y - slow) * (1 - Math.exp(-dt / 300));
+    const mid = H * (real ? .43 + .17 * light : .27 + .48 * light), half = H * (real ? .2 : .17), lag = Math.max(-110, Math.min(110, y - slow));
+    leaf.style.setProperty("--a", Math.max(84, mid - half).toFixed(1) + "px"); leaf.style.setProperty("--b", (mid + half).toFixed(1) + "px"); w.style.setProperty("--p", light.toFixed(4));
+    if (!calm) for (const e of parts) { const k = Math.max(-1, Math.min(1, ((e.top ??= e.offsetTop + (e.offsetParent === leaf ? 0 : e.offsetParent.offsetTop)) + e.offsetHeight / 2 - y - mid) / H)); e.style.transform = `translateY(${(lag * .2 * k).toFixed(2)}px)`; }
+    if (Math.abs(p - light) > .0005 || Math.abs(y - slow) > .3) requestAnimationFrame(frame); else busy = false;
+  };
+  const wake = () => { if (busy) return; busy = true; last = performance.now(); requestAnimationFrame(frame); };
+  leaf.addEventListener("scroll", () => { wake(); clearTimeout(leaf.t); leaf.t = setTimeout(remember, 250); }, { passive: true }); wake();
+  return { wake: () => { for (const e of parts) delete e.top; wake(); }, nudge: d => { spot = clamp(spot + d); wake(); }, fits: () => room() <= 1, at: () => room() > 1 ? leaf.scrollTop / room() : spot, go: v => { spot = v; leaf.scrollTop = v * room(); light = -1; wake(); } };
 }
 function fitWise() { // the biggest letters that show the whole passage at once. On a phone they stay big and the page scrolls.
   const w = $("#wise"), leaf = $(".leaf", w), W = innerWidth, set = f => w.style.setProperty("--f", f + "px"); let lo = W < 560 ? 23 : 20, hi = Math.max(lo, Math.min(36, W / 38));
   set(hi); if (W < 1000 || leaf.scrollHeight <= leaf.clientHeight + 1) return; for (let i = 0; i < 8; i++) { const f = (lo + hi) / 2; set(f); if (leaf.scrollHeight <= leaf.clientHeight + 1) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4);
 }
+// Phones quietly close a page when he switches apps. Where he was is kept in this browser, so he comes back to the same screen and the same line.
+// After 6 hours away the page opens on the note to self again.
+const AWAY = 6 * 36e5;
+function remember() { const g = list[at]; if (g) try { localStorage.setItem("place-2027", JSON.stringify({ id: g.id, top: drift ? +drift.at().toFixed(4) : 0, t: Date.now() })); } catch {} }
+function lastPlace() { try { const p = JSON.parse(localStorage.getItem("place-2027")); if (p && Date.now() - p.t < AWAY && list.some(g => g.id === p.id)) return p; } catch {} return null; }
+document.addEventListener("visibilitychange", () => { if (document.hidden) remember(); }); addEventListener("pagehide", remember);
 const pageOf = () => list[at].id === "mirror" ? $(".msg") : list[at].id === "wisdom" ? $(".leaf") : null, taller = e => e && (e.matches(".msg") ? e.matches(".long") : e.scrollHeight > e.clientHeight + 1); // the two screens made of words, which may scroll by themselves
 const rail = $("#rail"), tall = () => $("#home").offsetHeight;
 // Sideways moves between goals. The words follow your finger; the graph bends into the next goal's.
@@ -268,8 +281,8 @@ function jump(id, now) { const i = list.findIndex(g => g.id === id); if (i < 0) 
 function select(move) { // show this goal, and put its task page underneath
   const g = list[at]; draw(move);
   view = views[g.id] ? g.id : null; $("#cover").hidden = !view; $("#page").innerHTML = ""; if (view) views[view]();
-  seen = false; if (view === "ai-agents") lightUp();
-  document.title = (g.nav || g.name) + ", 2027"; try { history.replaceState(null, "", location.pathname + location.search); } catch {} // a clean address, so every reload starts at the mirror
+  remember(); seen = false; if (view === "ai-agents") lightUp();
+  document.title = (g.nav || g.name) + ", 2027"; try { history.replaceState(null, "", location.pathname + location.search); } catch {} // a clean address, and remember() keeps the place
 }
 
 // Down opens today's task. Up from its top goes back to the main page. Sideways always lands on a goal's main page.
@@ -286,7 +299,8 @@ function sideways(dir) { // from a task page: up to the main page first, then ac
   const g = list[at + dir]; if (g) jump(g.id);
 }
 addEventListener("wheel", e => {
-  if (sheet.open || e.ctrlKey) return; if (taller(pageOf()) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return; // the message is longer than the screen: let it scroll
+  if (sheet.open || e.ctrlKey) return; if (drift?.fits() && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); return drift.nudge(e.deltaY / 1100); } // it all fits, so only the light moves
+  if (taller(pageOf()) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return; // the message is longer than the screen: let it scroll
   const now = e.timeStamp, H = tall(), s = swipe, // the trackpad's own clock, so a busy page can't split one swipe into two
      dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, dy = e.shiftKey ? 0 : e.deltaY, size = Math.hypot(dx, dy), y = scrollY, home = y < H - 1;
   // A new swipe: after a pause, or when a fading one suddenly speeds up again.
@@ -313,7 +327,7 @@ addEventListener("scroll", () => {
 }, { passive: true });
 addEventListener("keydown", e => {
   if (typing && ["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); return typing.done(); }
-  if (pageOf() && !sheet.open && ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key)) { e.preventDefault(); typing?.free?.(); return pageOf().scrollBy({ top: (/Up/.test(e.key) ? -1 : 1) * innerHeight * (/Page/.test(e.key) ? .8 : .25), behavior: "smooth" }); }
+  if (pageOf() && !sheet.open && ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key)) { e.preventDefault(); if (drift?.fits()) return drift.nudge(/Up/.test(e.key) ? -.2 : .2); return pageOf().scrollBy({ top: (/Up/.test(e.key) ? -1 : 1) * innerHeight * (/Page/.test(e.key) ? .8 : .25), behavior: "smooth" }); }
   if (sheet.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
   e.preventDefault(); sideways(e.key === "ArrowRight" ? 1 : -1);
 });
@@ -424,7 +438,10 @@ function syncBox() { // one time on each device: the token that lets this page s
 
 // ---- which view ----
 const views = { "ai-agents": aiPage, neetcode: ncPage }; let view = null;
-function route() { home(); const id = location.hash.slice(1); jump(list.some(g => g.id === id) ? id : list[0].id, true); select(!first); }
+function route() {
+  home(); const id = location.hash.slice(1), named = list.some(g => g.id === id), back = first && !named ? lastPlace() : null; jump(named ? id : back?.id || list[0].id, true); select(!first);
+  if (back?.top && drift) { const go = () => drift?.go(back.top); go(); document.fonts?.ready.then(go); }
+}
 const again = () => { if (!view) return; views[view](); list = goals(); draw(); }; // the graph behind keeps up with every tick
 addEventListener("hashchange", () => { scrollTo(0, 0); route(); });
 let wide = innerWidth;
@@ -440,7 +457,6 @@ document.addEventListener("click", e => {
   if ("close" in x) sheet.close();
   else if ("unsync" in x) { Store.disconnect(); sheet.close(); }
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
-  else if ("again" in x) recite(true);
   else if ("down" in x) glide(tall());
   else if ("hit" in x) { preview = true; scrollTo(0, 0); }
   else if ("today" in x) { flip("days", planDay().date, true); again(); $("[data-today]").focus({ preventScroll: true }); }
