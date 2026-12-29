@@ -57,11 +57,10 @@
     function draw(v) {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); if (v.show <= 0) return; const vx = W / 2, vy = H / 2, soft = power * v.show * (W < 760 ? .7 : 1);
       if (pit) { // deepest ring first, then each nearer sheet with a hole cut in it. The rings rise past him, so the fall never ends. Scrolling down follows him in.
-        const n = shape(), [cx, cy] = spot(W, H, n), ox = vx + (cx - vx) * .5, oy = vy + (cy - vy) * .5, table = hole(W, H, n), RINGS = 20, phase = calm || n === 3 && slim(W, H, 3) ? .5 : performance.now() / 1000 * .42;
+        const n = shape(), [cx, cy] = spot(W, H, n), ox = vx + (cx - vx) * .5, oy = vy + (cy - vy) * .5, table = hole(W, H, n), RINGS = 20, phase = calm || n === 3 ? .5 : performance.now() / 1000 * .42;
         const depth = []; for (let i = 0; i < RINGS; i++) depth.push([(i + 1 - phase % 1) / RINGS, i + Math.floor(phase)]); depth.sort((a, b) => b[0] - a[0]);
-        const want = n === 3 ? .1 + .95 * (window.noteDone ?? 1) : 1.05; built = n !== 3 || want < built - .3 ? want : built + (want - built) * .06; // the note's circle gains depth as he types: rings are added from the rim inward
-        for (const [f, id] of depth) { const made = Math.max(0, Math.min(1, (built - f) / .07)); if (!made) continue;
-          const s = 1 / Math.max(.25, 1 + 1.15 * f - v.dive * .75), key = id % 4 === 0, near = Math.min(1, f / .09), far = Math.min(1, (1 - f) / .12) * made, g = 34 * Math.min(1, f * 6) * Math.pow(1 - f, 1.5) * v.show, d = f * DEPTHS, lo = Math.min(DEPTHS - 1, Math.floor(d)), mix = d - lo, p = new Path2D(), pts = [];
+        for (const [f, id] of depth) {
+          const s = 1 / Math.max(.25, 1 + 1.15 * f - v.dive * .75), key = id % 4 === 0, near = Math.min(1, f / .09), far = Math.min(1, (1 - f) / .12), g = 34 * Math.min(1, f * 6) * Math.pow(1 - f, 1.5) * v.show, d = f * DEPTHS, lo = Math.min(DEPTHS - 1, Math.floor(d)), mix = d - lo, p = new Path2D(), pts = [];
           for (let a = 0; a < TURNS; a++) { const q = table[a][lo] + (table[a][lo + 1] - table[a][lo]) * mix, w = a / TURNS * Math.PI * 2; pts.push([ox + (cx + Math.cos(w) * q - ox - x - px) * s, oy + (cy + Math.sin(w) * q - oy - y) * s]); }
           const half = a => [(pts[a % TURNS][0] + pts[(a + 1) % TURNS][0]) / 2, (pts[a % TURNS][1] + pts[(a + 1) % TURNS][1]) / 2]; p.moveTo(...half(0)); for (let a = 1; a <= TURNS; a++) p.quadraticCurveTo(...pts[a % TURNS], ...half(a)); p.closePath();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const cut = new Path2D(p); cut.rect(-50, -50, W + 100, H + 100); ctx.fillStyle = `rgb(${g} ${g + 1} ${g})`; ctx.fill(cut, "evenodd");
@@ -75,8 +74,8 @@
         ctx.lineWidth = (key ? 1.35 : .9) / s; ctx.strokeStyle = `rgb(214 219 211/${((key ? .3 : .15) + .3 * f) * soft})`; ctx.stroke(p);
       });
     }
-    let skip = 0, built = .1;
-    function frame() { const v = look(), k = calm ? 1 : .22; if (pit && !calm && v.on && !document.hidden) { // the abyss is always moving; at rest half the frames are plenty
+    let skip = 0;
+    function frame() { const v = look(), k = calm ? 1 : .22; if (pit && !calm && v.on && !document.hidden && (shape() !== 3 || Math.abs(v.x) > .5)) { // goal pages: always moving; at rest half the frames are plenty. The note: still, and follows only the mouse
         const lively = Math.abs(aim - px) > .15 || v.dive > 0 || v.x !== x; x = v.x; px += (aim - px) * k; if (lively || (skip = !skip)) draw(v); requestAnimationFrame(frame); return; }
       x = v.x; y += (v.y - y) * k; px += (aim - px) * k; draw(v); if (v.on && (Math.abs(v.y - y) > .15 || Math.abs(aim - px) > .15)) requestAnimationFrame(frame); else busy = false; }
     const wake = () => { if (busy || !look().on) return; size(); if (!W) return; busy = true; requestAnimationFrame(frame); };

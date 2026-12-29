@@ -5,7 +5,7 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
 (`--green`). Fonts: Inter Tight, and Kode Mono on the note. D3 and Three.js are self-hosted in `lib/`. Colors are at the top of `app.css`.
 - **Sideways = goals, down = today's task.** First screen: "A note to self", typed out on every visit and every return: four promises
   (tap to strike), a small daily quote, his own quote in green, then the days left until 2028 roll in, inside an oval of
-  rings that gains depth as the note types (`noteDone` in `terrain.js`). Keep anything behind the words still. Stars sit behind every screen. Then one screen per
+  rings that stands still and only drifts with the mouse. Nothing else may move on this screen while the note types. Stars sit behind every screen. Then one screen per
   goal: T-minus, flight path to the target, horizon, an astronaut falling into contour lines. Down opens the task and the grid.
 - **Rejected, so don't bring it back:** many colors, bright or glowing green, saturated blue, bright white giant numbers, Earth photos,
   missiles, a sea or a full-screen map behind the note (too heavy), anything travelling along the path, a moving target, dot grids like Anduril's, scrambled "decoding" text, square buttons,
