@@ -183,7 +183,7 @@ function home() {
 
 // ---- the mirror: a note to himself, typed out each time he opens the page. A promise he has kept gets a line through it. ----
 const VOWS = [["ai", "I will be disgustingly fucking good at AI."], ["interview", "I will master the fundamentals of interviews, including but not limited to LeetCode and system design."], ["world", "My understanding of the world is absolutely limited, so I will learn through a lot of books."], ["strong", "I will get freakishly strong by the end of the year."]];
-const PACE = { h1: 60, hail: 50, tell: 42, vow: 46, guest: 37, creed: 55 }, REST = 420; // ms for each letter, and the pause after each line
+const PACE = { h1: 56, hail: 46, tell: 41, vow: 41.5, guest: 37, creed: 55 }, REST = 400; // ms for each letter, and the pause after each line
 const CREED = "I am capable of achieving anything, and I will be patient. Whatever I become will be the result of my own persistent effort, compounded every day.";
 let typing = null, typed = false;
 // The big number: three reels, like an old counter. They roll down and stop one after another on the days left until 2027 is over.
