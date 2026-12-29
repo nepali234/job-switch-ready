@@ -11,6 +11,8 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   missiles, a sea or a full-screen map behind the note (too heavy), anything travelling along the path, a moving target, dot grids like Anduril's, scrambled "decoding" text, square buttons,
   a grid without visible lines, or any grid that merges, moves or replaces boxes. Show him a mock before a new look.
 - **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. On phones it opens zoomed in on today's group.
+- He uses Brave on a phone with Night Mode on, which repaints pages (Dark Reader). `darkreader-lock` in `index.html` asks it not to. Never use a
+  dark text outline (`stroke`) for a halo: it turns white and buries the words. The chart labels use the `#halo` filter instead.
 - "Today" is always the date in **Seattle** (`iso()` in `boot.js`), never the device's time zone.
 - Files: `boot.js` loads the data and starts everything. `store.js` = saving. `app.js` = the note, goal screens, task pages and swiping.
   `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = daily quotes;

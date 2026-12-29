@@ -46,13 +46,13 @@ const goals = () => [
 // ---- first page: one stage, and scrolling changes which goal is on it ----
 let list = [], at = 0, first = true;
 const svg = d3.select("#graph"), N = 13, ts = d3.range(N).map(i => i / (N - 1)); // 13 real points, joined by a smooth curve
-svg.html(`<defs><linearGradient id="fade" gradientUnits="userSpaceOnUse"><stop stop-color="#8ca678" stop-opacity=".3"/><stop offset="1" stop-color="#8ca678"/></linearGradient><path id="track"/><path id="lane"/></defs>
+svg.html(`<defs><linearGradient id="fade" gradientUnits="userSpaceOnUse"><stop stop-color="#8ca678" stop-opacity=".3"/><stop offset="1" stop-color="#8ca678"/></linearGradient><filter id="halo" x="-15%" y="-60%" width="130%" height="220%"><feMorphology in="SourceAlpha" operator="dilate" radius="4"/><feGaussianBlur stdDeviation="1.6" result="a"/><feFlood flood-color="#000"/><feComposite in2="a" operator="in"/></filter><path id="track"/><path id="lane"/></defs>
   <path class="ground" fill="none" stroke="#fff" stroke-width="1.25" stroke-opacity=".7"/><g class="weeks" stroke="#fff"></g><line class="drop" stroke="#fff" stroke-opacity=".3"/>
   <path class="plan" fill="none" stroke="#fff" stroke-width="1.25" stroke-opacity=".6" stroke-linejoin="round"/>
   <path class="proj" fill="none" stroke="#8ca678" stroke-width="1.5" stroke-dasharray="1 6" stroke-linecap="round"/><line class="alt" stroke="#fff" stroke-opacity=".5" stroke-dasharray="1 5" stroke-linecap="round"/>
   <path class="mine" fill="none" stroke="url(#fade)" stroke-width="3"/><circle class="spot" fill="none" stroke="#8ca678" stroke-width="1.5"/>
   <path class="aim" fill="none" stroke="#fff" stroke-width="2"/><path class="core" fill="none" stroke="#fff" stroke-width="1.5"/>
-  <text class="due b" text-anchor="end"/><text class="land" text-anchor="end"/><path class="you" d="M14 0L-10 -9.5L-5 0L-10 9.5Z" fill="#8ca678"/><text class="now b"/>`);
+  <use href="#due" filter="url(#halo)"/><use href="#land" filter="url(#halo)"/><text id="due" class="due b" text-anchor="end"/><text id="land" class="land" text-anchor="end"/><path class="you" d="M14 0L-10 -9.5L-5 0L-10 9.5Z" fill="#8ca678"/><text class="now b"/>`);
 const craft = window.craft = { L: 0, you: { alpha: 0 }, shock: null }; // where today's dot is, and the finish wave for horizon.js
 function space() { // where the horizon is; the graph stands on this same curve
   const s = $(".stage"), W = s.clientWidth, H = s.clientHeight, sm = W < 760, hy = H * (sm ? .74 : .7), sag = sm ? 24 : W * .045, R = (W * W / 4 + sag * sag) / (2 * sag), cy = hy + R;
