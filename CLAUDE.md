@@ -10,11 +10,10 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
 - **Rejected, so don't bring it back:** many colors, bright or glowing green, saturated blue, bright white giant numbers, Earth photos,
   missiles, a sea or a full-screen map behind the note (too heavy), anything travelling along the path, a moving target, dot grids like Anduril's, scrambled "decoding" text, square buttons,
   a grid without visible lines, or any grid that merges, moves or replaces boxes. Show him a mock before a new look.
-- **House of Wisdom** (`#wisdom`, between his goals and "Next goal"): one full passage in quotation marks that he reads himself. He rejected a timed
-  light that read it to him ("narration is useless"). Nothing moves until he scrolls: a soft light glides after his scroll, the paragraphs float a little
-  and settle, a faint dawn rises from below (`floating()` in `app.js`), and soft dots that lie scattered rise and gather into one ring of light at the end
-  (`motes()`; he asked for dots that "show salvation and wisdom"). The text is in `wisdom.js`. Keep the dots faint behind the words; no stars or lines there. He finds
-  passages hard when split up, so always keep the whole text in one place.
+- **House of Wisdom** (`#wisdom`, between his goals and "Next goal"): one full passage in quotation marks that he reads himself. **Easy to read beats
+  everything here.** Every line is fully bright and nothing in the text moves; only a faint dawn behind it follows his scroll (`floating()` in `app.js`).
+  Rejected: a timed light that read it to him ("narration is useless"), and dots behind the words, big or small ("distracting"). The text is in
+  `wisdom.js`. He finds passages hard when split up, so always keep the whole text in one place.
 - **The page reopens where he left it**, same screen and same line of the passage (`remember()` / `lastPlace()`, kept in the browser), because phones
   close the page when he switches apps. After 6 hours away it opens on the note to self again.
 - **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. On phones it opens zoomed in on today's group.
