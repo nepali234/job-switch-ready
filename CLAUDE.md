@@ -1,14 +1,17 @@
 # Job Switching Skills Ready: notes for any agent working here
 
 ## 2027 goals site (`2027/`, added Dec 28, 2026)
-Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. Sayuj asked for an Apple-like,
-minimal look here (**not** doodle): white space, large type, one accent color (green), system font, light and dark.
-- `2027/index.html` = home: goal, deadline, today's deliverable, then **the plan**: four-book bar with "You are here", every week
-  as a row (this week open), a tick per day. `2027/ai-agents.html` = the 9x9 grid.
-- **The grid is always the full 9x9: 81 boxes, never merged, moved or replaced** (he rejected three redesigns that did). Thick lines
-  around each group of 9, thin lines between boxes. Red = the goal only. Yellow = today. Solid green = done. Skills appear twice on purpose.
+Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. Look: futuristic, SpaceX-like (**not** doodle).
+Black, soft white, Barlow (self-hosted in `fonts/`), capsule buttons. All colors are variables at the top of `app.css`.
+- **What Sayuj has rejected, so don't bring it back:** saturated blue, square-cornered buttons, a grid without visible lines, any grid
+  that merges, moves or replaces boxes, and blank squares with no words for the plan. Show him a mock before publishing a new look.
+- `2027/index.html` = home: the climb chart (dashed = plan, solid = boxes he marked), four numbers, today's task, "What you can do now",
+  then the plan (four-book bar with "You are here", every week as a row, a tick per day). `2027/ai-agents.html` = the 9x9 grid.
+- **The grid is always the full 9x9: 81 boxes.** Thick lines around each group of 9, thin lines between boxes, visible against both black
+  and white boxes. Red = the goal only. Gold = today. White = done. Skill boxes fill as their 8 are done; skills appear twice on purpose.
   On phones it shows whole first; tapping a group zooms in.
 - "Today" is always the date in **Seattle** (`iso()` in `app.js`), never the device's time zone. Label weeks by their first day.
+- Shared code in `app.js`: `progress()` (numbers), `statsView()`, `canView()`, `climb()` (chart), `planView()`, `sync()` (saving).
 - `data/goals.json` = list of goals. `data/ai-agents.json` = the plan: `books`, `skills` (center is `null`), `days` (one deliverable
   per day, Dec 28 to Mar 15, 2027), `weeks` (one line per 7 days). `data/progress.json` = what he marked: `days` `{"ai-agents/YYYY-MM-DD": true}`,
   `boxes` `{"ai-agents/<box id>": "YYYY-MM-DD"}`. He writes progress from the page, so pull first.
