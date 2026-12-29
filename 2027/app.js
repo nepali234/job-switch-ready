@@ -183,7 +183,7 @@ function home() {
 
 // ---- the mirror: a note to himself, typed out each time he opens the page. A promise he has kept gets a line through it. ----
 const VOWS = [["ai", "I will be disgustingly fucking good at AI."], ["interview", "I will master the fundamentals of interviews, including but not limited to LeetCode and system design."], ["world", "My understanding of the world is absolutely limited, so I will learn through a lot of books."], ["strong", "I will get freakishly strong by the end of the year."]];
-const PACE = { h1: 68, hail: 58, tell: 48, vow: 52, guest: 41, creed: 63 }, REST = 500; // ms for each letter, and the pause after each line
+const PACE = { h1: 60, hail: 50, tell: 42, vow: 46, guest: 37, creed: 55 }, REST = 420; // ms for each letter, and the pause after each line
 const CREED = "I am capable of achieving anything, and I will be patient. Whatever I become will be the result of my own persistent effort, compounded every day.";
 let typing = null, typed = false;
 // The big number: three reels, like an old counter. They roll down and stop one after another on the days left until 2027 is over.
@@ -212,7 +212,7 @@ function reflect() { // type the note, every time he lands on it
   // Every letter already has its place, only unseen, so nothing jumps around while it types.
   const lines = $$("[data-pace]", m).map(e => { const s = $(".ink", e), text = s.textContent; s.innerHTML = `<span></span><b class="caret busy" aria-hidden="true"></b><span class="yet">${esc(text)}</span>`; e.classList.add("wait"); return { e, s, text, on: s.children[0], rest: s.children[2], ms: PACE[e.dataset.pace] }; });
   const put = (l, c) => { l.on.textContent = l.text.slice(0, c); l.rest.textContent = l.text.slice(c); };
-  const marks = []; let t = 700; lines.forEach((l, i) => { t += +l.e.dataset.wait || 0; for (let c = 1; c <= l.text.length; c++) { const was = l.text[c - 2]; t += l.ms * (1 + .3 * c / l.text.length) * (.7 + Math.random() * .6) + (was === "," ? 90 : was === "." && c < l.text.length ? 260 : 0); marks.push([t, i, c]); } t += REST; });
+  const marks = []; let t = 700; lines.forEach((l, i) => { t += +l.e.dataset.wait || 0; for (let c = 1; c <= l.text.length; c++) { const was = l.text[c - 2]; t += l.ms * (1 + .2 * c / l.text.length) * (.7 + Math.random() * .6) + (was === "," ? 90 : was === "." && c < l.text.length ? 260 : 0); marks.push([t, i, c]); } t += REST; });
   let k = 0, now = 0; lines[0].e.classList.remove("wait");
   typing = d3.timer(ms => {
     let to = 0; while (k < marks.length && marks[k][0] <= ms) { const [, i, c] = marks[k++]; if (i !== now) { put(lines[now], lines[now].text.length); lines[now].e.classList.add("past"); lines[i].e.classList.remove("wait"); now = i; } to = c; }
