@@ -1,24 +1,26 @@
 # Job Switching Skills Ready: notes for any agent working here
 
-## 2027 goals site (`2027/`, added Dec 28, 2026)
-Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. Look: futuristic, SpaceX-like (**not** doodle).
-Black, soft white, Barlow (self-hosted in `fonts/`), capsule buttons. All colors are variables at the top of `app.css`.
-- **What Sayuj has rejected, so don't bring it back:** saturated blue, square-cornered buttons, a grid without visible lines, any grid
-  that merges, moves or replaces boxes, and blank squares with no words for the plan. Show him a mock before publishing a new look.
-- `2027/index.html` = home: the climb chart (dashed = plan, solid = boxes he marked), four numbers, today's task, "What you can do now",
-  then the plan (four-book bar with "You are here", every week as a row, a tick per day). `2027/ai-agents.html` = the 9x9 grid.
-- **The grid is always the full 9x9: 81 boxes.** Thick lines around each group of 9, thin lines between boxes, visible against both black
-  and white boxes. Red = the goal only. Gold = today. White = done. Skill boxes fill as their 8 are done; skills appear twice on purpose.
-  On phones it shows whole first; tapping a group zooms in.
-- "Today" is always the date in **Seattle** (`iso()` in `app.js`), never the device's time zone. Label weeks by their first day.
-- Shared code in `app.js`: `progress()` (numbers), `statsView()`, `canView()`, `climb()` (chart), `planView()`, `sync()` (saving).
-- `data/goals.json` = list of goals. `data/ai-agents.json` = the plan: `books`, `skills` (center is `null`), `days` (one deliverable
-  per day, Dec 28 to Mar 15, 2027), `weeks` (one line per 7 days). `data/progress.json` = what he marked: `days` `{"ai-agents/YYYY-MM-DD": true}`,
-  `boxes` `{"ai-agents/<box id>": "YYYY-MM-DD"}`. He writes progress from the page, so pull first.
-- Saving works like the old tracker and uses the same browser token (`gh-token`). Nothing here depends on `assets/`.
-- **Add a goal**: new plan file, new entry in `goals.json`, copy `ai-agents.html` and change `data-goal`, title and heading.
-- **Move the deadline**: change `deadline` in `goals.json` and the plan file, then re-spread `days`.
-- After changing `app.css` or `app.js`, bump `?v=N` in both pages.
+## 2027 goals site (`2027/`, rebuilt Dec 28, 2026)
+Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. One page, black, soft white, one muted green
+(`--green`). Fonts: Inter Tight, and Kode Mono on the note. D3 and Three.js are self-hosted in `lib/`. Colors are at the top of `app.css`.
+- **Sideways = goals, down = today's task.** First screen: "A note to self", typed out on every visit and every return: four promises
+  (tap to strike), a small daily quote, his own quote in green, then a counter rolling to the days left until 2028. Then one screen per
+  goal: T-minus, flight path to the target, horizon, stars, an astronaut falling into contour lines. Down opens the task and the grid.
+- **Rejected, so don't bring it back:** many colors, bright or glowing green, saturated blue, bright white giant numbers, Earth photos,
+  missiles, anything travelling along the path, a moving target, dot grids like Anduril's, scrambled "decoding" text, square buttons,
+  a grid without visible lines, or any grid that merges, moves or replaces boxes. Show him a mock before a new look.
+- **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. On phones it opens zoomed in on today's group.
+- "Today" is always the date in **Seattle** (`iso()` in `boot.js`), never the device's time zone.
+- Files: `boot.js` loads the data and starts everything. `store.js` = saving. `app.js` = the note, goal screens, task pages and swiping.
+  `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = daily quotes;
+  every one was checked word for word against the author's book, so check new ones too.
+- `data/goals.json` = AI goal name and deadline. `data/ai-agents.json` = its plan. `data/progress.json` = what he marked: `days`
+  `{"ai-agents/YYYY-MM-DD": true}`, `boxes` `{"ai-agents/<box id>": "YYYY-MM-DD"}`, `vows` `{"ai": "YYYY-MM-DD"}` (kept promises), `goals`
+  `{"<id>": {name, due, from}}` (goals he adds on the page). NeetCode ticks go to `../data/solved.json`, shared with the LeetCode tracker;
+  its deadline is `leetcode.goalDate` in `../data/goals.json`. He writes these from the page, so pull first.
+- Saving uses the same browser token as the old tracker (`gh-token`). Ticks wait in the browser until the published copy has them.
+- **Move the AI deadline**: change `deadline` in `goals.json` and the plan file, then re-spread `days`.
+- After changing any JS or CSS, bump `?v=N` in `index.html` and `V` in `boot.js`.
 
 ---
 
