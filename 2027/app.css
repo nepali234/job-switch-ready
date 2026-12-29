@@ -84,7 +84,7 @@ button.cell:hover{filter:brightness(.95)}
 .gridbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}}
 @media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}
 summary{grid-template-columns:minmax(0,1fr) 16px}summary>*{grid-column:1}summary::after{grid-column:2;grid-row:1/span 3}.tag{grid-column:1}
-detailsdetails.now{padding:0 14px}.dy{grid-template-columns:40px 48px minmax(0,1fr);gap:0 8px}.road .leg span{font-size:13px}}
+details.now{padding:0 14px}.dy{grid-template-columns:40px 48px minmax(0,1fr);gap:0 8px}.road .leg span{font-size:13px}}
 dialog{border:0;border-radius:28px;padding:28px;width:min(440px,calc(100vw - 32px));background:#0f0f12;color:var(--ink);max-height:calc(100dvh - 32px)}
 dialog::backdrop{background:rgb(0 0 0/.42)}
 dialog h2{font-size:28px;line-height:1.12;margin:4px 0 12px}
