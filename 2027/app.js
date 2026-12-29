@@ -239,25 +239,45 @@ let drift = null; // what moves on that page: wake() after a scroll, nudge(d) wh
 function recite() {
   const w = $("#wise"); if (w.firstChild) { fitWise(); return drift.wake(); } // only the size may have changed
   leave(); const q = WISDOM[0], words = t => esc(t).replace(/\*(.+?)\*/g, '<span class="heart">$1</span>');
-  w.innerHTML = `<div class="dawn" aria-hidden="true"></div><div class="leaf"><header><h1>House of Wisdom</h1><p class="lead">${esc(q.lead)}</p></header>
+  w.innerHTML = `<div class="dawn" aria-hidden="true"></div><canvas class="motes" aria-hidden="true"></canvas><div class="leaf"><header><h1>House of Wisdom</h1><p class="lead">${esc(q.lead)}</p></header>
     <blockquote>${q.text.map((t, i) => `<p>${words(t)}${i === q.text.length - 1 ? '<span class="end" aria-hidden="true">”</span>' : ""}</p>`).join("")}</blockquote><footer><p class="by">${esc(q.by)}<br><span>${esc(q.from)}</span></p></footer></div>`;
   fitWise(); drift = floating(w);
 }
 function floating(w) { // Everything here trails his scroll a little and comes to rest slowly. When he stops, it stops.
   const leaf = $(".leaf", w), parts = $$("header,blockquote p,footer", w), room = () => leaf.scrollHeight - leaf.clientHeight;
-  let spot = 0, light = -1, slow = 0, last = 0, busy = false;
+  const paint = motes(w); let spot = 0, light = -1, sky = 0, slow = 0, last = 0, busy = false;
   const frame = now => {
     if (!leaf.isConnected) return; const dt = Math.min(50, now - last); last = now;
     const r = room(), real = r > 1, y = leaf.scrollTop, p = real ? clamp(y / r) : spot, H = leaf.clientHeight;
-    if (light < 0 || calm) { light = p; slow = y; } light += (p - light) * (1 - Math.exp(-dt / 420)); slow += (y - slow) * (1 - Math.exp(-dt / 300));
-    const mid = H * (real ? .43 + .17 * light : .27 + .48 * light), half = H * (real ? .2 : .17), lag = Math.max(-110, Math.min(110, y - slow));
+    if (light < 0 || calm) { light = sky = p; slow = y; } light += (p - light) * (1 - Math.exp(-dt / 420)); slow += (y - slow) * (1 - Math.exp(-dt / 300)); sky += (p - sky) * (1 - Math.exp(-dt / 750)); paint(sky);
+    const mid = H * (real ? .43 - .09 * light : .27 + .48 * light), half = H * (real ? .2 : .17), lag = Math.max(-110, Math.min(110, y - slow));
     leaf.style.setProperty("--a", Math.max(84, mid - half).toFixed(1) + "px"); leaf.style.setProperty("--b", (mid + half).toFixed(1) + "px"); w.style.setProperty("--p", light.toFixed(4));
     if (!calm) for (const e of parts) { const k = Math.max(-1, Math.min(1, ((e.top ??= e.offsetTop + (e.offsetParent === leaf ? 0 : e.offsetParent.offsetTop)) + e.offsetHeight / 2 - y - mid) / H)); e.style.transform = `translateY(${(lag * .2 * k).toFixed(2)}px)`; }
-    if (Math.abs(p - light) > .0005 || Math.abs(y - slow) > .3) requestAnimationFrame(frame); else busy = false;
+    if (Math.abs(p - sky) > .0004 || Math.abs(p - light) > .0005 || Math.abs(y - slow) > .3) requestAnimationFrame(frame); else busy = false;
   };
   const wake = () => { if (busy) return; busy = true; last = performance.now(); requestAnimationFrame(frame); };
   leaf.addEventListener("scroll", () => { wake(); clearTimeout(leaf.t); leaf.t = setTimeout(remember, 250); }, { passive: true }); wake();
   return { wake: () => { for (const e of parts) delete e.top; wake(); }, nudge: d => { spot = clamp(spot + d); wake(); }, fits: () => room() <= 1, at: () => room() > 1 ? leaf.scrollTop / room() : spot, go: v => { spot = v; leaf.scrollTop = v * room(); light = -1; wake(); } };
+}
+// The dots tell the passage without words: he slips and they lie scattered, he returns and they rise and come together into one ring of light.
+// They only move when he scrolls. Behind the words they stay soft and faint, so they never look like stray punctuation.
+function motes(w) {
+  const c = $("canvas", w), ctx = c.getContext("2d"), dot = document.createElement("canvas"); dot.width = dot.height = 32;
+  const g = dot.getContext("2d"), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, "rgb(226 236 217)"); r.addColorStop(.3, "rgb(214 228 203/.75)"); r.addColorStop(1, "rgb(190 210 175/0)"); g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, ease = v => v * v * (3 - 2 * v), all = [];
+  for (let i = 0; i < 230; i++) { const a = i * 2.39996, heavy = .5 + .5 * Math.cos(a - 2.36); // like his icon: the ring is heavier at the lower left
+    all.push({ x: rnd(), y: rnd(), z: .25 + .75 * rnd() ** 1.6, a, off: (rnd() + rnd() + rnd() - 1.5) * (.05 + .13 * heavy), late: rnd() * .3, turn: .7 + rnd() * .9 }); }
+  let W = 0, H = 0, d = 1;
+  return p => {
+    const L = $(".leaf", w); if (W !== L.clientWidth || H !== L.clientHeight) { W = L.clientWidth; H = L.clientHeight; d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; }
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+    const wide = W >= 1000, R = wide ? Math.min(H * .135, W * .085) : Math.min(W * .25, H * .145), foot = $("footer", w), cx = wide ? foot.offsetLeft + R * 1.12 : W / 2, cy = wide ? H * .76 : H * .775, n = wide ? 230 : 150;
+    for (let i = 0; i < n; i++) { const m = all[i], k = ease(clamp((p - .3 - m.late) / .4)), far = 1 - k;
+      const x0 = m.x * W + Math.sin(p * 5 + m.a) * 14 * m.z, y0 = (((m.y - p * (.35 + .75 * m.z)) % 1.1 + 1.1) % 1.1 - .05) * H; // near ones rise faster than far ones
+      const t = m.a - far * m.turn, q = R * (1 + m.off), x1 = cx + Math.cos(t) * q, y1 = cy + Math.sin(t) * q, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
+      const home = ease(clamp((p - .72) / .28)), s = (2.2 + 5.2 * m.z) * far + (2.6 + 3 * m.z) * k; ctx.globalAlpha = (.1 + .26 * m.z) * (wide ? (x > W * .38 ? .55 : 1) : .8) * (1 - home * k) + (.45 + .5 * m.z) * home * k; ctx.drawImage(dot, x - s, y - s, s * 2, s * 2); }
+    ctx.globalAlpha = 1;
+  };
 }
 function fitWise() { // the biggest letters that show the whole passage at once. On a phone they stay big and the page scrolls.
   const w = $("#wise"), leaf = $(".leaf", w), W = innerWidth, set = f => w.style.setProperty("--f", f + "px"); let lo = W < 560 ? 23 : 20, hi = Math.max(lo, Math.min(36, W / 38));
