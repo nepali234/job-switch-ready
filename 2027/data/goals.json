@@ -1,0 +1,13 @@
+{
+  "year": 2027,
+  "goals": [
+    {
+      "id": "ai-agents",
+      "name": "Get disgustingly good at AI agents",
+      "start": "2026-12-28",
+      "deadline": "2027-03-15",
+      "page": "ai-agents.html",
+      "plan": "data/ai-agents.json"
+    }
+  ]
+}

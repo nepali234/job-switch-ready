@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027</title>
+<meta name="description" content="My goals for 2027, their deadlines, and the days I worked on them.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="icon" type="image/png" href="icons/icon-48.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<main>
+<h1 class="year">2027</h1>
+<div id="goals"><p class="goal soft">Loading your goals…</p></div>
+</main>
+<script src="app.js?v=1"></script>
+<script>
+(async () => {
+  try {
+    const { goals } = await load("data/goals.json");
+    const plans = await Promise.all(goals.map(g => load(g.plan)));
+    await loadProgress();
+    const render = () => {
+      $("#goals").innerHTML = goals.map((g, i) => {
+        const plan = plans[i], d = plan.days.find(x => x.date === current(plan)), n = worked(g, plan);
+        return `<section class="goal" data-g="${i}">
+          <h2><a href="${esc(g.page)}">${esc(g.name)}</a></h2><p class="due soft">${due(g)}</p>
+          <div class="two">
+            <div class="card"><h3 class="soft">${d.date === iso() ? "Today" : nice(d.date)}</h3><p class="make">${esc(d.make)}</p>
+              <p class="soft">Read: ${esc(plan.books[d.book].title)}. ${esc(d.read)}.</p>${doneButton(g, d.date)}</div>
+            <a class="card" style="color:inherit;text-decoration:none" href="${esc(g.page)}"><div class="count"><b>${n}</b> <span class="soft">of ${plan.days.length} days worked</span></div>
+              ${tracker(g, plan)}<span class="push" style="color:var(--accent);font-weight:600">Open the grid ›</span></a>
+          </div></section>`;
+      }).join("");
+    };
+    render(); start(render);
+    $("#goals").onclick = e => {
+      const b = e.target.closest("[data-done]"); if (!b) return;
+      toggleDay(goals[b.closest("[data-g]").dataset.g], b.dataset.done); render(); $("[data-done]").focus({ preventScroll: true });
+    };
+  } catch (e) { $("#goals").innerHTML = '<p class="goal">Your goals didn\'t load. Check your connection and reload the page.</p>'; console.error(e); }
+})();
+</script>
+</body>
+</html>

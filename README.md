@@ -1,5 +1,7 @@
 # Job Switching Skills Ready
 
+**2027 goals:** https://nepali234.github.io/job-switch-ready/2027/ (goals, deadlines, one deliverable per day, and the 9x9 grid). Files in `2027/`.
+
 **Homepage = LeetCode tracker:** click *done* on a NeetCode 150 problem; the page shows problems per day/week, your pace,
 and where that pace puts you (table + trajectory graph). Old goals page: `goals.html`.
 

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI agents, 2027</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="icon" type="image/png" href="icons/icon-48.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body data-goal="ai-agents">
+<main>
+<a class="back" href="./">‹ 2027</a>
+<h1 id="name">Get disgustingly good at AI agents</h1>
+<p class="due soft" id="due">&nbsp;</p>
+<div class="two" id="day"></div>
+<div class="gridhead"><h2>The grid</h2><p class="soft" id="count"></p></div>
+<div id="grid"></div>
+</main>
+<script src="app.js?v=1"></script>
+<script>
+(async () => {
+  try {
+    const { goals } = await load("data/goals.json");
+    const g = goals.find(x => x.id === document.body.dataset.goal), plan = await load(g.plan);
+    await loadProgress();
+    const S = plan.skills, all = {}; // every box by id
+    S.forEach((s, i) => s && s.steps.forEach(b => all[b.id] = { ...b, skill: s, daily: !b.from }));
+    plan.days.forEach(d => d.boxes.forEach(id => all[id].day = d.date));
+    const boxes = Object.values(all).filter(b => !b.daily);
+    let pick = current(plan), zoom = null;
+    const did = b => P.boxes[boxKey(g, b.id)];
+    const where = b => { const [k, c] = b.from.split("."); return `Book ${k}, ch ${c}`; };
+    const cls = b => (did(b) ? " did" : "") + (plan.days.find(d => d.date === pick).boxes.includes(b.id) ? " now" : "");
+    const cell = b => `<button class="cell${cls(b)}" data-box="${b.id}"><span>${esc(b.step)}</span>${b.daily ? "" : `<small>${did(b) ? "✓ Done" : where(b)}</small>`}</button>`;
+    const nine = (list, mid) => [...list.slice(0, 4), mid, ...list.slice(4)].join("");
+    const head = (s, i, tap) => tap ? `<button class="cell head" data-skill="${i}">${esc(s.name)}</button>` : `<div class="cell head">${esc(s.name)}</div>`;
+    const core = `<div class="cell core">${esc(plan.center)}</div>`;
+    const block = (i, tap) => S[i] ? nine(S[i].steps.map(b => cell(all[b.id])), head(S[i], i, tap)) : S.map((s, k) => s ? head(s, k, true) : core).join("");
+
+    function day() {
+      const i = plan.days.findIndex(d => d.date === pick), d = plan.days[i], bk = plan.books[d.book];
+      $("#due").textContent = due(g);
+      $("#day").innerHTML = `<div class="card"><div class="top"><h3 id="which" aria-live="polite">${pick === iso() ? "Today" : nice(pick, { weekday: "long", month: "long", day: "numeric" })}</h3>
+          <div class="step"><button data-go="-1" aria-label="Day before" ${i ? "" : "disabled"}>‹</button><button data-go="1" aria-label="Day after" ${i < plan.days.length - 1 ? "" : "disabled"}>›</button></div></div>
+        <dl><div><dt>Finish the day with</dt><dd class="make">${esc(d.make)}</dd></div>
+          <div><dt>Read</dt><dd><a href="${esc(bk.url)}" target="_blank" rel="noopener">${esc(bk.title)}</a><br>${esc(d.read)}</dd></div>
+          ${d.boxes.length ? `<div><dt>Then try, with the book closed</dt><dd class="tries">${d.boxes.map(id => `<button class="chip" data-box="${id}">${did(all[id]) ? "✓ " : ""}${esc(all[id].step)}</button>`).join("")}</dd></div>` : ""}</dl>
+        ${doneButton(g, pick)}</div>
+        <div class="card"><div class="count"><b>${worked(g, plan)}</b> <span class="soft">of ${plan.days.length} days worked</span></div>${tracker(g, plan, pick)}
+          <p class="soft push" style="font-size:15px">Tap a square to see that day.</p></div>`;
+    }
+    function grid() {
+      $("#count").textContent = `${boxes.filter(did).length} of ${boxes.length} boxes done. ${matchMedia("(max-width:940px)").matches ? "Tap a square to open it." : "Tap a box to see what it means."}`;
+      const mini = i => {
+        const s = S[i];
+        const dots = s ? nine(s.steps.map(b => `<i class="${cls(all[b.id])}"></i>`), '<i class="head"></i>') : S.map((x, k) => { if (!x) return '<i class="head"></i>'; const st = x.steps.filter(b => !all[b.id].daily); return `<i class="${st.length && st.every(b => did(all[b.id])) ? "did" : ""}"></i>`; }).join("");
+        return `<button class="mb" data-zoom="${i}"><span>${s ? esc(s.name) : "The goal"}</span><div class="block">${dots}</div></button>`;
+      };
+      $("#grid").className = zoom === null ? "" : "zoomed";
+      $("#grid").innerHTML = `<div class="nine full">${S.map((s, i) => `<div class="block">${block(i, true)}</div>`).join("")}</div>
+        <div class="nine mini">${S.map((s, i) => mini(i)).join("")}</div>
+        <div class="zoom">${zoom === null ? "" : `<button class="back" style="color:var(--accent)" data-zoom="">‹ Whole grid</button><h3 tabindex="-1">${S[zoom] ? esc(S[zoom].name) : "The goal"}</h3>
+          <p class="soft">${S[zoom] ? esc(S[zoom].about) : "Your goal in the middle, and the eight things that get you there."}</p><div class="block">${block(zoom, false)}</div>`}</div>`;
+    }
+    const draw = reset => { if (reset) pick = current(plan); day(); grid(); };
+    function open(id) {
+      const b = all[id], on = did(b);
+      if (b.daily) return sheet(`<p class="soft">Every day</p><h2>${esc(b.step)}</h2><p>${esc(b.means)}</p><div class="row"><button class="plain" data-close>Close</button></div>`);
+      const [k, c] = b.from.split(".");
+      sheet(`<p class="soft">${esc(b.skill.name)}</p><h2>${esc(b.step)}</h2><p>${esc(b.means)}</p>
+        <p class="soft">Learn it in chapter ${c} of ${esc(plan.books[k].title)}. Planned for ${nice(b.day)}.</p>
+        <div class="row"><button class="pill${on ? " done" : ""}" id="can">${on ? "✓ Done. Undo" : "I can do this, book closed"}</button><button class="plain" data-close>Close</button></div>`);
+      $("#can").onclick = () => { mark("boxes", boxKey(g, id), on ? null : iso()); $("dialog").close(); draw(); };
+    }
+    $("main").onclick = e => {
+      const t = e.target.closest("button"); if (!t) return;
+      const x = t.dataset, focus = s => { const el = $(s); if (el) el.focus({ preventScroll: true }); };
+      if (x.day) { pick = x.day; draw(); focus(`[data-day="${pick}"]`); }
+      else if (x.go) { pick = plan.days[plan.days.findIndex(d => d.date === pick) + +x.go].date; draw(); focus(`[data-go="${x.go}"]`); }
+      else if (x.done) { toggleDay(g, x.done); draw(); focus("[data-done]"); }
+      else if (x.box) open(x.box);
+      else if (x.zoom !== undefined) { zoom = x.zoom === "" ? null : +x.zoom; grid(); $(".gridhead").scrollIntoView({ block: "start" }); focus(".zoom h3"); }
+      else if (x.skill) {
+        if (zoom !== null) { zoom = +x.skill; grid(); focus(".zoom h3"); }
+        else { const s = S[x.skill]; sheet(`<h2>${esc(s.name)}</h2><p>${esc(s.about)}</p><p class="soft">The 8 boxes around it are how you get good at it.</p><div class="row"><button class="plain" data-close>Close</button></div>`); }
+      }
+    };
+    draw(); start(draw);
+  } catch (e) { $("#day").innerHTML = "<p>This goal didn't load. Check your connection and reload the page.</p>"; console.error(e); }
+})();
+</script>
+</body>
+</html>

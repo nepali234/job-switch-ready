@@ -1,0 +1,1126 @@
+{
+ "id": "ai-agents",
+ "name": "Get disgustingly good at AI agents",
+ "center": "Disgustingly good at AI agents",
+ "start": "2026-12-28",
+ "deadline": "2027-03-15",
+ "books": {
+  "1": {
+   "title": "An Illustrated Guide to AI Agents",
+   "author": "Maarten Grootendorst and Jay Alammar",
+   "url": "https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681/"
+  },
+  "2": {
+   "title": "Build a Large Language Model (From Scratch)",
+   "author": "Sebastian Raschka",
+   "url": "https://oreilly.com/library/view/build-a-large/9781633437166"
+  },
+  "3": {
+   "title": "AI Engineering",
+   "author": "Chip Huyen",
+   "url": "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+  },
+  "4": {
+   "title": "Evals for AI Engineers",
+   "author": "Shreya Shankar and Hamel Husain",
+   "url": "https://www.oreilly.com/library/view/evals-for-ai/9798341660717/"
+  }
+ },
+ "skills": [
+  {
+   "id": "think",
+   "name": "How a model thinks",
+   "about": "What happens inside the model between your question and its next word.",
+   "steps": [
+    {
+     "id": "next-word",
+     "step": "Explain next-word prediction",
+     "from": "2.1",
+     "means": "A language model does one thing: guess the next word, add it, and guess again."
+    },
+    {
+     "id": "tokens",
+     "step": "Turn text into tokens",
+     "from": "2.2",
+     "means": "A model can't read letters. Text is cut into small pieces, and each piece gets a number."
+    },
+    {
+     "id": "embeddings",
+     "step": "Explain embeddings to a friend",
+     "from": "2.2",
+     "means": "Each token becomes a list of numbers. Words with similar meanings end up close together."
+    },
+    {
+     "id": "attention",
+     "step": "Code attention by hand",
+     "from": "2.3",
+     "means": "Attention is how each word looks at the other words and decides which ones matter to it."
+    },
+    {
+     "id": "heads",
+     "step": "Say why it needs many heads",
+     "from": "2.3",
+     "means": "One head follows one kind of connection. Many heads can follow many kinds at once."
+    },
+    {
+     "id": "small-gpt",
+     "step": "Build a small GPT",
+     "from": "2.4",
+     "means": "Stack the pieces you built into one model that can produce text, even if the text is nonsense at first."
+    },
+    {
+     "id": "sampling",
+     "step": "Explain sampling and temperature",
+     "from": "3.2",
+     "means": "The model gives odds for every next word. Temperature decides how often it takes a risk."
+    },
+    {
+     "id": "hallucinate",
+     "step": "Say why models make things up",
+     "from": "3.2",
+     "means": "A model picks what sounds likely, not what is true. Know why that leads to confident mistakes."
+    }
+   ]
+  },
+  {
+   "id": "learn",
+   "name": "How a model learns",
+   "about": "How a pile of random numbers turns into something useful.",
+   "steps": [
+    {
+     "id": "loss",
+     "step": "Explain loss without math",
+     "from": "2.5",
+     "means": "Loss is one number that says how wrong the model's guesses were. Training pushes it down."
+    },
+    {
+     "id": "training-loop",
+     "step": "Run a training loop",
+     "from": "2.5",
+     "means": "Guess, measure the mistake, adjust a little, repeat. Watch the loss fall on your own screen."
+    },
+    {
+     "id": "gpt2-weights",
+     "step": "Load real GPT‑2 weights",
+     "from": "2.5",
+     "means": "Put OpenAI's trained numbers into the model you built, and see it write real sentences."
+    },
+    {
+     "id": "spam",
+     "step": "Fine-tune a spam filter",
+     "from": "2.6",
+     "means": "Take a model that already knows language and teach it one small job: spam or not spam."
+    },
+    {
+     "id": "instructions",
+     "step": "Teach it to follow instructions",
+     "from": "2.7",
+     "means": "Train it on example requests and answers, so it answers you and doesn't just continue your text."
+    },
+    {
+     "id": "reasoning",
+     "step": "Explain reasoning models",
+     "from": "1.3",
+     "means": "These models spend extra effort working through a problem before they answer."
+    },
+    {
+     "id": "no-finetune",
+     "step": "Say when not to fine-tune",
+     "from": "3.7",
+     "means": "Fine-tuning costs time and data. Often a better prompt or better information fixes the problem."
+    },
+    {
+     "id": "bad-data",
+     "step": "Spot a bad dataset",
+     "from": "3.8",
+     "means": "A model copies its examples. Learn to notice data that is wrong, repeated, one-sided or too thin."
+    }
+   ]
+  },
+  {
+   "id": "context",
+   "name": "Context and memory",
+   "about": "Giving the model the right information at the right moment.",
+   "steps": [
+    {
+     "id": "prompt",
+     "step": "Write a clear prompt",
+     "from": "3.5",
+     "means": "Say what you want, give the needed facts, and show an example, so there's little left to guess."
+    },
+    {
+     "id": "prompt-attack",
+     "step": "Explain a prompt attack",
+     "from": "3.5",
+     "means": "Someone hides instructions in text the model reads, to make it do what they want."
+    },
+    {
+     "id": "what-in-context",
+     "step": "Choose what goes in the context",
+     "from": "1.4",
+     "means": "The model only sees what you hand it. Too little and it guesses. Too much and it loses the point."
+    },
+    {
+     "id": "short-long",
+     "step": "Compare short and long memory",
+     "from": "1.4",
+     "means": "Short-term memory is this conversation. Long-term memory is saved somewhere and looked up later."
+    },
+    {
+     "id": "agent-memory",
+     "step": "Give an agent a memory",
+     "from": "1.4",
+     "means": "Add code so your agent can use something you told it earlier."
+    },
+    {
+     "id": "retrieval",
+     "step": "Draw how retrieval works",
+     "from": "3.6",
+     "means": "Search your documents first, then hand the best pieces to the model with the question."
+    },
+    {
+     "id": "chunks",
+     "step": "Pick a good chunk size",
+     "from": "4.7",
+     "means": "Documents are cut into pieces before searching. Too small loses meaning, too big adds noise."
+    },
+    {
+     "id": "score-retrieval",
+     "step": "Score what retrieval found",
+     "from": "4.7",
+     "means": "Check whether the right pieces came back, and how near the top they were."
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "name": "Tools and planning",
+   "about": "What turns a model that talks into an agent that does things.",
+   "steps": [
+    {
+     "id": "define",
+     "step": "Define an agent in one line",
+     "from": "1.1",
+     "means": "If you can say it in one plain sentence, you understand it."
+    },
+    {
+     "id": "loop",
+     "step": "Draw the agent loop",
+     "from": "1.1",
+     "means": "Think, act, look at the result, repeat until done. Draw it with arrows from memory."
+    },
+    {
+     "id": "tool",
+     "step": "Give an agent a tool",
+     "from": "1.5",
+     "means": "A tool is a function the model can ask for, like search or a calculator. Your code runs it."
+    },
+    {
+     "id": "mcp",
+     "step": "Explain MCP simply",
+     "from": "1.5",
+     "means": "MCP is one shared way to plug tools into AI apps, so each tool doesn't need its own custom wiring."
+    },
+    {
+     "id": "skill",
+     "step": "Explain what a skill is",
+     "from": "1.5",
+     "means": "A skill is a folder of instructions an agent opens only when a task needs it."
+    },
+    {
+     "id": "plan",
+     "step": "Make an agent plan first",
+     "from": "1.6",
+     "means": "Have it break a big job into small steps before it starts."
+    },
+    {
+     "id": "reflect",
+     "step": "Make it check its own work",
+     "from": "1.6",
+     "means": "Have the agent review its result, find what's wrong, and try again."
+    },
+    {
+     "id": "agent-fails",
+     "step": "List the ways agents fail",
+     "from": "3.6",
+     "means": "Wrong tool, wrong input, a bad plan, or saying it's finished when it isn't."
+    }
+   ]
+  },
+  null,
+  {
+   "id": "teams",
+   "name": "Agent teams",
+   "about": "When one agent isn't enough, and how coding agents work.",
+   "steps": [
+    {
+     "id": "one-enough",
+     "step": "Say when one agent is enough",
+     "from": "1.8",
+     "means": "More agents means more cost and more confusion. Know when to keep it at one."
+    },
+    {
+     "id": "split",
+     "step": "Split a job between agents",
+     "from": "1.8",
+     "means": "Give each agent one clear job, so they don't repeat or undo each other's work."
+    },
+    {
+     "id": "handoff",
+     "step": "Draw how agents hand off work",
+     "from": "1.8",
+     "means": "Show who starts, who passes what to whom, and who puts the final answer together."
+    },
+    {
+     "id": "teams-break",
+     "step": "Say how agent teams break",
+     "from": "1.8",
+     "means": "One agent's mistake becomes the next agent's fact. Name a few ways this goes wrong."
+    },
+    {
+     "id": "coding-agent",
+     "step": "Explain how coding agents work",
+     "from": "1.10",
+     "means": "They read files, change code, run it, read the error, and try again."
+    },
+    {
+     "id": "trace-coding",
+     "step": "Trace one coding agent task",
+     "from": "1.10",
+     "means": "Follow Claude Code through one real task and name each step it took."
+    },
+    {
+     "id": "images",
+     "step": "Explain how models see images",
+     "from": "1.9",
+     "means": "A picture is turned into numbers that the language model can read alongside words."
+    },
+    {
+     "id": "freedom",
+     "step": "Set how free an agent is",
+     "from": "4.8",
+     "means": "Decide what it can do alone and where it has to ask you first."
+    }
+   ]
+  },
+  {
+   "id": "product",
+   "name": "Real products",
+   "about": "Making something people can rely on, at a cost that makes sense.",
+   "steps": [
+    {
+     "id": "need-ai",
+     "step": "Decide if a job needs AI at all",
+     "from": "3.1",
+     "means": "Sometimes a simple rule or a form does the job better and cheaper."
+    },
+    {
+     "id": "pick-model",
+     "step": "Pick the right model",
+     "from": "3.4",
+     "means": "Compare models on your own task, then weigh quality against price and speed."
+    },
+    {
+     "id": "slow",
+     "step": "Say what makes it slow",
+     "from": "3.9",
+     "means": "Separate the wait for the first word from the time each later word takes."
+    },
+    {
+     "id": "cost",
+     "step": "Cut the cost",
+     "from": "4.12",
+     "means": "Use a smaller model where it's good enough, send less text, and reuse what you already sent."
+    },
+    {
+     "id": "guardrails",
+     "step": "Add guardrails",
+     "from": "3.10",
+     "means": "Checks before and after the model that stop bad input and bad answers."
+    },
+    {
+     "id": "system",
+     "step": "Draw the whole system",
+     "from": "3.10",
+     "means": "Every piece from the user's question to the answer, on one page."
+    },
+    {
+     "id": "regression",
+     "step": "Catch breaks before release",
+     "from": "4.9",
+     "means": "Run your tests on every change, so a fix in one place doesn't quietly break another."
+    },
+    {
+     "id": "feedback",
+     "step": "Learn from user feedback",
+     "from": "3.10",
+     "means": "People tell you what's wrong by editing, retrying or leaving. Turn that into improvements."
+    }
+   ]
+  },
+  {
+   "id": "proof",
+   "name": "Proving it works",
+   "about": "Showing it works, not hoping it does.",
+   "steps": [
+    {
+     "id": "traces",
+     "step": "Read traces and take notes",
+     "from": "4.3",
+     "means": "A trace is the full record of what the agent did. Read them one by one and write what went wrong."
+    },
+    {
+     "id": "sort-fails",
+     "step": "Sort failures into types",
+     "from": "4.3",
+     "means": "Group your notes into a few kinds of failure, then count them. Fix the biggest group first."
+    },
+    {
+     "id": "check",
+     "step": "Write a pass or fail check",
+     "from": "4.5",
+     "means": "A small piece of code that says yes or no about one thing, every time."
+    },
+    {
+     "id": "judge",
+     "step": "Write an AI judge",
+     "from": "4.5",
+     "means": "Use a model to grade answers that simple code can't, with a clear definition of pass."
+    },
+    {
+     "id": "trust-judge",
+     "step": "Check the judge against people",
+     "from": "4.5",
+     "means": "Grade some answers yourself and see how often the judge agrees with you."
+    },
+    {
+     "id": "long-chat",
+     "step": "Test a long conversation",
+     "from": "4.6",
+     "means": "Things that work in one message can fall apart by message ten. Test the whole chat."
+    },
+    {
+     "id": "tool-steps",
+     "step": "Test each step of a tool call",
+     "from": "4.8",
+     "means": "Did it pick the right tool, send the right input, run it, and use the result correctly?"
+    },
+    {
+     "id": "simple-eval",
+     "step": "Evaluate a simple agent",
+     "from": "1.7",
+     "means": "Run it several times on the same task. Working once and working every time are different."
+    }
+   ]
+  },
+  {
+   "id": "habits",
+   "name": "Daily habits",
+   "about": "Do these every day. They're what makes everything else work.",
+   "steps": [
+    {
+     "id": "read",
+     "step": "Read for one hour",
+     "from": "",
+     "means": "Same time each day if you can. Longer on weekends."
+    },
+    {
+     "id": "phone",
+     "step": "Phone in another room",
+     "from": "",
+     "means": "It's hard to read deeply with a phone beside you."
+    },
+    {
+     "id": "no-summary",
+     "step": "No summaries first",
+     "from": "",
+     "means": "Struggle with the real page before anyone explains it to you."
+    },
+    {
+     "id": "type",
+     "step": "Type the code yourself",
+     "from": "",
+     "means": "Don't paste it. Your hands notice what your eyes skip."
+    },
+    {
+     "id": "explain",
+     "step": "Explain it with the book closed",
+     "from": "",
+     "means": "If you can't say it simply, you've found what to reread."
+    },
+    {
+     "id": "question",
+     "step": "Write down one question",
+     "from": "",
+     "means": "The best one is something you thought you understood."
+    },
+    {
+     "id": "redo",
+     "step": "Redo one old box",
+     "from": "",
+     "means": "You keep what you go back to."
+    },
+    {
+     "id": "new",
+     "step": "Try one new box",
+     "from": "",
+     "means": "Even if you fail it today."
+    }
+   ]
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-28",
+   "book": "1",
+   "read": "Preface and chapter 1",
+   "boxes": [
+    "define"
+   ],
+   "make": "One sentence, in your own words: what an agent is."
+  },
+  {
+   "date": "2026-12-29",
+   "book": "1",
+   "read": "Chapter 1 again: “An Agentic System” and “The TinyAgent”",
+   "boxes": [
+    "loop"
+   ],
+   "make": "The agent loop drawn on paper, from memory."
+  },
+  {
+   "date": "2026-12-30",
+   "book": "1",
+   "read": "Chapter 2, part 1",
+   "boxes": [],
+   "make": "Five lines on what happens between pressing Enter and seeing the first word."
+  },
+  {
+   "date": "2026-12-31",
+   "book": "1",
+   "read": "Chapter 2, part 2",
+   "boxes": [],
+   "make": "Three questions about attention that you want book 2 to answer."
+  },
+  {
+   "date": "2027-01-01",
+   "book": "1",
+   "read": "Chapter 3, first half",
+   "boxes": [
+    "reasoning"
+   ],
+   "make": "Three sentences on why extra thinking time gives better answers."
+  },
+  {
+   "date": "2027-01-02",
+   "book": "1",
+   "read": "Chapter 3, second half. Chapter 4 through “Long-Term Memory”",
+   "boxes": [
+    "short-long"
+   ],
+   "make": "A two-column list: short-term memory and long-term memory, with one example each."
+  },
+  {
+   "date": "2027-01-03",
+   "book": "1",
+   "read": "The rest of chapter 4",
+   "boxes": [
+    "what-in-context",
+    "agent-memory"
+   ],
+   "make": "TinyAgent remembering something you told it earlier."
+  },
+  {
+   "date": "2027-01-04",
+   "book": "1",
+   "read": "Chapter 5: tool usage, up to “TinyAgent with Tools”",
+   "boxes": [
+    "tool"
+   ],
+   "make": "TinyAgent using one tool that you typed yourself."
+  },
+  {
+   "date": "2027-01-05",
+   "book": "1",
+   "read": "Chapter 5: “Tool Learning” and native tool calling",
+   "boxes": [],
+   "make": "Two sentences on how a model learns when to use a tool."
+  },
+  {
+   "date": "2027-01-06",
+   "book": "1",
+   "read": "Chapter 5: Model Context Protocol",
+   "boxes": [
+    "mcp"
+   ],
+   "make": "A drawing of MCP that a friend outside tech could follow."
+  },
+  {
+   "date": "2027-01-07",
+   "book": "1",
+   "read": "Chapter 5: Skills",
+   "boxes": [
+    "skill"
+   ],
+   "make": "Two sentences: how a skill differs from a tool."
+  },
+  {
+   "date": "2027-01-08",
+   "book": "1",
+   "read": "Chapter 6: Planning",
+   "boxes": [
+    "plan"
+   ],
+   "make": "One real task from your week, broken into steps an agent could follow."
+  },
+  {
+   "date": "2027-01-09",
+   "book": "1",
+   "read": "Chapter 6: reflection. Chapter 7 through the benchmarks",
+   "boxes": [
+    "reflect"
+   ],
+   "make": "TinyAgent reviewing its own answer and fixing one mistake."
+  },
+  {
+   "date": "2027-01-10",
+   "book": "1",
+   "read": "The rest of chapter 7",
+   "boxes": [
+    "simple-eval"
+   ],
+   "make": "One task run 10 times, with the number of passes written down."
+  },
+  {
+   "date": "2027-01-11",
+   "book": "1",
+   "read": "Chapter 8, first half",
+   "boxes": [
+    "one-enough",
+    "split"
+   ],
+   "make": "One job split between two agents, with a sentence on whether it was worth it."
+  },
+  {
+   "date": "2027-01-12",
+   "book": "1",
+   "read": "Chapter 8, second half",
+   "boxes": [
+    "handoff",
+    "teams-break"
+   ],
+   "make": "A drawing of a two-agent handoff with the weak spot circled."
+  },
+  {
+   "date": "2027-01-13",
+   "book": "1",
+   "read": "Chapter 9",
+   "boxes": [
+    "images"
+   ],
+   "make": "Three sentences on how a picture becomes something a language model can read."
+  },
+  {
+   "date": "2027-01-14",
+   "book": "1",
+   "read": "Chapter 10, first half",
+   "boxes": [
+    "coding-agent"
+   ],
+   "make": "The steps a coding agent goes through, listed from memory."
+  },
+  {
+   "date": "2027-01-15",
+   "book": "1",
+   "read": "Chapter 10, second half",
+   "boxes": [
+    "trace-coding"
+   ],
+   "make": "One Claude Code task with every step named. Book 1 is finished."
+  },
+  {
+   "date": "2027-01-16",
+   "book": "2",
+   "read": "Chapter 1, and set up the book's code",
+   "boxes": [
+    "next-word"
+   ],
+   "make": "The code running on your laptop, and one paragraph on next-word prediction."
+  },
+  {
+   "date": "2027-01-17",
+   "book": "2",
+   "read": "Chapter 2: tokenizing text",
+   "boxes": [
+    "tokens"
+   ],
+   "make": "A sentence of yours turned into tokens by code you typed."
+  },
+  {
+   "date": "2027-01-18",
+   "book": "2",
+   "read": "Chapter 2: data sampling and embeddings",
+   "boxes": [
+    "embeddings"
+   ],
+   "make": "An explanation of embeddings that uses no math words."
+  },
+  {
+   "date": "2027-01-19",
+   "book": "2",
+   "read": "Chapter 3: simple self-attention",
+   "boxes": [],
+   "make": "Attention for a three-word sentence, worked out on paper."
+  },
+  {
+   "date": "2027-01-20",
+   "book": "2",
+   "read": "Chapter 3: self-attention with trainable weights",
+   "boxes": [],
+   "make": "One line each on query, key and value."
+  },
+  {
+   "date": "2027-01-21",
+   "book": "2",
+   "read": "Chapter 3: hiding future words",
+   "boxes": [],
+   "make": "A sentence on why the model must not see the words ahead."
+  },
+  {
+   "date": "2027-01-22",
+   "book": "2",
+   "read": "Chapter 3: multi-head attention",
+   "boxes": [
+    "heads"
+   ],
+   "make": "A two-line answer to “why more than one head?”"
+  },
+  {
+   "date": "2027-01-23",
+   "book": "2",
+   "read": "No new pages. Open an empty file",
+   "boxes": [
+    "attention"
+   ],
+   "make": "Attention written from scratch and running, without looking."
+  },
+  {
+   "date": "2027-01-24",
+   "book": "2",
+   "read": "Chapter 4, first half",
+   "boxes": [],
+   "make": "A sketch of a transformer block with each part labeled."
+  },
+  {
+   "date": "2027-01-25",
+   "book": "2",
+   "read": "Chapter 4: the transformer block",
+   "boxes": [],
+   "make": "One transformer block that runs, typed by you."
+  },
+  {
+   "date": "2027-01-26",
+   "book": "2",
+   "read": "The rest of chapter 4",
+   "boxes": [
+    "small-gpt"
+   ],
+   "make": "Your own small GPT printing its first nonsense sentence."
+  },
+  {
+   "date": "2027-01-27",
+   "book": "2",
+   "read": "Chapter 5: measuring loss",
+   "boxes": [
+    "loss"
+   ],
+   "make": "Loss explained in three sentences with no math."
+  },
+  {
+   "date": "2027-01-28",
+   "book": "2",
+   "read": "Chapter 5: training the model",
+   "boxes": [],
+   "make": "The training loop as four steps in plain words."
+  },
+  {
+   "date": "2027-01-29",
+   "book": "2",
+   "read": "Chapter 5: controlling randomness, and saving the model",
+   "boxes": [],
+   "make": "The same prompt at a low and a high temperature, side by side."
+  },
+  {
+   "date": "2027-01-30",
+   "book": "2",
+   "read": "No new pages. Run the training code",
+   "boxes": [
+    "training-loop"
+   ],
+   "make": "A chart of your loss going down."
+  },
+  {
+   "date": "2027-01-31",
+   "book": "2",
+   "read": "The rest of chapter 5: loading GPT-2",
+   "boxes": [
+    "gpt2-weights"
+   ],
+   "make": "Your model writing a real sentence with GPT-2's weights."
+  },
+  {
+   "date": "2027-02-01",
+   "book": "2",
+   "read": "Chapter 6, first half",
+   "boxes": [],
+   "make": "The spam data ready, and a sentence on what has to change in the model."
+  },
+  {
+   "date": "2027-02-02",
+   "book": "2",
+   "read": "Chapter 6, second half",
+   "boxes": [
+    "spam"
+   ],
+   "make": "Your spam filter tested on five messages you wrote."
+  },
+  {
+   "date": "2027-02-03",
+   "book": "2",
+   "read": "Chapter 7: preparing the instruction data",
+   "boxes": [],
+   "make": "Three instruction-and-answer examples of your own."
+  },
+  {
+   "date": "2027-02-04",
+   "book": "2",
+   "read": "Chapter 7: fine-tuning",
+   "boxes": [],
+   "make": "One prompt with the answer before and after training."
+  },
+  {
+   "date": "2027-02-05",
+   "book": "2",
+   "read": "The rest of chapter 7",
+   "boxes": [
+    "instructions"
+   ],
+   "make": "Your model following an instruction. Book 2 is finished."
+  },
+  {
+   "date": "2027-02-06",
+   "book": "3",
+   "read": "Chapter 1",
+   "boxes": [
+    "need-ai"
+   ],
+   "make": "Three ideas for an AI app, each marked yes or no for needing AI."
+  },
+  {
+   "date": "2027-02-07",
+   "book": "3",
+   "read": "Chapter 2: training data and modeling",
+   "boxes": [],
+   "make": "Three things a model's training data decides about it."
+  },
+  {
+   "date": "2027-02-08",
+   "book": "3",
+   "read": "Chapter 2: post-training",
+   "boxes": [],
+   "make": "Two sentences on how a raw model becomes a helpful one."
+  },
+  {
+   "date": "2027-02-09",
+   "book": "3",
+   "read": "Chapter 2: sampling",
+   "boxes": [
+    "sampling"
+   ],
+   "make": "A drawing of the odds for the next word at low and high temperature."
+  },
+  {
+   "date": "2027-02-10",
+   "book": "3",
+   "read": "The rest of chapter 2",
+   "boxes": [
+    "hallucinate"
+   ],
+   "make": "Your answer to “why did it make that up?”, ready for a customer."
+  },
+  {
+   "date": "2027-02-11",
+   "book": "3",
+   "read": "Chapter 3, first half",
+   "boxes": [],
+   "make": "Two sentences on why testing AI is harder than testing normal code."
+  },
+  {
+   "date": "2027-02-12",
+   "book": "3",
+   "read": "Chapter 3, second half",
+   "boxes": [],
+   "make": "Two reasons to trust an AI judge, and two reasons not to."
+  },
+  {
+   "date": "2027-02-13",
+   "book": "3",
+   "read": "Chapter 4",
+   "boxes": [
+    "pick-model"
+   ],
+   "make": "Two models compared on five questions of yours, with a winner and a reason."
+  },
+  {
+   "date": "2027-02-14",
+   "book": "3",
+   "read": "Chapter 5, first half",
+   "boxes": [
+    "prompt"
+   ],
+   "make": "One weak prompt rewritten, with both answers side by side."
+  },
+  {
+   "date": "2027-02-15",
+   "book": "3",
+   "read": "Chapter 5: defending against prompt attacks",
+   "boxes": [
+    "prompt-attack"
+   ],
+   "make": "One attack described in plain words, and one way to stop it."
+  },
+  {
+   "date": "2027-02-16",
+   "book": "3",
+   "read": "Chapter 6: RAG",
+   "boxes": [
+    "retrieval"
+   ],
+   "make": "Retrieval drawn from memory, question to answer."
+  },
+  {
+   "date": "2027-02-17",
+   "book": "3",
+   "read": "Chapter 6: agents, tools and planning",
+   "boxes": [],
+   "make": "Three lines on what this book says about agents that book 1 didn't."
+  },
+  {
+   "date": "2027-02-18",
+   "book": "3",
+   "read": "The rest of chapter 6",
+   "boxes": [
+    "agent-fails"
+   ],
+   "make": "A list of five ways an agent can fail, with an example of each."
+  },
+  {
+   "date": "2027-02-19",
+   "book": "3",
+   "read": "Chapter 7: when to fine-tune, and when not to",
+   "boxes": [
+    "no-finetune"
+   ],
+   "make": "A short checklist of what to try before fine-tuning."
+  },
+  {
+   "date": "2027-02-20",
+   "book": "3",
+   "read": "The rest of chapter 7",
+   "boxes": [],
+   "make": "LoRA explained in three sentences."
+  },
+  {
+   "date": "2027-02-21",
+   "book": "3",
+   "read": "Chapter 8, first half",
+   "boxes": [
+    "bad-data"
+   ],
+   "make": "Ten rows of any dataset, with the problems you found marked."
+  },
+  {
+   "date": "2027-02-22",
+   "book": "3",
+   "read": "The rest of chapter 8",
+   "boxes": [],
+   "make": "Two sentences on when AI-made training data helps and when it hurts."
+  },
+  {
+   "date": "2027-02-23",
+   "book": "3",
+   "read": "Chapter 9: understanding inference",
+   "boxes": [
+    "slow"
+   ],
+   "make": "One slow AI app, with where its waiting time goes."
+  },
+  {
+   "date": "2027-02-24",
+   "book": "3",
+   "read": "Chapter 9: making the model faster",
+   "boxes": [],
+   "make": "Quantization explained with an everyday comparison."
+  },
+  {
+   "date": "2027-02-25",
+   "book": "3",
+   "read": "The rest of chapter 9",
+   "boxes": [],
+   "make": "Three ways to speed up an AI app, easiest first."
+  },
+  {
+   "date": "2027-02-26",
+   "book": "3",
+   "read": "Chapter 10: architecture, first half",
+   "boxes": [
+    "guardrails"
+   ],
+   "make": "One check before the model and one after it, for an app you'd build."
+  },
+  {
+   "date": "2027-02-27",
+   "book": "3",
+   "read": "Chapter 10: architecture, second half",
+   "boxes": [
+    "system"
+   ],
+   "make": "A full AI app drawn on one page from memory."
+  },
+  {
+   "date": "2027-02-28",
+   "book": "3",
+   "read": "The rest of chapter 10",
+   "boxes": [
+    "feedback"
+   ],
+   "make": "Three signals that would tell you a user is unhappy."
+  },
+  {
+   "date": "2027-03-01",
+   "book": "3",
+   "read": "No new pages. Go back to the grid",
+   "boxes": [],
+   "make": "Two boxes you couldn't do before, now colored in."
+  },
+  {
+   "date": "2027-03-02",
+   "book": "3",
+   "read": "Skim your notes from all ten chapters",
+   "boxes": [],
+   "make": "Book 3 explained in one page. Book 3 is finished."
+  },
+  {
+   "date": "2027-03-03",
+   "book": "4",
+   "read": "Chapter 1",
+   "boxes": [],
+   "make": "The three gulfs, each explained in one sentence."
+  },
+  {
+   "date": "2027-03-04",
+   "book": "4",
+   "read": "Chapter 2",
+   "boxes": [],
+   "make": "The parts of an agent you'd want to test, as a list."
+  },
+  {
+   "date": "2027-03-05",
+   "book": "4",
+   "read": "Chapter 3, first half",
+   "boxes": [
+    "traces"
+   ],
+   "make": "Notes on 10 real traces, one line each."
+  },
+  {
+   "date": "2027-03-06",
+   "book": "4",
+   "read": "The rest of chapter 3, and chapter 4",
+   "boxes": [
+    "sort-fails"
+   ],
+   "make": "Your notes grouped into three to five kinds of failure, with counts."
+  },
+  {
+   "date": "2027-03-07",
+   "book": "4",
+   "read": "Chapter 5, up to writing judge prompts",
+   "boxes": [
+    "check",
+    "judge"
+   ],
+   "make": "One code check and one judge prompt that both run."
+  },
+  {
+   "date": "2027-03-08",
+   "book": "4",
+   "read": "The rest of chapter 5",
+   "boxes": [
+    "trust-judge"
+   ],
+   "make": "20 answers graded by you and by the judge, with how often you agreed."
+  },
+  {
+   "date": "2027-03-09",
+   "book": "4",
+   "read": "Chapter 6",
+   "boxes": [
+    "long-chat"
+   ],
+   "make": "One 10-message conversation, marked where it started to go wrong."
+  },
+  {
+   "date": "2027-03-10",
+   "book": "4",
+   "read": "Chapter 7",
+   "boxes": [
+    "chunks",
+    "score-retrieval"
+   ],
+   "make": "Two chunk sizes compared on the same five questions."
+  },
+  {
+   "date": "2027-03-11",
+   "book": "4",
+   "read": "Chapter 8",
+   "boxes": [
+    "tool-steps",
+    "freedom"
+   ],
+   "make": "One tool call checked step by step, and a list of what the agent must ask before doing."
+  },
+  {
+   "date": "2027-03-12",
+   "book": "4",
+   "read": "Chapter 9",
+   "boxes": [
+    "regression"
+   ],
+   "make": "A short list of tests you'd run before every release."
+  },
+  {
+   "date": "2027-03-13",
+   "book": "4",
+   "read": "Chapters 10 and 11",
+   "boxes": [],
+   "make": "A sketch of a simple screen for reviewing traces."
+  },
+  {
+   "date": "2027-03-14",
+   "book": "4",
+   "read": "Chapter 12",
+   "boxes": [
+    "cost"
+   ],
+   "make": "Three ways to make one AI app cheaper, biggest saving first."
+  },
+  {
+   "date": "2027-03-15",
+   "book": "4",
+   "read": "No new pages. Look at the whole grid",
+   "boxes": [],
+   "make": "All four books explained to a friend, in 10 minutes, with no notes."
+  }
+ ]
+}

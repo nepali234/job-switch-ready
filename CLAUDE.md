@@ -1,5 +1,20 @@
 # Job Switching Skills Ready: notes for any agent working here
 
+## 2027 goals site (`2027/`, added Dec 28, 2026)
+Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. Sayuj asked for an Apple-like,
+minimal look here (**not** doodle): white space, large type, one accent color (green), system font, light and dark.
+- `2027/index.html` = home: each goal, its deadline, today's deliverable, one square per day. `2027/ai-agents.html` = that goal's
+  page: day card, day squares, and the 9x9 grid (Ohtani-style: goal in the middle, 8 skills, 8 boxes each). **He loves the grid. Keep it.**
+- `data/goals.json` = list of goals. `data/ai-agents.json` = the plan: `books`, `skills` (center is `null`), `days` (one deliverable
+  per day, Dec 28 to Mar 15, 2027). `data/progress.json` = what he marked: `days` `{"ai-agents/YYYY-MM-DD": true}`,
+  `boxes` `{"ai-agents/<box id>": "YYYY-MM-DD"}`. He writes progress from the page, so pull first.
+- Saving works like the old tracker and uses the same browser token (`gh-token`). Nothing here depends on `assets/`.
+- **Add a goal**: new plan file, new entry in `goals.json`, copy `ai-agents.html` and change `data-goal`, title and heading.
+- **Move the deadline**: change `deadline` in `goals.json` and the plan file, then re-spread `days`.
+- After changing `app.css` or `app.js`, bump `?v=N` in both pages.
+
+---
+
 **Dec 14, 2026: the homepage is now a LeetCode-only tracker** (Sayuj: "I just wanna do leetcode" and see where his pace takes him).
 `index.html` = NeetCode 150 list with a "done" button per problem (saves today's date to `data/solved.json`), problems per day
 and per week, pace (last 7 days ÷ 7), "where will I be" table at the checkpoints in `data/goals.json → leetcode`, and a
