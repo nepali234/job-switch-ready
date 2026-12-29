@@ -17,7 +17,8 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
 - Files: `boot.js` loads the data and starts everything. `store.js` = saving. `app.js` = the note, goal screens, task pages and swiping.
   `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = daily quotes;
   every one was checked word for word against the author's book, so check new ones too.
-- Home-screen icon: one white comet falling through stars (`icons/comet-*.png`). Phones keep an old icon until he removes and re-adds the page.
+- Home-screen icon: one soft white ring on black, heavier at the lower left (`icons/halo-*.png`). He rejected cowboys, a comet with stars, and detailed
+  missiles: one plain shape only. Phones keep an old icon until he removes and re-adds the page.
 - `data/goals.json` = AI goal name and deadline. `data/ai-agents.json` = its plan. `data/progress.json` = what he marked: `days`
   `{"ai-agents/YYYY-MM-DD": true}`, `boxes` `{"ai-agents/<box id>": "YYYY-MM-DD"}`, `vows` `{"ai": "YYYY-MM-DD"}` (kept promises), `goals`
   `{"<id>": {name, due, from}}` (goals he adds on the page). NeetCode ticks go to `../data/solved.json`, shared with the LeetCode tracker;
