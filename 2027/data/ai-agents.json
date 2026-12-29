@@ -469,6 +469,56 @@
    ]
   }
  ],
+ "weeks": [
+  {
+   "what": "Chapters 1 to 4",
+   "focus": "What an agent is, reasoning, memory"
+  },
+  {
+   "what": "Chapters 5 to 7",
+   "focus": "Tools, planning, checking its own work"
+  },
+  {
+   "what": "Chapters 8 to 10, then book 2 begins",
+   "focus": "Agent teams and coding agents"
+  },
+  {
+   "what": "Chapters 2 to 4",
+   "focus": "Embeddings and attention, by hand"
+  },
+  {
+   "what": "Chapters 4 and 5",
+   "focus": "Build a small GPT and train it"
+  },
+  {
+   "what": "Chapters 6 and 7, then book 3 begins",
+   "focus": "Teach the model a job"
+  },
+  {
+   "what": "Chapters 2 to 5",
+   "focus": "Why models make things up, picking a model, prompts"
+  },
+  {
+   "what": "Chapters 5 to 8",
+   "focus": "Prompt attacks, retrieval, when to fine-tune"
+  },
+  {
+   "what": "Chapters 8 to 10",
+   "focus": "Speed, guardrails, the whole system"
+  },
+  {
+   "what": "Review, then book 4 begins",
+   "focus": "Read failures, sort them, write checks"
+  },
+  {
+   "what": "Chapters 5 to 12",
+   "focus": "AI judges, long chats, releases, cost"
+  },
+  {
+   "what": "Finish day",
+   "focus": "Explain all four books to a friend"
+  }
+ ],
  "days": [
   {
    "date": "2026-12-28",

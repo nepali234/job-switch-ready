@@ -108,27 +108,33 @@ function sheet(html) {
 // ---- Shared pieces ----
 const dayKey = (g, d) => g.id + "/" + d, boxKey = (g, b) => g.id + "/" + b;
 const worked = (g, plan) => plan.days.filter(d => P.days[dayKey(g, d.date)]).length;
-// One square per day, one column per week (Monday on top). pick: the selected day, if squares are buttons.
-function tracker(g, plan, pick) {
-  const now = iso(), ds = plan.days, lead = (date(ds[0].date).getDay() + 6) % 7;
-  const months = []; let last = "";
-  for (let i = 0; i < ds.length; i += 7) { // named after the week's first day
-    const m = nice(ds[i].date, { month: "short" }); months.push(m !== last ? m : ""); last = m;
-  }
-  const sq = ds.map((d, i) => {
-    const done = P.days[dayKey(g, d.date)], st = done ? "done" : d.date < now ? "miss" : "";
-    const c = `day ${st}${d.date === now ? " today" : ""}${pick === d.date ? " pick" : ""}`;
-    const at = i ? "" : ` style="grid-row-start:${lead + 1}"`;
-    const say = nice(d.date) + (done ? ", worked" : d.date < now ? ", no work" : d.date === now ? ", today" : "");
-    return pick ? `<button class="${c}" data-day="${d.date}" aria-label="${say}"${at}${pick === d.date ? ' aria-current="date"' : ""}></button>` : `<i class="${c}"${at}></i>`;
-  }).join("");
-  const n = worked(g, plan);
-  return `<div class="months" aria-hidden="true">${months.map(m => `<span>${m}</span>`).join("")}</div>
-    <div class="track" ${pick ? "" : `role="img" aria-label="Worked ${n} of ${ds.length} days"`}>${sq}</div>`;
+const short = s => nice(s, { month: "short", day: "numeric" });
+// The whole plan: where you are, the four books, and every week. The current week is open.
+function planView(g, plan, open) {
+  const t = iso(), ds = plan.days, now = current(plan), at = ds.findIndex(d => d.date === now), started = t >= ds[0].date;
+  const legs = Object.keys(plan.books).map(k => { const x = ds.filter(d => d.book === k); return { k, n: x.length, from: x[0].date, to: x.at(-1).date }; });
+  const leg = legs.find(l => l.k === ds[at].book), next = legs[legs.indexOf(leg) + 1];
+  let html = `<h3>The plan</h3><p class="at soft">${started ? `Day ${at + 1} of ${ds.length}. Book ${leg.k} of ${legs.length}.` : `Starts ${nice(ds[0].date)}.`} ${next ? `Book ${next.k} starts ${nice(next.from)}.` : "This is the last book."}</p>
+    <div class="road"><span class="here" style="left:${(at / ds.length * 100).toFixed(2)}%">You are here</span>${legs.map(l =>
+      `<div class="leg${l === leg ? " on" : ""}" style="flex:${l.n} 1 0;--p:${l.to < now ? 100 : l === leg ? Math.round((gap(l.from, now) + 1) / l.n * 100) : 0}%"><b>Book ${l.k}</b><span class="soft">by ${short(l.to)}</span></div>`).join("")}</div>`;
+  let book = "";
+  plan.weeks.forEach((w, i) => {
+    const wk = ds.slice(i * 7, i * 7 + 7), a = wk[0], z = wk.at(-1), here = wk.some(d => d.date === now);
+    if (a.book !== book) { book = a.book; const l = legs.find(x => x.k === book); html += `<div class="bk"><b>Book ${book}. ${esc(plan.books[book].title)}</b><span class="soft">Finish by ${nice(l.to)}</span></div>`; }
+    const st = d => (P.days[dayKey(g, d.date)] ? "done" : d.date < t ? "miss" : "") + (d.date === t ? " today" : "");
+    const n = wk.filter(d => P.days[dayKey(g, d.date)]).length;
+    html += `<details data-week="${i}" class="${here ? "now" : ""}"${open.has(i) ? " open" : ""}><summary>${here ? '<span class="tag">This week</span>' : ""}
+      <span class="w"><b>${short(a.date)}${a === z ? "" : " to " + (a.date.slice(0, 7) === z.date.slice(0, 7) ? date(z.date).getDate() : short(z.date))}</b></span>
+      <span class="f"><b>${esc(w.focus)}</b><span class="soft">${esc(w.what)}</span></span>
+      <span class="sq" role="img" aria-label="${n} of ${wk.length} days done">${wk.map(d => `<i class="${st(d)}"></i>`).join("")}</span></summary>
+      ${wk.map(d => { const on = !!P.days[dayKey(g, d.date)]; return `<div class="dy${d.date === t ? " today" : ""}"><button class="ck" data-done="${d.date}" aria-pressed="${on}" aria-label="${nice(d.date)} done"><i>${on ? "✓" : ""}</i></button>
+        <span>${d.date === t ? "Today" : nice(d.date, { weekday: "short", day: "numeric" }).replace(/^(\d+) (\w+)$/, "$2 $1")}</span><span>${esc(d.make)}<br><span class="soft">${d.book !== a.book ? `Book ${d.book}. ` : ""}${esc(d.read)}</span></span></div>`; }).join("")}</details>`;
+  });
+  return html;
 }
 const doneButton = (g, d) => {
   const on = P.days[dayKey(g, d)], t = d === iso();
-  return `<button class="pill push${on ? " done" : ""}" data-done="${d}" aria-pressed="${!!on}">${on ? "✓ Done" : t ? "I did today's work" : "I did this"}</button>`;
+  return `<button class="pill${on ? " done" : ""}" data-done="${d}" aria-pressed="${!!on}">${on ? "✓ Done" : t ? "I did today's work" : "I did this"}</button>`;
 };
 const toggleDay = (g, d) => mark("days", dayKey(g, d), P.days[dayKey(g, d)] ? null : true);
 // The plan day to show: today, or the first/last day when today is outside the plan.
