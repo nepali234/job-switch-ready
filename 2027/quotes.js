@@ -1,176 +1,207 @@
-// One quote a day. Every line was found word for word in the author's own book (public-domain editions), not copied from a quote site.
+// Quotes for the note: [words, who said them, what was happening (if this one has its own line)]. Stoics, war, peace, and trying with grace.
+// Every line was found word for word in the author's own book or in a published copy of the speech or letter (public domain). Some start or stop mid-sentence.
+// The page deals them like a shuffled deck: a new one on every visit, no repeats until all have been seen (nextQuote in app.js).
 const QUOTES = [
- [
-  "Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.",
-  "Marcus Aurelius"
- ],
- [
-  "How many a man has dated a new era in his life from the reading of a book!",
-  "Henry David Thoreau"
- ],
- [
-  "You have seen how a man was made a slave; you shall see how a slave was made a man.",
-  "Frederick Douglass"
- ],
- [
-  "No man is free who is not master of himself.",
-  "Epictetus"
- ],
- [
-  "Nothing great was ever achieved without enthusiasm.",
-  "Ralph Waldo Emerson"
- ],
- [
-  "If you know the enemy and know yourself, you need not fear the result of a hundred battles.",
-  "Sun Tzu"
- ],
- [
-  "Resolve to perform what you ought; perform without fail what you resolve.",
-  "Benjamin Franklin"
- ],
- [
-  "No longer talk at all about the kind of man that a good man ought to be, but be such.",
-  "Marcus Aurelius"
- ],
- [
-  "For a tree to become great, it seeketh to twine hard roots around hard rocks!",
-  "Friedrich Nietzsche"
- ],
- [
-  "Fire tries gold, misfortune tries brave men.",
-  "Seneca"
- ],
- [
-  "In the long run men hit only what they aim at.",
-  "Henry David Thoreau"
- ],
- [
-  "Nothing ever comes to me, that is worth having, except as the result of hard work.",
-  "Booker T. Washington"
- ],
- [
-  "Trust thyself: every heart vibrates to that iron string.",
-  "Ralph Waldo Emerson"
- ],
- [
-  "Lameness is an impediment to the leg, but not to the will.",
-  "Epictetus"
- ],
- [
-  "Do not act as if thou wert going to live ten thousand years.",
-  "Marcus Aurelius"
- ],
- [
-  "Man is something that is to be surpassed.",
-  "Friedrich Nietzsche"
- ],
- [
-  "To be awake is to be alive.",
-  "Henry David Thoreau"
- ],
- [
-  "Do the thing, and you shall have the Power.",
-  "Ralph Waldo Emerson"
- ],
- [
-  "The clever combatant imposes his will on the enemy.",
-  "Sun Tzu"
- ],
- [
-  "Lose no time; be always employed in something useful; cut off all unnecessary actions.",
-  "Benjamin Franklin"
- ],
- [
-  "No tree which the wind does not often blow against is firm and strong.",
-  "Seneca"
- ],
- [
-  "That which is an obstacle on the road helps us on this road.",
-  "Marcus Aurelius"
- ],
- [
-  "Books must be read as deliberately and reservedly as they were written.",
-  "Henry David Thoreau"
- ],
- [
-  "Our strength grows out of our weakness.",
-  "Ralph Waldo Emerson"
- ],
- [
-  "First say to yourself who you wish to be, then do accordingly what you are doing.",
-  "Epictetus"
- ],
- [
-  "Success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.",
-  "Booker T. Washington"
- ],
- [
-  "The art of life is more like the wrestler’s art than the dancer’s.",
-  "Marcus Aurelius"
- ],
- [
-  "One must still have chaos in one, to give birth to a dancing star.",
-  "Friedrich Nietzsche"
- ],
- [
-  "Only that day dawns to which we are awake.",
-  "Henry David Thoreau"
- ],
- [
-  "What I must do is all that concerns me, not what the people think.",
-  "Ralph Waldo Emerson"
- ],
- [
-  "He will win who knows when to fight and when not to fight.",
-  "Sun Tzu"
- ],
- [
-  "If it is not right, do not do it: if it is not true, do not say it.",
-  "Marcus Aurelius"
- ],
- [
-  "Nothing else can conquer Will except the Will itself.",
-  "Epictetus"
- ],
- [
-  "Things do not change; we change.",
-  "Henry David Thoreau"
- ],
- [
-  "The force of character is cumulative.",
-  "Ralph Waldo Emerson"
- ],
- [
-  "I am rising to the work of a human being.",
-  "Marcus Aurelius"
- ],
- [
-  "Nothing can bring you peace but yourself.",
-  "Ralph Waldo Emerson"
- ],
- [
-  "I know of no more encouraging fact than the unquestionable ability of man to elevate his life by a conscious endeavor.",
-  "Henry David Thoreau"
- ],
- [
-  "The soul is dyed by the thoughts.",
-  "Marcus Aurelius"
- ],
- [
-  "Discontent is the want of self-reliance: it is infirmity of will.",
-  "Ralph Waldo Emerson"
- ]
+ ["Be not disgusted, nor discouraged, nor dissatisfied, if thou dost not succeed in doing everything according to right principles; but when thou hast failed, return back again.", "Marcus Aurelius"],
+ ["Be not ashamed to be helped; for it is thy business to do thy duty like a soldier in the assault on a town.", "Marcus Aurelius"],
+ ["Be like the promontory against which the waves continually break, but it stands firm and tames the fury of the water around it.", "Marcus Aurelius"],
+ ["Do not disturb thyself by thinking of the whole of thy life.", "Marcus Aurelius"],
+ ["The best way of avenging thyself is not to become like the wrong doer.", "Marcus Aurelius"],
+ ["Men exist for the sake of one another. Teach them then or bear with them.", "Marcus Aurelius"],
+ ["Receive wealth or prosperity without arrogance; and be ready to let it go.", "Marcus Aurelius"],
+ ["End thy journey in content, just as an olive falls off when it is ripe.", "Marcus Aurelius"],
+ ["Not that this is a misfortune, but that to bear it nobly is good fortune.", "Marcus Aurelius"],
+ ["Consider thyself to be dead, and to have completed thy life up to the present time; and live according to nature the remainder which is allowed thee.", "Marcus Aurelius"],
+ ["When thou hast been compelled by circumstances to be disturbed in a manner, quickly return to thyself.", "Marcus Aurelius"],
+ ["In the morning when thou risest unwillingly, let this thought be present—I am rising to the work of a human being.", "Marcus Aurelius", "Even the emperor of Rome did not want to get out of bed. Marcus Aurelius told himself:"],
+ ["Love the art, poor as it may be, which thou hast learned, and be content with it.", "Marcus Aurelius"],
+ ["A good disposition is invincible, if it be genuine.", "Marcus Aurelius"],
+ ["Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.", "Marcus Aurelius"],
+ ["That which is an obstacle on the road helps us on this road.", "Marcus Aurelius"],
+ ["Depart then satisfied, for he also who releases thee is satisfied.", "Marcus Aurelius", "These are the last words in the private notebook of Marcus Aurelius:"],
+ ["Has the boy fallen? ‘Rise,’ they say, ‘wrestle again till you are made strong.’", "Epictetus", "Epictetus told his students to watch the wrestling coaches:"],
+ ["When a difficulty falls upon you, remember that God, like a trainer of wrestlers, has matched you with a rough young man.", "Epictetus"],
+ ["I must go into exile. Does any man then hinder me from going with smiles and cheerfulness and contentment?", "Epictetus", "Epictetus was thrown out of Rome for teaching philosophy. He said:"],
+ ["If you say to me now that you want a fig, I will answer to you that it requires time: let it flower first, then put forth fruit, and then ripen.", "Epictetus"],
+ ["Never say about anything, I have lost it, but say I have restored it.", "Epictetus"],
+ ["Seek not that the things which happen should happen as you wish; but wish the things which happen to be as they are, and you will have a tranquil flow of life.", "Epictetus"],
+ ["The man did not know the rest of my faults, for he would not have mentioned these only.", "Epictetus", "When someone speaks badly of you, Epictetus said, just answer:"],
+ ["Everything has two handles, the one by which it may be borne, the other by which it may not.", "Epictetus"],
+ ["You, though you are not yet a Socrates, ought to live as one who wishes to be a Socrates.", "Epictetus"],
+ ["Look with respect on those who attempt great things, even though they fall.", "Seneca"],
+ ["There is only one thing which can afford us peace, and that is to agree to forgive one another.", "Seneca"],
+ ["I pass the whole day in review before myself, and repeat all that I have said and done: I conceal nothing from myself.", "Seneca", "Every night, when the lamp was out and his wife was quiet, Seneca did this:"],
+ ["A man cannot live well if he knows not how to die well.", "Seneca"],
+ ["Fire tries gold, misfortune tries brave men.", "Seneca"],
+ ["No tree which the wind does not often blow against is firm and strong.", "Seneca"],
+ ["For God’s sake, look after our people.", "Robert Falcon Scott", "Captain Scott was freezing to death in a tent in Antarctica. The last line in his diary was about the families at home:"],
+ ["We took risks, we knew we took them; things have come out against us, and therefore we have no cause for complaint.", "Robert Falcon Scott", "Captain Scott lay dying in Antarctica, eleven miles from food. He wrote to the world:"],
+ ["Determined still to do our best to the last.", "Robert Falcon Scott", "Captain Scott reached the South Pole second, and died on the way home. Near the end he wrote:"],
+ ["How much better has it been than lounging in too great comfort at home.", "Robert Falcon Scott"],
+ ["I am just going outside and may be some time.", "Lawrence Oates"],
+ ["Hereabouts died a very gallant gentleman.", "The men who searched for Oates"],
+ ["To strive, to seek, to find, and not to yield.", "Alfred Tennyson"],
+ ["A man must shape himself to a new mark directly the old one goes to ground.", "Ernest Shackleton", "The ice had just crushed Ernest Shackleton’s ship, and with it his dream. He wrote:"],
+ ["We had reached the naked soul of man.", "Ernest Shackleton"],
+ ["That was all of tangible things; but in memories we were rich.", "Ernest Shackleton", "Ernest Shackleton came back from the ice with almost nothing in his hands. He wrote:"],
+ ["We are all well, boss.", "Frank Wild"],
+ ["With malice toward none, with charity for all.", "Abraham Lincoln", "The Civil War was almost won. Abraham Lincoln did not ask for revenge. He asked for this:"],
+ ["We are not enemies, but friends. We must not be enemies.", "Abraham Lincoln", "Weeks before the Civil War, Abraham Lincoln said to the other side:"],
+ ["I now wish to make the personal acknowledgment that you were right and I was wrong.", "Abraham Lincoln", "Abraham Lincoln had doubted General Grant’s plan. Grant won, and the president wrote to him:"],
+ ["You cannot now realize that you will ever feel better. Is not this so? And yet it is a mistake. You are sure to be happy again.", "Abraham Lincoln", "A young woman named Fanny lost her father in the war, and Abraham Lincoln wrote to her:"],
+ ["In this sad world of ours sorrow comes to all.", "Abraham Lincoln", "Abraham Lincoln had already buried two sons when he wrote:"],
+ ["I have been too familiar with disappointments to be very much chagrined.", "Abraham Lincoln", "Abraham Lincoln was 23 and running for office for the first time. In case he lost, and he did, he wrote:"],
+ ["Peace does not appear so distant as it did. I hope it will come soon, and come to stay, and so come as to be worth the keeping in all future time.", "Abraham Lincoln", "In the middle of the Civil War, Abraham Lincoln wrote:"],
+ ["I expect to maintain this contest until successful, or till I die.", "Abraham Lincoln", "The Civil War was going badly, and Abraham Lincoln wrote:"],
+ ["I felt like anything rather than rejoicing at the downfall of a foe who had fought so long and valiantly.", "Ulysses S. Grant", "General Grant had just won the Civil War. He sat across from the man he beat, and later wrote:"],
+ ["Harris had been as much afraid of me as I had been of him.", "Ulysses S. Grant", "Young Ulysses S. Grant went to meet the enemy with his heart in his throat, and found that Harris’s men had already run. He understood something:"],
+ ["One of my superstitions had always been when I started to go anywhere, or to do anything, not to turn back, or stop until the thing intended was accomplished.", "Ulysses S. Grant"],
+ ["Never forget how much I love you, nor that, when my last breath escapes me on the battle-field, it will whisper your name.", "Sullivan Ballou"],
+ ["I am tired; my heart is sick and sad. From where the sun now stands I will fight no more forever.", "Chief Joseph"],
+ ["I realise that patriotism is not enough. I must have no hatred or bitterness towards anyone.", "Edith Cavell"],
+ ["Heroes have the whole earth for their tomb.", "Pericles"],
+ ["There is no instance of a country having benefited from prolonged warfare.", "Sun Tzu"],
+ ["Regard your soldiers as your children, and they will follow you into the deepest valleys.", "Sun Tzu", "Sun Tzu wrote the book on war. On how to lead, it says:"],
+ ["I am the enemy you killed, my friend.", "Wilfred Owen", "Wilfred Owen was killed one week before the war ended. In his poem two dead soldiers meet, and one says:"],
+ ["The subject of it is War, and the pity of War. The Poetry is in the pity.", "Wilfred Owen", "Wilfred Owen wrote this for the front of his book. He was killed before it was printed:"],
+ ["Was it for this the clay grew tall?", "Wilfred Owen", "In Wilfred Owen’s poem, the morning sun can’t wake a young soldier. He asks:"],
+ ["These men are worth your tears: You are not worth their merriment.", "Wilfred Owen"],
+ ["We are the Dead. Short days ago we lived, felt dawn, saw sunset glow, loved and were loved.", "John McCrae"],
+ ["To you from failing hands we throw the torch; be yours to hold it high.", "John McCrae"],
+ ["My enemy is dead, a man divine as myself is dead.", "Walt Whitman"],
+ ["Beautiful that war and all its deeds of carnage must in time be utterly lost.", "Walt Whitman"],
+ ["It is good to fall, battles are lost in the same spirit in which they are won.", "Walt Whitman", "Everybody says it is good to win. Walt Whitman wrote:"],
+ ["Vivas to those who have fail’d! And to those whose war-vessels sank in the sea!", "Walt Whitman", "Everybody cheers for the winners. Walt Whitman cheered for the others:"],
+ ["He had been to touch the great death, and found that, after all, it was but the great death.", "Stephen Crane"],
+ ["Can they be coming at me? And why? To kill me? Me whom everyone is so fond of?", "Leo Tolstoy", "In War and Peace, a young soldier sees the enemy running at him and thinks:"],
+ ["There is nothing stronger than those two: patience and time, they will do it all.", "Leo Tolstoy", "In War and Peace, everyone wants to attack. The old general says:"],
+ ["War is not courtesy but the most horrible thing in life; and we ought to understand that and not play at war.", "Leo Tolstoy"],
+ ["There is no greatness where simplicity, goodness, and truth are absent.", "Leo Tolstoy", "Leo Tolstoy looked at Napoleon, the great man of his age, and wrote:"],
+ ["We imagine that when we are thrown out of our usual ruts all is lost, but it is only then that what is new and good begins.", "Leo Tolstoy", "In War and Peace, Pierre loses everything and is taken prisoner. When he is free, he says:"],
+ ["While there is life there is happiness. There is much, much before us.", "Leo Tolstoy", "In War and Peace, Pierre comes home from being a prisoner of war and says:"],
+ ["Above him there was now nothing but the sky—the lofty sky, not clear yet still immeasurably lofty.", "Leo Tolstoy", "In War and Peace, a proud soldier is shot down in the middle of his charge. He looks up:"],
+ ["All, everything that I understand, I understand only because I love.", "Leo Tolstoy", "In War and Peace, a soldier is dying of his wounds, and he thinks:"],
+ ["They shall beat their swords into plowshares, and their spears into pruninghooks: nation shall not lift up sword against nation, neither shall they learn war any more.", "The Book of Isaiah"],
+ ["What doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?", "The Book of Micah"],
+ ["A just man falleth seven times, and riseth up again.", "The Book of Proverbs"],
+ ["He that is slow to anger is better than the mighty; and he that ruleth his spirit than he that taketh a city.", "The Book of Proverbs"],
+ ["Weeping may endure for a night, but joy cometh in the morning.", "The Psalms"],
+ ["The race is not to the swift, nor the battle to the strong.", "Ecclesiastes"],
+ ["I have fought a good fight, I have finished my course, I have kept the faith.", "Paul"],
+ ["Let us not be weary in well doing: for in due season we shall reap, if we faint not.", "Paul", "Paul had been beaten, jailed and shipwrecked. He wrote to his friends:"],
+ ["How are the mighty fallen in the midst of the battle!", "David"],
+ ["Hatred does not cease by hatred at any time: hatred ceases by love, this is an old rule.", "The Dhammapada"],
+ ["The world does not know that we must all come to an end here;—but those who know it, their quarrels cease at once.", "The Dhammapada"],
+ ["As a solid rock is not shaken by the wind, wise people falter not amidst blame and praise.", "The Dhammapada"],
+ ["If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors.", "The Dhammapada"],
+ ["Victory breeds hatred, for the conquered is unhappy. He who has given up both victory and defeat, he, the contented, is happy.", "The Dhammapada"],
+ ["He who overcomes others is strong; he who overcomes himself is mighty.", "Laozi"],
+ ["The softest thing in the world dashes against and overcomes the hardest.", "Laozi"],
+ ["The journey of a thousand li commenced with a single step.", "Laozi"],
+ ["People in their conduct of affairs are constantly ruining them when they are on the eve of success.", "Laozi"],
+ ["Gentleness is sure to be victorious even in battle.", "Laozi"],
+ ["Wherever a host is stationed, briars and thorns spring up.", "Laozi", "Laozi lived among armies. He saw what they leave behind:"],
+ ["First keep thyself in peace, and then shalt thou be able to be a peacemaker towards others.", "Thomas à Kempis"],
+ ["Such occasions do not make a man frail, but show of what temper he is.", "Thomas à Kempis", "Thomas à Kempis wrote about the hard times in a life:"],
+ ["The credit belongs to the man who is actually in the arena, whose face is marred by dust and sweat and blood.", "Theodore Roosevelt"],
+ ["Who errs, and comes short again and again, because there is no effort without error and shortcoming.", "Theodore Roosevelt", "Theodore Roosevelt told a crowd who deserves the credit. Not the critic. The one who tries:"],
+ ["Do what you can, with what you’ve got, where you are.", "Bill Widener"],
+ ["If you can meet with Triumph and Disaster and treat those two impostors just the same.", "Rudyard Kipling"],
+ ["And lose, and start again at your beginnings and never breathe a word about your loss.", "Rudyard Kipling", "Rudyard Kipling wrote a poem to a son, about risking everything:"],
+ ["If you shed tears when you miss the sun, you also miss the stars.", "Rabindranath Tagore"],
+ ["We come nearest to the great when we are great in humility.", "Rabindranath Tagore"],
+ ["I carry in my world that flourishes the worlds that have failed.", "Rabindranath Tagore"],
+ ["Thou shalt see my scars and know that I had my wounds and also my healing.", "Rabindranath Tagore", "Rabindranath Tagore imagined meeting God at the end of the day:"],
+ ["The world has kissed my soul with its pain, asking for its return in songs.", "Rabindranath Tagore"],
+ ["Every child comes with the message that God is not yet discouraged of man.", "Rabindranath Tagore"],
+ ["The roots below the earth claim no rewards for making the branches fruitful.", "Rabindranath Tagore"],
+ ["Once we dreamt that we were strangers. We wake up to find that we were dear to each other.", "Rabindranath Tagore"],
+ ["The stars are not afraid to appear like fireflies.", "Rabindranath Tagore"],
+ ["Give me the strength lightly to bear my joys and sorrows.", "Rabindranath Tagore"],
+ ["When old words die out on the tongue, new melodies break forth from the heart; and where the old tracks are lost, new country is revealed with its wonders.", "Rabindranath Tagore", "Rabindranath Tagore thought he had come to the end of his strength. Then he wrote:"],
+ ["When I go from hence let this be my parting word, that what I have seen is unsurpassable.", "Rabindranath Tagore", "Rabindranath Tagore wrote down what he wanted his last words to be:"],
+ ["If I can stop one heart from breaking, I shall not live in vain.", "Emily Dickinson"],
+ ["We never know how high we are till we are called to rise.", "Emily Dickinson"],
+ ["Success is counted sweetest by those who ne’er succeed.", "Emily Dickinson"],
+ ["Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all.", "Emily Dickinson"],
+ ["Not knowing when the dawn will come I open every door.", "Emily Dickinson"],
+ ["That things are not so ill with you and me as they might have been, is half owing to the number who lived faithfully a hidden life, and rest in unvisited tombs.", "George Eliot"],
+ ["What do we live for, if it is not to make life less difficult to each other?", "George Eliot", "In George Eliot’s Middlemarch, a woman stands up for a man everyone has turned on. She asks:"],
+ ["It is nothing to die; it is dreadful not to live.", "Victor Hugo", "In Les Misérables, a man who spent 19 years in prison is dying, and he says:"],
+ ["You no longer belong to evil, but to good.", "Victor Hugo", "In Les Misérables, a thief steals a bishop’s silver. The bishop gives him the candlesticks too, and says:"],
+ ["To love, or to have loved—this suffices.", "Victor Hugo"],
+ ["Love in action is a harsh and dreadful thing compared with love in dreams.", "Fyodor Dostoevsky"],
+ ["Above all, don’t lie to yourself.", "Fyodor Dostoevsky"],
+ ["Loving humility is marvelously strong, the strongest of all things, and there is nothing else like it.", "Fyodor Dostoevsky"],
+ ["If one has only one good memory left in one’s heart, even that may sometime be the means of saving us.", "Fyodor Dostoevsky"],
+ ["Don’t be afraid of life! How good life is when one does something good and just!", "Fyodor Dostoevsky"],
+ ["Everyone is really responsible to all men for all men and for everything.", "Fyodor Dostoevsky"],
+ ["The deeper that sorrow carves into your being, the more joy you can contain.", "Kahlil Gibran"],
+ ["Your pain is the breaking of the shell that encloses your understanding.", "Kahlil Gibran"],
+ ["Even those who limp go not backward.", "Kahlil Gibran"],
+ ["Like seeds dreaming beneath the snow your heart dreams of spring.", "Kahlil Gibran"],
+ ["Love knows not its own depth until the hour of separation.", "Kahlil Gibran"],
+ ["Work is love made visible.", "Kahlil Gibran"],
+ ["I can think. I can wait. I can fast.", "Hermann Hesse"],
+ ["If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.", "Henry David Thoreau"],
+ ["If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.", "Henry David Thoreau"],
+ ["However mean your life is, meet it and live it; do not shun it and call it hard names.", "Henry David Thoreau"],
+ ["Only that day dawns to which we are awake.", "Henry David Thoreau"],
+ ["You have seen how a man was made a slave; you shall see how a slave was made a man.", "Frederick Douglass"],
+ ["My long-crushed spirit rose, cowardice departed, bold defiance took its place.", "Frederick Douglass", "Frederick Douglass was 16 when he fought back against the man who whipped him. He wrote:"],
+ ["I learned the lesson that great men cultivate love, and that only little men cherish a spirit of hatred.", "Booker T. Washington"],
+ ["Success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.", "Booker T. Washington"],
+ ["Through all the sorrow of the Sorrow Songs there breathes a hope.", "W. E. B. Du Bois"],
+ ["I slip back many times, I fall, I stand still, I run against the edge of hidden obstacles, I lose my temper and find it again and keep it better, I trudge on, I gain a little.", "Helen Keller"],
+ ["No effort that we make to attain something beautiful is ever lost.", "Helen Keller", "Helen Keller could not hear, and she still learned to speak. She told others like her:"],
+ ["Resume your courage and dismiss your care, an hour will come, with pleasure to relate your sorrows past.", "Virgil"]
 ];
-// How the narrator introduces each of them.
+// The usual line that introduces each of them.
 const STORY = {
- "Marcus Aurelius": "Marcus Aurelius ruled an empire, and this is what he told himself.",
- "Epictetus": "Epictetus was once a slave, and this is what he taught.",
- "Frederick Douglass": "Frederick Douglass escaped slavery, and this is what he wrote.",
- "Booker T. Washington": "Booker T. Washington was born into slavery and built a school, and this is what he wrote.",
- "Henry David Thoreau": "Henry David Thoreau lived two years in a cabin in the woods, and this is what he came back with.",
- "Ralph Waldo Emerson": "Ralph Waldo Emerson wanted people to trust themselves, and this is how he put it.",
- "Sun Tzu": "Sun Tzu wrote the book on war, and this is what it says.",
- "Benjamin Franklin": "Benjamin Franklin wrote himself a list of rules, and this is one of them.",
- "Friedrich Nietzsche": "Friedrich Nietzsche wrote about becoming more than you are, and this is how he said it.",
- "Seneca": "Seneca was the teacher of an emperor, and this is what he wrote.",
+ "Marcus Aurelius": "Marcus Aurelius ruled an empire. Away at war, he wrote in his private notebook:",
+ "Epictetus": "Epictetus was born a slave and became a teacher. He told his students:",
+ "Seneca": "Seneca buried his son, was banished to an island, and wrote:",
+ "Robert Falcon Scott": "Captain Scott knew he would not make it home, and he wrote:",
+ "Lawrence Oates": "Lawrence Oates knew he was slowing his friends down. He walked out into the blizzard so they might live, and only said:",
+ "The men who searched for Oates": "They never found Lawrence Oates, who had walked into a blizzard to save his friends. So they left a cross in the snow:",
+ "Alfred Tennyson": "When Captain Scott died trying, his friends carved this line by Tennyson on his cross:",
+ "Ernest Shackleton": "Ernest Shackleton lost his ship in the ice, and every man aboard it still came home alive. He wrote:",
+ "Frank Wild": "Shackleton sailed a tiny boat to get help. Four months later he came back for his stranded men and shouted, are you all well? Frank Wild answered:",
+ "Ulysses S. Grant": "Ulysses S. Grant wrote his life story while he was dying, so his family would not be poor. In it he said:",
+ "Sullivan Ballou": "Sullivan Ballou wrote to his wife Sarah, one week before the battle that killed him:",
+ "Chief Joseph": "After months of running with hungry, freezing children, Chief Joseph gave up his rifle. An officer wrote down his words:",
+ "Edith Cavell": "Edith Cavell was a nurse who helped soldiers escape. The night before she was shot for it, she said:",
+ "Pericles": "Athens was burying its soldiers, and Pericles told the families:",
+ "Sun Tzu": "Sun Tzu wrote the book on war, and even he said:",
+ "Wilfred Owen": "Wilfred Owen was a soldier and a poet. He was killed one week before the war ended. He wrote:",
+ "John McCrae": "John McCrae was an army doctor who had just lost a friend. He wrote for the dead:",
+ "Walt Whitman": "Walt Whitman sat with thousands of wounded soldiers, from both sides. He wrote:",
+ "Stephen Crane": "In Stephen Crane’s novel, a boy runs from his first battle. Then he goes back:",
+ "Leo Tolstoy": "Leo Tolstoy fought in a war as a young man, and it never left him. He wrote:",
+ "The Book of Isaiah": "Twenty-seven centuries ago, in a land full of war, someone wrote down this hope:",
+ "The Book of Micah": "People asked the prophet Micah how much they had to give to be good. He answered:",
+ "The Book of Proverbs": "An old proverb says:",
+ "The Psalms": "An old song, for a bad night:",
+ "Ecclesiastes": "Someone who had seen the best people lose wrote this:",
+ "Paul": "Paul was in chains, and he knew he would not get out. He wrote to a friend:",
+ "David": "David’s best friend was killed in battle, and David sang:",
+ "The Dhammapada": "The Buddha’s followers remembered him saying:",
+ "Laozi": "The legend says Laozi wrote one small book for a gatekeeper, then walked away and was never seen again. It says:",
+ "Thomas à Kempis": "Thomas à Kempis spent seventy years in a quiet monastery, copying books by hand. He wrote:",
+ "Theodore Roosevelt": "Theodore Roosevelt had won, and he had lost. He told a crowd in Paris:",
+ "Bill Widener": "Theodore Roosevelt never forgot this line from a man in the hills of Virginia:",
+ "Rudyard Kipling": "Rudyard Kipling wrote a poem to a son. One part says:",
+ "Rabindranath Tagore": "Rabindranath Tagore lost his wife and two of his children in five years, and he kept writing. He wrote:",
+ "Emily Dickinson": "Emily Dickinson wrote almost 1,800 poems, and almost nobody read them while she lived. One says:",
+ "George Eliot": "George Eliot wrote this for all the good people nobody remembers:",
+ "Victor Hugo": "Victor Hugo wrote about the poor from exile. He said:",
+ "Fyodor Dostoevsky": "Fyodor Dostoevsky once stood in front of a firing squad and was spared at the last minute. He wrote:",
+ "Kahlil Gibran": "Kahlil Gibran left his home as a poor boy, and soon lost his mother, a brother and a sister. He wrote:",
+ "Hermann Hesse": "In Hermann Hesse’s Siddhartha, a man with no money is asked what he can do. He says:",
+ "Henry David Thoreau": "Henry David Thoreau lived two years in a cabin in the woods, and this is what he came back with:",
+ "Frederick Douglass": "Frederick Douglass was born a slave. He learned to read in secret, and he escaped. He wrote:",
+ "Booker T. Washington": "Booker T. Washington was born a slave and built a school. He wrote:",
+ "W. E. B. Du Bois": "W. E. B. Du Bois listened to the songs that slaves made up while they worked, and he wrote:",
+ "Helen Keller": "Helen Keller could not see or hear, and she went to college. She wrote:",
+ "Virgil": "Aeneas lost his city, his wife and his home. Washed up on a beach, he told his men:",
 };
