@@ -45,7 +45,7 @@
     const dpr = Math.min(devicePixelRatio || 1, 3), table = hole(W, H, n), [cx, cy] = spot(W, H, n), rnd = d3.randomLcg(.37), ctx = skies.map(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext("2d"); x.scale(dpr, dpr); return x; });
     for (let i = 0, N = Math.round(W * H / (W < 760 ? 3600 : 5200)); i < N; i++) {
       const x = rnd() * W, y = rnd() * H, size = rnd() ** 5, glow = rnd(), up = g ? Math.hypot(x - h.W / 2, y - h.cy) - h.R : H; if (up < 6) continue;
-      const a = Math.atan2(y - cy, x - cx) / (Math.PI * 2), rim = table[Math.floor((a + 1) % 1 * TURNS) % TURNS][0]; if ((g || !slim(W, H, 3)) && Math.hypot(x - cx, y - cy) < rim + 5) continue; // on a phone the note's oval fills the screen, so there they show through
+      const a = Math.atan2(y - cy, x - cx) / (Math.PI * 2), rim = table[Math.floor((a + 1) % 1 * TURNS) % TURNS][0]; if (g && Math.hypot(x - cx, y - cy) < rim + 5) continue;
       const c = ctx[i % 2], bright = (.3 + .35 * glow + .45 * size) * Math.min(1, up / (H * .2)) * (!g && (slim(W, H, 3) || x < W * .64) && y > 80 ? .5 : 1); c.fillStyle = `rgb(${glow > .7 ? "214 224 236" : "236 238 232"}/${bright})`; c.beginPath(); c.arc(x, y, .5 + size * 1.1, 0, 7); c.fill();
     }
   }
@@ -81,7 +81,7 @@
     const wake = () => { if (busy || !look().on) return; size(); if (!W) return; busy = true; requestAnimationFrame(frame); };
     return { wake, point: v => { aim = v * 46; wake(); }, ready: () => { size(); if (W) for (const n of pit ? [0, 1, 2, 3] : [0, 1, 2]) setTimeout(() => get(n), 120 * n); } };
   }
-  const main = mountain($("#peak"), { lift: 0, deep: 1, power: 1, pit: true, look: () => { const p = rail.scrollLeft / Math.max(1, rail.clientWidth), off = p - Math.round(p); return { x: off * innerWidth * .45, y: 0, dive: Math.min(1, scrollY / innerHeight), show: Math.max(0, 1 - Math.abs(off) * 2) * (p < .5 ? (slim(innerWidth, innerHeight, 3) ? .42 : .9) : 1), on: scrollY < innerHeight }; } });
+  const main = mountain($("#peak"), { lift: 0, deep: 1, power: 1, pit: true, look: () => { const p = rail.scrollLeft / Math.max(1, rail.clientWidth), off = p - Math.round(p); return { x: off * innerWidth * .45, y: 0, dive: Math.min(1, scrollY / innerHeight), show: Math.max(0, 1 - Math.abs(off) * 2) * (p < .5 ? 0 : 1), on: scrollY < innerHeight }; } });
   const task = mountain($("#depth"), { lift: 0, deep: 2.1, power: 1, look: () => ({ x: 0, y: Math.max(0, Math.min(innerHeight * 1.05, (scrollY - innerHeight) * .42)), show: 1, on: !cover.hidden && scrollY > 1 }) });
   const drift = () => { const p = rail.scrollLeft / Math.max(1, rail.clientWidth), off = p - Math.round(p), o = Math.max(0, 1 - Math.abs(off) * 2.4); for (const c of skies) { c.style.transform = `translateX(${-off * innerWidth * .16}px)`; c.parentNode.style.opacity = o; } }; // far away, so they slide the least
   const both = () => { place(); stars(); drift(); main.wake(); task.wake(); };

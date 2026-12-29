@@ -185,16 +185,17 @@ function home() {
 const VOWS = [["ai", "I will be disgustingly fucking good at AI."], ["interview", "I will master the fundamentals of interviews, including but not limited to LeetCode and system design."], ["world", "My understanding of the world is absolutely limited, so I will learn through a lot of books."], ["strong", "I will get freakishly strong by the end of the year."]];
 const PACE = { h1: 56, hail: 46, tell: 40, vow: 40.6, guest: 37, creed: 55 }, REST = 400; // ms for each letter, and the pause after each line
 const CREED = "I am capable of achieving anything, and I will be patient. Whatever I become will be the result of my own persistent effort, compounded every day.";
-let typing = null, typed = false;
+let typing = null, typed = false, sea = null;
 // The big number: three reels, like an old counter. They roll down and stop one after another on the days left until 2027 is over.
 const yearEnd = () => ({ y: 2028, n: Math.max(0, gap(iso(), "2028-01-01")) }); // this page is for 2027, so the clock runs out when 2027 does
 function bigHtml() {
   const { y, n } = yearEnd(), reels = String(n).padStart(3, "0").split("").map((d, i) => { const N = 14 + 9 * i; return `<span class="reel"><span style="--n:${N - 1}">${d3.range(N).map(k => `<i>${(+d + N - 1 - k) % 10}</i>`).join("")}</span></span>`; }).join("");
-  return `<div class="big" role="img" aria-label="${n} days until ${y}"><p class="num" aria-hidden="true">T-${reels}</p><p class="till" aria-hidden="true">until ${y}</p></div>`;
+  return `<div class="big" role="img" aria-label="${n} days until ${y}"><div class="up" aria-hidden="true"><p class="till">until ${y}</p><div class="rise"><p class="num"><span>T-${reels}</span></p></div></div><canvas class="sea" aria-hidden="true"></canvas></div>`;
 }
 function roll() { // off they go
-  const b = $("#mirror .big"); b.classList.add("on"); if (calm) return;
-  b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+  const b = $("#mirror .big"); b.classList.add("on"); sea?.rise(); if (calm) return;
+  $(".num", b).animate([{ transform: "translateY(104%)" }, { transform: "none" }], { duration: 2600, easing: "cubic-bezier(.2,.7,.2,1)" }); // up out of the water
+  $(".till", b).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 1500, fill: "backwards" });
   $$(".reel>span", b).forEach((e, i) => e.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-getComputedStyle(e).getPropertyValue("--n")}em)` }], { duration: 2100 + 650 * i, easing: "cubic-bezier(.16,.62,.12,1)", fill: "backwards" }));
 }
 function leave() { typing?.stop(); typing = null; typed = false; $("#mirror").innerHTML = ""; } // gone to a goal: the note starts over when he comes back
@@ -206,7 +207,7 @@ function reflect() { // type the note, every time he lands on it
     <ul>${VOWS.map(([k, s]) => `<li><button class="vow" data-vow="${k}" data-pace="vow" aria-pressed="${!!S.vows[k]}">${ink(`“${s}”`)}</button></li>`).join("")}</ul>
     <p class="guest" data-pace="guest">${ink(`${STORY[by].replace(/\.$/, ":")} “${q}”`)}</p>
     <div><p class="tell" data-pace="tell">${ink("And lastly, when times get tough, remember what you told yourself.")}</p><p class="tell" data-pace="hail" data-wait="1100">${ink("Repeat after me.")}</p><p class="creed last" data-pace="creed">${ink(CREED)}<span class="shut" aria-hidden="true">”</span></p></div></div>${bigHtml()}`;
-  fitMirror(); const last = $(".last .ink", m), end = () => { typed = true; roll(); }; // the closing mark appears, the cursor is gone: the note has ended
+  fitMirror(); sea = window.Sea?.start($(".sea", m), `T-${String(yearEnd().n).padStart(3, "0")}`, $(".num", m)); const last = $(".last .ink", m), end = () => { typed = true; roll(); }; // the closing mark appears, the cursor is gone: the note has ended
   if (calm) return end();
   let follow = true; const msg = $(".msg", m), letGo = () => follow = false; for (const ev of ["wheel", "touchmove"]) msg.addEventListener(ev, letGo, { passive: true }); // the page scrolls along with the message until he scrolls it himself
   // Every letter already has its place, only unseen, so nothing jumps around while it types.
@@ -222,9 +223,9 @@ function reflect() { // type the note, every time he lands on it
   const done = () => { typing?.stop(); typing = null; lines.forEach(l => { l.s.textContent = l.text; l.e.classList.remove("wait", "past"); }); end(); if (follow && msg.classList.contains("long")) msg.scrollTo({ top: 1e5, behavior: "smooth" }); }; typing.done = done;
 }
 function fitMirror() { // the biggest letters that fill the screen. If those would be small, keep them big and let the message scroll.
-  const m = $("#mirror"), msg = $(".msg", m), big = $(".big", m), W = innerWidth, H = innerHeight, tallish = W < 760 || W < H * 1.15; (tallish ? msg : m).append(big); // on a wide screen the number stands inside the mirror
+  const m = $("#mirror"), msg = $(".msg", m), big = $(".big", m), W = innerWidth, H = innerHeight, tallish = W < 760 || W < H * 1.15; if (big.parentNode !== (tallish ? msg : m)) (tallish ? msg : m).append(big); // on a wide screen the sea has its own side
   const set = f => m.style.setProperty("--f", f + "px"), foot = parseFloat(getComputedStyle(msg).paddingBottom), fits = () => msg.lastElementChild.getBoundingClientRect().bottom + msg.scrollTop <= msg.getBoundingClientRect().bottom - foot + 1; msg.classList.remove("long");
-  const col = msg.firstElementChild.getBoundingClientRect().width; let lo = H < 500 ? 17 : W < 560 ? 18 : tallish ? 23 : 17.5, hi = Math.max(lo, Math.min(34, col / (col < 560 ? 15.5 : 23)));
+  const col = msg.firstElementChild.getBoundingClientRect().width; let lo = H < 500 ? 17 : W < 560 ? 18 : tallish ? 23 : 16.5, hi = Math.max(lo, Math.min(34, col / (col < 560 ? 15.5 : 23)));
   set(lo); const long = !fits(); if (!long) { set(hi); if (!fits()) { for (let i = 0; i < 9; i++) { const f = (lo + hi) / 2; set(f); if (fits()) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4); } }
   msg.classList.toggle("long", long); document.body.classList.toggle("deep", long);
 }
