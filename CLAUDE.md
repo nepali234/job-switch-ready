@@ -4,8 +4,8 @@
 Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. One page, black, soft white, one muted green
 (`--green`). Fonts: Inter Tight, and Kode Mono on the note. D3 and Three.js are self-hosted in `lib/`. Colors are at the top of `app.css`.
 - **Sideways = goals, down = today's task.** First screen: "A note to self", typed out on every visit and every return: four promises
-  (tap to strike), a small daily quote, his own quote in green, then a counter rolling to the days left until 2028. Then one screen per
-  goal: T-minus, flight path to the target, horizon, stars, an astronaut falling into contour lines. Down opens the task and the grid.
+  (tap to strike), a small daily quote, his own quote in green, then a counter rolling to the days left until 2028. Stars sit behind every screen. Then one screen per
+  goal: T-minus, flight path to the target, horizon, an astronaut falling into contour lines. Down opens the task and the grid.
 - **Rejected, so don't bring it back:** many colors, bright or glowing green, saturated blue, bright white giant numbers, Earth photos,
   missiles, anything travelling along the path, a moving target, dot grids like Anduril's, scrambled "decoding" text, square buttons,
   a grid without visible lines, or any grid that merges, moves or replaces boxes. Show him a mock before a new look.

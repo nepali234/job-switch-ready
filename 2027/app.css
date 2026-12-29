@@ -75,7 +75,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* down: today's task slides up over the horizon */
 .cover{position:relative;z-index:1;background:#000}
 .sky2,.sky2 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#twinkle{animation:breathe 7s ease-in-out infinite alternate}@keyframes breathe{from{opacity:1}to{opacity:.35}}
-.mirror .sky2{visibility:hidden}
 .stage>#peak{mix-blend-mode:screen;pointer-events:none;-webkit-mask:linear-gradient(#000 62%,#0000 72%);mask:linear-gradient(#000 62%,#0000 72%)}
 .stage>#faller{inset:auto;left:0;top:0;pointer-events:none;will-change:transform}
 #depth{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;pointer-events:none}

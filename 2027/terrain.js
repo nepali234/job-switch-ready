@@ -38,15 +38,15 @@
     for (let d = 0; d <= DEPTHS; d++) { const ring = out.map(r => r[d]); for (let i = 0; i < TURNS; i++) { let v = 0, w = 0; for (let e = -4; e <= 4; e++) { const g = Math.exp(-e * e / 6); v += ring[(i + e + TURNS) % TURNS] * g; w += g; } out[i][d] = v / w; } }
     return holes[id] = out;
   }
-  // Stars over the goal pages: scattered at random, never inside the abyss, fading out toward the horizon. Half of them breathe very slowly.
+  // Stars: scattered at random, never inside the abyss, fading out toward the horizon, and dimmer behind the words of the note. Half of them breathe very slowly.
   const skies = [$("#stars"), $("#twinkle")]; let drawn = "";
   function stars() {
-    const W = innerWidth, H = skies[0].clientHeight, h = window.horizon, g = goal(); if (!g || !W || !h || h.W !== W) return; const n = shape(), id = [W, H, n].join(); if (id === drawn) return; drawn = id;
+    const W = innerWidth, H = skies[0].clientHeight, h = window.horizon, g = goal(); if (!W || !h || h.W !== W) return; const n = shape(), id = [W, H, n].join(); if (id === drawn) return; drawn = id;
     const dpr = Math.min(devicePixelRatio || 1, 3), table = hole(W, H, n), [cx, cy] = spot(W, H, n), rnd = d3.randomLcg(.37), ctx = skies.map(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext("2d"); x.scale(dpr, dpr); return x; });
     for (let i = 0, N = Math.round(W * H / (W < 760 ? 3600 : 5200)); i < N; i++) {
-      const x = rnd() * W, y = rnd() * H, size = rnd() ** 5, glow = rnd(), up = Math.hypot(x - h.W / 2, y - h.cy) - h.R; if (up < 6) continue;
-      const a = Math.atan2(y - cy, x - cx) / (Math.PI * 2), rim = table[Math.floor((a + 1) % 1 * TURNS) % TURNS][0]; if (Math.hypot(x - cx, y - cy) < rim + 5) continue;
-      const c = ctx[i % 2], bright = (.3 + .35 * glow + .45 * size) * Math.min(1, up / (H * .2)); c.fillStyle = `rgb(${glow > .7 ? "214 224 236" : "236 238 232"}/${bright})`; c.beginPath(); c.arc(x, y, .5 + size * 1.1, 0, 7); c.fill();
+      const x = rnd() * W, y = rnd() * H, size = rnd() ** 5, glow = rnd(), up = g ? Math.hypot(x - h.W / 2, y - h.cy) - h.R : H; if (up < 6) continue;
+      const a = Math.atan2(y - cy, x - cx) / (Math.PI * 2), rim = table[Math.floor((a + 1) % 1 * TURNS) % TURNS][0]; if ((g || !slim(W, H, 3)) && Math.hypot(x - cx, y - cy) < rim + 5) continue; // on a phone the note's oval fills the screen, so there they show through
+      const c = ctx[i % 2], bright = (.3 + .35 * glow + .45 * size) * Math.min(1, up / (H * .2)) * (!g && (slim(W, H, 3) || x < W * .64) && y > 80 ? .5 : 1); c.fillStyle = `rgb(${glow > .7 ? "214 224 236" : "236 238 232"}/${bright})`; c.beginPath(); c.arc(x, y, .5 + size * 1.1, 0, 7); c.fill();
     }
   }
   // look() says where the camera should be: x, y, how visible, and whether anyone can see it.
@@ -89,5 +89,5 @@
   addEventListener("scroll", both, { passive: true }); rail.addEventListener("scroll", both, { passive: true }); addEventListener("resize", both);
   document.addEventListener("visibilitychange", both);
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const v = e.clientX / innerWidth - .5; main.point(v); task.point(v); } }, { passive: true });
-  place(); dispatchEvent(new Event("abyss")); main.wake(); setTimeout(() => { main.ready(); if (!cover.hidden) task.ready(); }, 700);
+  place(); stars(); dispatchEvent(new Event("abyss")); main.wake(); setTimeout(() => { main.ready(); if (!cover.hidden) task.ready(); }, 700);
 }
