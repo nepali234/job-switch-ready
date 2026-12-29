@@ -45,7 +45,7 @@
     const dpr = Math.min(devicePixelRatio || 1, 3), table = hole(W, H, n), [cx, cy] = spot(W, H, n), rnd = d3.randomLcg(.37), ctx = skies.map(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const x = c.getContext("2d"); x.scale(dpr, dpr); return x; });
     for (let i = 0, N = Math.round(W * H / (W < 760 ? 3600 : 5200)); i < N; i++) {
       const x = rnd() * W, y = rnd() * H, size = rnd() ** 5, glow = rnd(), up = g ? Math.hypot(x - h.W / 2, y - h.cy) - h.R : H; if (up < 6) continue;
-      const a = Math.atan2(y - cy, x - cx) / (Math.PI * 2), rim = table[Math.floor((a + 1) % 1 * TURNS) % TURNS][0]; if (g && Math.hypot(x - cx, y - cy) < rim + 5) continue;
+      const a = Math.atan2(y - cy, x - cx) / (Math.PI * 2), rim = table[Math.floor((a + 1) % 1 * TURNS) % TURNS][0]; if ((g || !slim(W, H, 3)) && Math.hypot(x - cx, y - cy) < rim + 5) continue; // on a phone the note's oval fills the screen, so there they show through
       const c = ctx[i % 2], bright = (.3 + .35 * glow + .45 * size) * Math.min(1, up / (H * .2)) * (!g && (slim(W, H, 3) || x < W * .64) && y > 80 ? .5 : 1); c.fillStyle = `rgb(${glow > .7 ? "214 224 236" : "236 238 232"}/${bright})`; c.beginPath(); c.arc(x, y, .5 + size * 1.1, 0, 7); c.fill();
     }
   }
@@ -57,10 +57,11 @@
     function draw(v) {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); if (v.show <= 0) return; const vx = W / 2, vy = H / 2, soft = power * v.show * (W < 760 ? .7 : 1);
       if (pit) { // deepest ring first, then each nearer sheet with a hole cut in it. The rings rise past him, so the fall never ends. Scrolling down follows him in.
-        const n = shape(), [cx, cy] = spot(W, H, n), ox = vx + (cx - vx) * .5, oy = vy + (cy - vy) * .5, table = hole(W, H, n), RINGS = 20, phase = calm ? 0 : performance.now() / 1000 * .42;
+        const n = shape(), [cx, cy] = spot(W, H, n), ox = vx + (cx - vx) * .5, oy = vy + (cy - vy) * .5, table = hole(W, H, n), RINGS = 20, phase = calm || n === 3 && slim(W, H, 3) ? .5 : performance.now() / 1000 * .42;
         const depth = []; for (let i = 0; i < RINGS; i++) depth.push([(i + 1 - phase % 1) / RINGS, i + Math.floor(phase)]); depth.sort((a, b) => b[0] - a[0]);
-        for (const [f, id] of depth) {
-          const s = 1 / Math.max(.25, 1 + 1.15 * f - v.dive * .75), key = id % 4 === 0, near = Math.min(1, f / .09), far = Math.min(1, (1 - f) / .12), g = 34 * Math.min(1, f * 6) * Math.pow(1 - f, 1.5) * v.show, d = f * DEPTHS, lo = Math.min(DEPTHS - 1, Math.floor(d)), mix = d - lo, p = new Path2D(), pts = [];
+        const want = n === 3 ? .1 + .95 * (window.noteDone ?? 1) : 1.05; built = n !== 3 || want < built - .3 ? want : built + (want - built) * .06; // the note's circle gains depth as he types: rings are added from the rim inward
+        for (const [f, id] of depth) { const made = Math.max(0, Math.min(1, (built - f) / .07)); if (!made) continue;
+          const s = 1 / Math.max(.25, 1 + 1.15 * f - v.dive * .75), key = id % 4 === 0, near = Math.min(1, f / .09), far = Math.min(1, (1 - f) / .12) * made, g = 34 * Math.min(1, f * 6) * Math.pow(1 - f, 1.5) * v.show, d = f * DEPTHS, lo = Math.min(DEPTHS - 1, Math.floor(d)), mix = d - lo, p = new Path2D(), pts = [];
           for (let a = 0; a < TURNS; a++) { const q = table[a][lo] + (table[a][lo + 1] - table[a][lo]) * mix, w = a / TURNS * Math.PI * 2; pts.push([ox + (cx + Math.cos(w) * q - ox - x - px) * s, oy + (cy + Math.sin(w) * q - oy - y) * s]); }
           const half = a => [(pts[a % TURNS][0] + pts[(a + 1) % TURNS][0]) / 2, (pts[a % TURNS][1] + pts[(a + 1) % TURNS][1]) / 2]; p.moveTo(...half(0)); for (let a = 1; a <= TURNS; a++) p.quadraticCurveTo(...pts[a % TURNS], ...half(a)); p.closePath();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0); const cut = new Path2D(p); cut.rect(-50, -50, W + 100, H + 100); ctx.fillStyle = `rgb(${g} ${g + 1} ${g})`; ctx.fill(cut, "evenodd");
@@ -74,14 +75,14 @@
         ctx.lineWidth = (key ? 1.35 : .9) / s; ctx.strokeStyle = `rgb(214 219 211/${((key ? .3 : .15) + .3 * f) * soft})`; ctx.stroke(p);
       });
     }
-    let skip = 0;
+    let skip = 0, built = .1;
     function frame() { const v = look(), k = calm ? 1 : .22; if (pit && !calm && v.on && !document.hidden) { // the abyss is always moving; at rest half the frames are plenty
         const lively = Math.abs(aim - px) > .15 || v.dive > 0 || v.x !== x; x = v.x; px += (aim - px) * k; if (lively || (skip = !skip)) draw(v); requestAnimationFrame(frame); return; }
       x = v.x; y += (v.y - y) * k; px += (aim - px) * k; draw(v); if (v.on && (Math.abs(v.y - y) > .15 || Math.abs(aim - px) > .15)) requestAnimationFrame(frame); else busy = false; }
     const wake = () => { if (busy || !look().on) return; size(); if (!W) return; busy = true; requestAnimationFrame(frame); };
     return { wake, point: v => { aim = v * 46; wake(); }, ready: () => { size(); if (W) for (const n of pit ? [0, 1, 2, 3] : [0, 1, 2]) setTimeout(() => get(n), 120 * n); } };
   }
-  const main = mountain($("#peak"), { lift: 0, deep: 1, power: 1, pit: true, look: () => { const p = rail.scrollLeft / Math.max(1, rail.clientWidth), off = p - Math.round(p); return { x: off * innerWidth * .45, y: 0, dive: Math.min(1, scrollY / innerHeight), show: Math.max(0, 1 - Math.abs(off) * 2) * (p < .5 ? 0 : 1), on: scrollY < innerHeight }; } });
+  const main = mountain($("#peak"), { lift: 0, deep: 1, power: 1, pit: true, look: () => { const p = rail.scrollLeft / Math.max(1, rail.clientWidth), off = p - Math.round(p); return { x: off * innerWidth * .45, y: 0, dive: Math.min(1, scrollY / innerHeight), show: Math.max(0, 1 - Math.abs(off) * 2) * (p < .5 ? (slim(innerWidth, innerHeight, 3) ? .42 : .9) : 1), on: scrollY < innerHeight }; } });
   const task = mountain($("#depth"), { lift: 0, deep: 2.1, power: 1, look: () => ({ x: 0, y: Math.max(0, Math.min(innerHeight * 1.05, (scrollY - innerHeight) * .42)), show: 1, on: !cover.hidden && scrollY > 1 }) });
   const drift = () => { const p = rail.scrollLeft / Math.max(1, rail.clientWidth), off = p - Math.round(p), o = Math.max(0, 1 - Math.abs(off) * 2.4); for (const c of skies) { c.style.transform = `translateX(${-off * innerWidth * .16}px)`; c.parentNode.style.opacity = o; } }; // far away, so they slide the least
   const both = () => { place(); stars(); drift(); main.wake(); task.wake(); };

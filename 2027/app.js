@@ -207,7 +207,7 @@ function reflect() { // type the note, every time he lands on it
     <p class="guest" data-pace="guest">${ink(`${STORY[by].replace(/\.$/, ":")} “${q}”`)}</p>
     <div><p class="tell" data-pace="tell">${ink("And lastly, when times get tough, remember what you told yourself.")}</p><p class="tell" data-pace="hail">${ink("Repeat after me.")}</p><p class="creed last" data-pace="creed">${ink(CREED)}<span class="shut" aria-hidden="true">”</span></p></div></div>${bigHtml()}`;
   fitMirror(); const last = $(".last .ink", m), end = () => { typed = true; roll(); }; // the closing mark appears, the cursor is gone: the note has ended
-  if (calm) return end();
+  window.noteDone = calm ? 1 : 0; if (calm) return end();
   let follow = true; const msg = $(".msg", m), letGo = () => follow = false; for (const ev of ["wheel", "touchmove"]) msg.addEventListener(ev, letGo, { passive: true }); // the page scrolls along with the message until he scrolls it himself
   // Every letter already has its place, only unseen, so nothing jumps around while it types.
   const lines = $$("[data-pace]", m).map(e => { const s = $(".ink", e), text = s.textContent; s.innerHTML = `<span></span><b class="caret busy" aria-hidden="true"></b><span class="yet">${esc(text)}</span>`; e.classList.add("wait"); return { e, s, text, on: s.children[0], rest: s.children[2], ms: PACE[e.dataset.pace] }; });
@@ -216,10 +216,10 @@ function reflect() { // type the note, every time he lands on it
   let k = 0, now = 0; lines[0].e.classList.remove("wait");
   typing = d3.timer(ms => {
     let to = 0; while (k < marks.length && marks[k][0] <= ms) { const [, i, c] = marks[k++]; if (i !== now) { put(lines[now], lines[now].text.length); lines[now].e.classList.add("past"); lines[i].e.classList.remove("wait"); now = i; } to = c; }
-    if (to) put(lines[now], to);
+    if (to) { put(lines[now], to); window.noteDone = k / marks.length; }
     if (follow && msg.classList.contains("long")) { const a = $(".caret", lines[now].s).getBoundingClientRect().top - msg.getBoundingClientRect().top - msg.clientHeight * .6; if (a > 1) msg.scrollTop += Math.max(1, a * .06); }
     if (k === marks.length) done(); });
-  const done = () => { typing?.stop(); typing = null; lines.forEach(l => { l.s.textContent = l.text; l.e.classList.remove("wait", "past"); }); end(); if (follow && msg.classList.contains("long")) msg.scrollTo({ top: 1e5, behavior: "smooth" }); }; typing.done = done;
+  const done = () => { typing?.stop(); typing = null; window.noteDone = 1; lines.forEach(l => { l.s.textContent = l.text; l.e.classList.remove("wait", "past"); }); end(); if (follow && msg.classList.contains("long")) msg.scrollTo({ top: 1e5, behavior: "smooth" }); }; typing.done = done;
 }
 function fitMirror() { // the biggest letters that fill the screen. If those would be small, keep them big and let the message scroll.
   const m = $("#mirror"), msg = $(".msg", m), big = $(".big", m), W = innerWidth, H = innerHeight, tallish = W < 760 || W < H * 1.15; if (big.parentNode !== (tallish ? msg : m)) (tallish ? msg : m).append(big); // on a wide screen the number stands beside the words

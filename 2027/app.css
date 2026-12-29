@@ -47,14 +47,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .msg{position:relative;height:100%;padding:calc(var(--bar) + 2.5svh) var(--pad) max(22px,4svh);display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:calc(var(--f)*.9)}
 .msg>*{flex:none}.msg.long{-webkit-mask:linear-gradient(#0000 calc(var(--bar) - 8px),#000 calc(var(--bar) + 14px));mask:linear-gradient(#0000 calc(var(--bar) - 8px),#000 calc(var(--bar) + 14px));overflow:hidden auto;scrollbar-width:none;justify-content:flex-start;gap:calc(var(--f)*1.5)}.msg.long::-webkit-scrollbar{display:none}
 .mirror.deep:not(.down) .nav{background:linear-gradient(#000 78%,#0000)}
-/* the big number, rolling to a stop on the chart (chart.js) */
+/* the big number, rolling to a stop on the chart in the circle */
 .big{visibility:hidden}.big.on{visibility:visible}
 .num{color:var(--calm);font-size:calc((100vw - 2*var(--pad))/3.12);line-height:1;letter-spacing:-.02em;white-space:nowrap;margin-left:-.04em}
 .reel{display:inline-block;height:1em;overflow:hidden;vertical-align:top;-webkit-mask:linear-gradient(#0000,#000 14%,#000 88%,#0000);mask:linear-gradient(#0000,#000 14%,#000 88%,#0000)}
 .reel>span{display:block;transform:translateY(calc(var(--n)*-1em));will-change:transform}.reel i{display:block;height:1em;font-style:normal}
 .till{color:#8b908a;font-size:calc(var(--f)*1.15);margin-top:.35em}
 @media(min-width:760px) and (min-aspect-ratio:115/100){.msg{padding-right:36vw}
-  .mirror>.big{position:absolute;left:80.5%;top:52%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}.mirror>.big .num{font-size:min(9.4vw,30svh);margin:0}}
+  .mirror>.big{position:absolute;left:80.5%;top:54%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;text-shadow:0 0 26px #000,0 0 8px #000}.mirror>.big .num{font-size:min(9.4vw,30svh);margin:0}}
 .mirror h1{font:500 calc(var(--f)*2.35)/1.08 "Kode Mono",ui-monospace,Menlo,monospace;letter-spacing:-.045em;margin:0 0 0 -.04em;max-width:none}
 .tell{color:var(--soft)}.tell,.vow,.guest{text-wrap:pretty}
 .mirror ul{margin-top:calc(var(--f)*.7);display:grid;gap:calc(var(--f)*.7)}

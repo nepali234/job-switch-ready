@@ -4,10 +4,11 @@
 Separate from everything below: **https://nepali234.github.io/job-switch-ready/2027/**. One page, black, soft white, one muted green
 (`--green`). Fonts: Inter Tight, and Kode Mono on the note. D3 and Three.js are self-hosted in `lib/`. Colors are at the top of `app.css`.
 - **Sideways = goals, down = today's task.** First screen: "A note to self", typed out on every visit and every return: four promises
-  (tap to strike), a small daily quote, his own quote in green, then the days left until 2028 roll in. Behind it all, a full-screen ocean floor chart (`chart.js`). It must stay still: movement behind the words made them hard to read. Stars sit behind every screen. Then one screen per
+  (tap to strike), a small daily quote, his own quote in green, then the days left until 2028 roll in, inside an oval of
+  rings that gains depth as the note types (`noteDone` in `terrain.js`). Keep anything behind the words still. Stars sit behind every screen. Then one screen per
   goal: T-minus, flight path to the target, horizon, an astronaut falling into contour lines. Down opens the task and the grid.
 - **Rejected, so don't bring it back:** many colors, bright or glowing green, saturated blue, bright white giant numbers, Earth photos,
-  missiles, a plain oval of rings or a half-width sea behind the counter, anything travelling along the path, a moving target, dot grids like Anduril's, scrambled "decoding" text, square buttons,
+  missiles, a sea or a full-screen map behind the note (too heavy), anything travelling along the path, a moving target, dot grids like Anduril's, scrambled "decoding" text, square buttons,
   a grid without visible lines, or any grid that merges, moves or replaces boxes. Show him a mock before a new look.
 - **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. On phones it opens zoomed in on today's group.
 - "Today" is always the date in **Seattle** (`iso()` in `boot.js`), never the device's time zone.
