@@ -116,6 +116,7 @@ textarea{display:block;width:100%;max-width:640px;max-height:150px;margin-top:14
 .twins{display:inline-flex;gap:4px}.twins button{min-height:42px;padding:0 20px;border-radius:99px;font-size:16px;color:var(--soft);-webkit-tap-highlight-color:#0000}.twins [aria-pressed=true]{background:#1f211f;color:#fff}
 /* the phone held sideways: the button must not cover the circles */
 @media(max-height:560px){.nextup{position:static}.deck .frame,.begun .frame{width:calc(25svh*14/13)}}
+@media(min-width:941px) and (max-height:760px){.cell{padding:2px 8px;line-height:1.1}.cell.now{font-size:13px;line-height:1.05}.cell.now small{padding:0 8px 1px;margin-bottom:1px}}
 /* My year: one number, one wave. It fills the screen exactly; what he wrote is below. */
 .year{text-align:center}.entry{text-align:left}.year .acts{justify-content:center}.sample{margin-top:14px;font-size:16px;color:var(--soft)}
 .sky1{height:100vh;height:100svh;min-height:520px;display:flex;flex-direction:column;align-items:center;padding:calc(var(--bar) + 8px) 0 max(18px,3svh)}
@@ -163,7 +164,7 @@ textarea{display:block;width:100%;max-width:640px;max-height:150px;margin-top:14
 .pan{margin-top:26px}
 .nine{--cw:minmax(0,1fr);display:grid;width:max-content;grid-template-columns:repeat(3,calc(var(--w)*3 + 2px));gap:4px;padding:4px;border-radius:6px;overflow:hidden}
 .block{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;overflow:hidden;box-shadow:0 0 0 4px #c9cbc6}
-.cell{height:round(down,clamp(84px,min(7.1vw,(100svh - 96px)/9),116px),1px);padding:4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(13.5px,1.12vw,18px);line-height:1.18;overflow-wrap:break-word;background:rgb(0 0 0/.86);box-shadow:0 0 0 1px #5a5d5a;color:#fff}
+.cell{height:round(down,clamp(max(66px,min(84px,(100svh - 96px)/9)),min(7.1vw,(100svh - 96px)/9),116px),1px);padding:4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(13.5px,1.12vw,18px);line-height:1.18;overflow-wrap:break-word;background:rgb(0 0 0/.86);box-shadow:0 0 0 1px #5a5d5a;color:#fff}
 button.cell{transition:background-color .15s}
 button.cell:hover{background:#262826}
 .cell:focus-visible{outline-offset:-4px}
@@ -177,22 +178,24 @@ button.cell:hover{background:#262826}
 .cell.now,button.cell.now:hover{background:#fff;color:#000;font-weight:600;box-shadow:0 0 0 5px #fff;z-index:1;position:relative}
 .cell.now small{order:-1;font-size:.82em;background:#000;color:#fff;border-radius:99px;padding:3px 11px 4px;margin-bottom:5px}
 .cell.now.did{background:#fff}
-.map{display:none}
+.shot{display:flex;flex-direction:column}.below{order:1}.shot .pan{order:2}.mini,.about,.lab{display:none}
+/* phones: the tour. The whole grid first, then one group at a time as he scrolls (film() in app.js). The grid stays put on the screen while the camera moves. */
 @media(max-width:940px){
-  .map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:22px}
-  .map button{min-height:52px;border-radius:26px;padding:5px;background:#1f211f;color:#fff;font-weight:600;font-size:15px;line-height:1.05}
-  .map button.on{background:var(--green);color:#000}
-  .pan{overflow:auto;height:calc(var(--c)*3 + 34px);scroll-snap-type:both mandatory;margin-inline:calc(var(--pad)*-1);--c:round(down,(100vw - 34px)/3,1px);scrollbar-width:none}
-  .nine{width:max-content;grid-template-columns:repeat(3,calc(var(--c)*3 + 2px));border-radius:0}
-  .block{scroll-snap-align:center}
-  .cell{height:var(--c);font-size:clamp(15px,4.2vw,22px);padding:6px}
-  .cell.head,.cell.name{font-size:clamp(17px,4.9vw,28px)}.cell.core{font-size:clamp(16px,4.6vw,26px)}
-  .pan.fit{--c:calc((100vw - 46px)/9);height:auto;overflow:visible;margin-inline:calc(var(--pad)*-1 + 10px)}
-  .fit .nine{gap:3px;padding:3px;border-radius:12px;width:auto;grid-template-columns:repeat(3,minmax(0,1fr))}.fit .block{gap:1px}
-  .fit .cell{padding:1px;font-size:calc(var(--c)*.135);height:calc(var(--c)*1.15)}.fit .cell.head,.fit .cell.name,.fit .cell.core{font-size:calc(var(--c)*.18)}
-  .fit .cell small{display:none}.fit .cell.did::before{font-size:1.4em}.fit .cell.now{box-shadow:0 0 0 2px #fff}
+  #grid{padding-top:0}.tour{height:600vh;height:600svh}
+  .shot{position:sticky;top:0;height:100vh;height:100svh;margin-inline:calc(var(--pad)*-1);padding:calc(var(--bar) + 6px) 0 12px;overflow:hidden;overflow:clip}
+  .cap{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:0 var(--pad);min-height:82px}.capt h2{font-size:clamp(28px,7.6vw,46px);line-height:1.08}.capt p{font-size:18px;color:var(--soft);margin-top:4px}.capt .undo{margin-left:8px;min-height:32px;color:#fff}
+  .mini{display:grid;grid-template-columns:repeat(3,26px);flex:none;margin:-2px -6px 0 0}.mini button{height:26px;display:grid;place-items:center;-webkit-tap-highlight-color:#0000}.mini button::before{content:"";width:16px;height:16px;border-radius:5px;background:#3b3d3b;transition:background-color .25s,transform .25s}.mini .today::before{background:#fff}.mini .on::before{background:var(--green);transform:scale(1.2)}
+  .shot .pan{order:0;flex:1 1 0;min-height:0;margin:6px 0 0;position:relative;overflow:hidden;overflow:clip;touch-action:pan-y;--c:140px;--ch:120px;--z:0;--name:1;--ln:2px;--lf:40px}
+  .nine{position:absolute;left:0;top:0;transform-origin:0 0;grid-template-columns:repeat(3,calc(var(--c)*3 + 2px));overflow:visible}
+  .block{position:relative;overflow:visible}
+  .cell,button.cell,button.cell:hover{--ink:255 255 255;height:var(--ch);padding:6px;font-size:clamp(14px,calc(var(--c)*.115),26px);color:rgb(var(--ink)/var(--z));box-shadow:0 0 0 var(--ln) #5a5d5a;-webkit-tap-highlight-color:#0000}
+  .cell.head,.cell.name{font-size:clamp(16px,calc(var(--c)*.128),30px)}.cell.core{font-size:clamp(15px,calc(var(--c)*.12),28px)}.cell.head,.cell.core,.cell.now,button.cell.head:hover,button.cell.now:hover{--ink:0 0 0;color:rgb(0 0 0/var(--z))}.cell.name,button.cell.name:hover{color:rgb(255 255 255/var(--z))}
+  .cell.now,button.cell.now:hover{box-shadow:0 0 0 max(3px,var(--ln)) #fff}.cell.now small{opacity:var(--z)}
+  .lab{display:flex;align-items:center;justify-content:center;position:absolute;left:3%;right:3%;bottom:0;height:var(--ch);z-index:2;pointer-events:none;color:#fff;font-size:var(--lf);font-weight:600;line-height:1.05;letter-spacing:-.02em;text-align:center;opacity:var(--name)}.lab span{background:#000;border-radius:.5em;padding:.12em .3em .16em}
+  .below{order:2;min-height:92px;padding:12px var(--pad) 0}.about{display:block;font-size:18px;line-height:1.38;max-width:36em}.all81 .about{display:none}.below:not(.all81) .key{display:none}.key{margin-top:0;gap:8px 22px;font-size:17px}
 }
-.all{display:none}@media(max-width:940px){.all{display:inline-flex;margin-top:18px}}
+@media(max-width:340px){.cell,button.cell,button.cell:hover{font-size:12.5px;padding:4px}.cell.head,.cell.name,.cell.core{font-size:14px}}
+@media(max-width:940px) and (max-height:560px){.shot{display:grid;grid-template:auto 1fr/34% 1fr;column-gap:10px;padding-top:calc(var(--bar) - 4px)}.shot .pan{grid-area:1/2/3/3;margin:0}.cap{flex-direction:column;justify-content:flex-start;gap:8px;padding-right:0;min-height:0!important}.capt h2{font-size:26px}.below{padding-right:0;padding-top:8px;min-height:0!important}.about{font-size:16px}.capt p{font-size:16px}.key{font-size:15px;gap:4px 14px}.key i{width:20px;height:16px}}
 
 /* lists */
 .list{margin-top:26px;border-top:1px solid #fff}

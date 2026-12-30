@@ -354,7 +354,7 @@ addEventListener("keydown", e => {
 });
 
 // ---- AI agents page ----
-let fit = false, seen = false;
+let seen = false;
 const doneBtn = (k, on, words) => `<button class="go${on ? " off" : ""}" data-${k} aria-pressed="${!!on}">${on ? "✓ Done. Undo" : words}</button>`;
 function cell(b, today) {
   const on = S.boxes[b.id], now = today.includes(b.id);
@@ -364,15 +364,56 @@ const head = (i, mid) => { const s = ai.skills[i], n = s.steps.filter(b => S.box
 const core = `<div class="cell core">${esc(ai.center)}</div>`;
 function gridHtml() {
   const today = planDay().boxes;
-  return `<div class="nine">${ai.skills.map((s, i) => { if (!s) return `<div class="block" data-b="4">${ai.skills.map((k, j) => k ? head(j, true) : core).join("")}</div>`;
-    const c = s.steps.map(b => cell(box[b.id], today)); c.splice(4, 0, head(i)); return `<div class="block" data-b="${i}">${c.join("")}</div>`; }).join("")}</div>`;
+  return `<div class="nine">${ai.skills.map((s, i) => { if (!s) return `<div class="block" data-b="4">${ai.skills.map((k, j) => k ? head(j, true) : core).join("")}<span class="lab" aria-hidden="true"><span>The goal</span></span></div>`;
+    const c = s.steps.map(b => cell(box[b.id], today)); c.splice(4, 0, head(i)); return `<div class="block" data-b="${i}">${c.join("")}<span class="lab" aria-hidden="true"><span>${esc(s.name)}</span></span></div>`; }).join("")}</div>`;
 }
 const todayGroup = () => { const now = planDay(), id = now.boxes[0] || ai.days.find(d => d.date > now.date && d.boxes.length)?.boxes[0]; return id ? box[id].i : 4; };
-function goTo(i, smooth) {
-  const p = $(".pan"), b = $(`.block[data-b="${i}"]`); if (!p || !b || p.scrollWidth <= p.clientWidth) return;
-  const r = b.getBoundingClientRect(), q = p.getBoundingClientRect();
-  p.scrollTo({ left: p.scrollLeft + r.left - q.left - (p.clientWidth - r.width) / 2, top: p.scrollTop + r.top - q.top - (p.clientHeight - r.height) / 2, behavior: smooth && !calm ? "smooth" : "auto" });
+// ---- the tour of the grid, on phones. After Apple's "Take a closer look": first all 81 boxes, then, as he scrolls, the camera goes to one group at a time, with its name and one sentence, and at the end back to all 81. ----
+// Only the camera moves. The grid itself is always the full 9x9 with every line: no box is ever merged, moved or replaced. On a wide screen all of it fits and can be read at once, so there is no tour.
+const STOPS = [null, 4, 0, 1, 2, 3, 5, 6, 7, 8, null], LAST = STOPS.length - 1; let tour = null; // null = all of it; the goal in the middle comes first
+function crisp() { // measure the grid, and place the camera
+  const pan = $(".pan"), old = tour; tour = null; if (!pan) return; const nine = $(".nine"), t = $(".tour");
+  if (innerWidth > 940) { nine.style.transform = $(".cap").style.minHeight = $(".below").style.minHeight = ""; caption(null); pan.style.setProperty("--w", Math.floor((pan.clientWidth - 22) / 9) + "px"); return; } // whole pixels keep every line equally sharp
+  const cap = $(".cap"), low = $(".below"); cap.style.minHeight = low.style.minHeight = ""; let a = 0, b = 0; for (const i of STOPS) { caption(i); a = Math.max(a, cap.offsetHeight); b = Math.max(b, low.offsetHeight); } cap.style.minHeight = a + "px"; low.style.minHeight = b + "px"; // room for the longest words, so the grid never changes size on the way
+  const W = pan.clientWidth, H = pan.clientHeight, c = Math.floor((W - 30) / 3), ch = Math.floor(Math.max(44, Math.min((H - 26) / 3, c * 1.3))); pan.style.setProperty("--c", c + "px"); pan.style.setProperty("--ch", ch + "px");
+  const gw = nine.offsetWidth, gh = nine.offsetHeight, s0 = Math.min((W - 10) / gw, (H - 4) / gh), all = [gw / 2, gh / 2, W / s0], look = STOPS.map(i => { if (i === null) return all; const b = $(`.block[data-b="${i}"]`); return [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2, W]; });
+  pan.style.setProperty("--lf", (Math.max(11, Math.min(24, gw * s0 / 3 * .108, ch * s0 / 2.45)) / s0).toFixed(1) + "px");
+  tour = { t, pan, nine, W, H, s0, step: tall() / 2, look, legs: look.slice(1).map((v, i) => d3.interpolateZoom(look[i], v)), at: -1, view: all, fly: null, far: true };
+  if (old && old.t === t && old.W !== W && old.p > 0 && old.p < LAST) scrollTo(0, scrollY + t.getBoundingClientRect().top + old.p * tour.step); // the phone was turned or folded: stay with the same group
+  film();
 }
+const ease = d3.easeCubicInOut, still = f => ease(Math.max(0, Math.min(1, (f - .25) / .5))); // it rests on each group, and moves in between
+function film() { // where he has scrolled to decides what the camera sees
+  const o = tour; if (!o || !o.t.isConnected) return; const p = o.p = Math.max(0, Math.min(LAST, -o.t.getBoundingClientRect().top / o.step)), i = Math.min(LAST - 1, Math.floor(p)); let v = calm ? o.look[Math.round(p)] : o.legs[i](still(p - i));
+  if (o.fly) { const q = Math.min(1, (performance.now() - o.fly.t) / 750); v = d3.interpolateZoom(o.fly.from, v)(ease(q)); if (q < 1) requestAnimationFrame(film); else o.fly = null; }
+  const s = o.W / v[2], near = Math.max(0, Math.min(1, (s - .5) / .3)), name = 1 - Math.max(0, Math.min(1, (s / o.s0 - 1.08) / .4)); o.view = v; o.far = s < .6;
+  o.nine.style.transform = `translate(${(o.W / 2 - v[0] * s).toFixed(2)}px,${(o.H / 2 - v[1] * s).toFixed(2)}px) scale(${s.toFixed(5)})`; for (const [k, x] of [["--z", (Math.round(near * 20) / 20).toString()], ["--name", (Math.round(name * 20) / 20).toString()], ["--ln", (Math.round(Math.max(1, .8 / s) * 5) / 5).toFixed(1) + "px"]]) if (o[k] !== x) o.pan.style.setProperty(k, o[k] = x); // only when it changes: 81 boxes follow these
+  const at = Math.round(p); if (at !== o.at) { const was = o.at; o.at = at; caption(STOPS[at], was >= 0); }
+}
+function caption(i, move) {
+  const all = i === null, s = all ? null : ai.skills[i], have = s && s.steps.filter(b => S.boxes[b.id]).length, now = todayGroup(), cap = $(".capt"), low = $(".below");
+  $(".capt h2").textContent = all ? "The grid" : s ? s.name : "The goal"; $(".capt p").innerHTML = all ? `${tasks.filter(k => S.boxes[k.id]).length} of ${tasks.length} boxes done.` : `${s ? `${have} of 8 done.${i === now ? " Today is here." : ""}` : "8 skills around it."} <button class="undo" data-fit>See all</button>`;
+  $(".about").textContent = all ? "" : s ? s.about : `${ai.center}. Each skill has its own group of boxes.`; low.classList.toggle("all81", all);
+  $$(".mini button").forEach(b => { const on = +b.dataset.jump === i; b.classList.toggle("on", on); b.classList.toggle("today", +b.dataset.jump === now); b.setAttribute("aria-current", on); });
+  if (move && !calm) for (const e of [cap, low]) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+function flyTo(n) { // straight to one stop, past nothing in between
+  const o = tour; if (!o) return; n = Math.max(0, Math.min(LAST, n)); o.roll = 0; gliding = 0; stable = 1; o.fly = calm ? null : { from: o.view, t: performance.now() }; scrollTo(0, Math.round(scrollY + o.t.getBoundingClientRect().top + n * o.step)); film();
+}
+const goTo = i => flyTo(STOPS.indexOf(i));
+let resting = 0, going = 1, lastY = 0; // when he stops between two groups, the camera finishes the move
+function repose() {
+  clearTimeout(resting); resting = setTimeout(() => {
+    const o = tour; if (!o || finger || gliding || o.fly || o.roll || sheet.open || calm) return; const p = -o.t.getBoundingClientRect().top / o.step, near = Math.round(p); if (p <= 0 || p >= LAST || Math.abs(p - near) <= .25) return; const n = going > 0 ? Math.ceil(p) : Math.floor(p); // on, the way he was going
+    const from = scrollY, to = from + (n - Math.sign(n - p) * .15 - p) * o.step, t0 = performance.now(), mine = o.roll = t0; requestAnimationFrame(function go(t) { if (o.roll !== mine || o !== tour) return; const q = Math.max(0, Math.min(1, (t - t0) / 460)); scrollTo(0, from + (to - from) * d3.easeCubicOut(q)); if (q < 1) requestAnimationFrame(go); else o.roll = 0; });
+  }, 170);
+}
+addEventListener("scroll", () => { if (scrollY !== lastY) { going = scrollY > lastY ? 1 : -1; lastY = scrollY; } if (!tour) return; if (!tour.due) { tour.due = true; const o = tour; requestAnimationFrame(() => { o.due = false; film(); }); } repose(); }, { passive: true });
+["touchstart", "wheel", "keydown"].forEach(k => addEventListener(k, () => { if (tour) tour.roll = 0; }, { passive: true, capture: true })); addEventListener("touchend", () => repose(), { passive: true });
+{ let a = null; // a swipe sideways on the grid goes to the next group, or the one before
+  addEventListener("touchstart", e => { const t = e.touches[0]; a = tour && e.touches.length === 1 && e.target.closest(".pan") ? [t.clientX, t.clientY] : null; }, { passive: true });
+  addEventListener("touchend", e => { const t = e.changedTouches[0], b = a; a = null; if (!b || !tour) return; const dx = b[0] - t.clientX, dy = b[1] - t.clientY; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.8) flyTo(Math.round(tour.p) + Math.sign(dx)); }, { passive: true }); }
+addEventListener("focusin", e => { const b = tour && e.target.matches?.(".cell:focus-visible") && e.target.closest(".block"); if (b && STOPS[tour.at] !== +b.dataset.b) goTo(+b.dataset.b); }); // the Tab key takes the camera along
 function weekRows() {
   const now = planDay(), w = Math.floor(ai.days.indexOf(now) / 7);
   return ai.days.slice(w * 7, w * 7 + 7).map((d, i) => `<div class="row"><b>${d === now ? "Today" : `Day ${w * 7 + i + 1}`}</b><div>${d === now ? `<b>${esc(d.make)}</b>` : esc(d.make)}<span class="soft">Read: ${esc(d.read)}</span></div>
@@ -387,32 +428,25 @@ function books() {
       ${wk.map(w => `<div class="wk"><b>Week of ${nice(w.a.date, { month: "short", day: "numeric" })}</b><span>${esc(w.focus)}</span></div>`).join("")}</details>`; }).join("");
 }
 const foot = () => `<p class="foot"><span id="save" aria-live="polite">${esc(Store.text())}</span> <button data-sync>${Store.token() ? "Sync settings" : "Sync my devices"}</button> <button data-hit>Preview the final hit</button></p>`;
-const crisp = () => { const p = $(".pan"); if (p) p.style.setProperty("--w", Math.floor((p.clientWidth - 22) / 9) + "px"); }; // whole pixels keep every line equally sharp
 function aiPage() {
-  const d = planDay(), did = S.days[d.date], late = behind(), more = ai.days.some(x => !S.days[x.date]), s = n => `${n} day${n === 1 ? "" : "s"}`, open = $$("#page details[open]").map(e => e.dataset.book), pan = $(".pan"), at = pan && [pan.scrollLeft, pan.scrollTop];
+  const d = planDay(), did = S.days[d.date], late = behind(), more = ai.days.some(x => !S.days[x.date]), s = n => `${n} day${n === 1 ? "" : "s"}`, open = $$("#page details[open]").map(e => e.dataset.book), y = scrollY;
   const n = tasks.filter(k => S.boxes[k.id]).length;
   $("#page").innerHTML = `<section class="job"><p class="name">Day ${ai.days.indexOf(d) + 1} of ${ai.days.length}${late > 0 ? `, ${s(late)} behind the plan` : late < 0 ? `, ${s(-late)} ahead of the plan` : ""}</p><h1>${esc(d.make)}</h1>
       <p class="read">Read: ${esc(ai.books[d.book])}. ${esc(d.read)}.</p>
       <div class="acts">${did && more ? '<button class="go" data-onward>Start the next one</button>' : ""}${doneBtn("today", did, "I did it")}</div></section>
-    <section class="sec" id="grid"><h2>The grid</h2><p>${n} of ${tasks.length} boxes done.</p>
-      <div class="key"><span><i style="--k:#fff"></i>Today's task</span><span><i style="--k:var(--green)"></i>Skill</span><span><i style="--k:var(--deep)"></i>Done</span></div>
-      <div class="map" role="group" aria-label="Jump to a group">${ai.skills.map((s, i) => `<button data-jump="${i}" >${s ? esc(s.name) : "The goal"}</button>`).join("")}</div>
-      <div class="pan${fit ? " fit" : ""}">${gridHtml()}</div><button class="go off all" data-fit>${fit ? "Zoom in" : "See all 81 boxes"}</button></section>
+    <section class="sec" id="grid"><div class="tour"><div class="shot">
+      <div class="cap"><div class="capt"><h2>The grid</h2><p>${n} of ${tasks.length} boxes done.</p></div><div class="mini" role="group" aria-label="Jump to a group">${ai.skills.map((s, i) => `<button data-jump="${i}" aria-label="${s ? esc(s.name) : "The goal"}"></button>`).join("")}</div></div>
+      <div class="pan">${gridHtml()}</div>
+      <div class="below all81"><p class="about"></p><div class="key"><span><i style="--k:#fff"></i>Today's task</span><span><i style="--k:var(--green)"></i>Skill</span><span><i style="--k:var(--deep)"></i>Done</span></div></div></div></div></section>
     <section class="light sec"><h2>This week</h2><div class="list">${weekRows()}</div></section>
     <section class="light sec"><h2>What's coming</h2><div class="list">${books()}</div></section>${foot()}`;
   open.forEach(k => $(`details[data-book="${k}"]`).open = true);
-  crisp(); const p = $(".pan"); if (at) [p.scrollLeft, p.scrollTop] = at; else goTo(todayGroup());
-  p.addEventListener("scroll", mark, { passive: true }); mark();
-}
-function mark() { // the map shows which group is on screen
-  const p = $(".pan"); if (!p) return; const q = p.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2;
-  const on = !fit && $$(".block").find(b => { const r = b.getBoundingClientRect(); return r.left <= cx && r.right >= cx && r.top <= cy && r.bottom >= cy; });
-  $$(".map button").forEach(b => b.classList.toggle("on", !!on && b.dataset.jump === on.dataset.b));
+  crisp(); if (Math.abs(scrollY - y) > 1) { scrollTo(0, y); film(); } // a tick never moves the page
 }
 const pop = (el, to, ms, delay = 0) => { if (!calm && el) el.animate(to, { duration: ms, delay, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "backwards" }); };
 function lightUp() { // first look at the grid: the nine middles light up one by one
   if (calm || seen) return; seen = true;
-  const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); $$(".block .head,.core").forEach((c, i) => pop(c, [{ backgroundColor: "#1f211f", transform: "scale(.7)" }, {}], 450, i * 70)); }, { threshold: .25 }); o.observe($(".pan"));
+  const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); $$(".block .cell.head,.core").forEach((c, i) => pop(c, [{ backgroundColor: "#1f211f", transform: "scale(.7)" }, {}], 450, i * 70)); }, { threshold: .25 }); o.observe($(".pan"));
 }
 
 // ---- NeetCode page ----
@@ -641,19 +675,18 @@ document.addEventListener("click", e => {
   else if ("copyall" in x) copyDays(b);
   else if ("hit" in x) { preview = true; scrollTo(0, 0); }
   else if ("today" in x) { flip("days", planDay().date, t); again(); $("[data-today]").focus({ preventScroll: true }); }
-  else if ("onward" in x) { ahead = planDay().date; try { localStorage.setItem("g27-ahead", ahead); } catch {} again(); goTo(todayGroup()); $("[data-today]").focus({ preventScroll: true }); }
+  else if ("onward" in x) { ahead = planDay().date; try { localStorage.setItem("g27-ahead", ahead); } catch {} again(); $("[data-today]").focus({ preventScroll: true }); }
   else if (x.day) { flip("days", x.day, t); again(); $(`[data-day="${x.day}"]`).focus({ preventScroll: true }); }
   else if (x.solve) { flip("solved", x.solve, t); again(); }
   else if (x.can) { flip("boxes", x.can, t); sheet.close(); again(); pop($(`[data-box="${x.can}"]`), [{ transform: "scale(1.35)", position: "relative", zIndex: 3 }, {}], 500); }
-  else if (x.box) fit && innerWidth <= 940 ? zoom(+b.closest(".block").dataset.b) : openBox(x.box);
-  else if (x.skill) fit && innerWidth <= 940 ? zoom(+b.closest(".block").dataset.b) : innerWidth <= 940 && b.closest('[data-b="4"]') ? goTo(+x.skill, true) : openSkill(+x.skill);
-  else if (x.jump) fit ? zoom(+x.jump) : goTo(+x.jump, true);
-  else if ("fit" in x) { fit = !fit; const g = todayGroup(); $(".pan").remove(); again(); goTo(g); }
+  else if (x.box) tour?.far ? goTo(+b.closest(".block").dataset.b) : openBox(x.box);
+  else if (x.skill) tour?.far ? goTo(+b.closest(".block").dataset.b) : tour && b.closest('[data-b="4"]') ? goTo(+x.skill) : openSkill(+x.skill);
+  else if (x.jump) goTo(+x.jump);
+  else if ("fit" in x) flyTo(tour && tour.p > LAST / 2 ? LAST : 0);
   else if (x.edit) editGoal(x.edit);
   else if (x.drop) { Store.mark("goals", S.goals[x.drop].id, null); S.goals = S.goals.filter((_, j) => j !== +x.drop); sheet.close(); home(); jump("new", true); select(true); }
   else if ("sync" in x) syncBox();
 });
-function zoom(i) { fit = false; $(".pan").remove(); again(); goTo(i); }
 if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // coming back always starts on the main page
 scrollTo(0, 0); route();
 let seenDay = iso(), before = JSON.stringify(S);
