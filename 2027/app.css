@@ -103,7 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .mark .on{box-shadow:inset 0 0 0 2px var(--green)}.mark .on::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:var(--green);margin:0 auto}.mark .on{font-size:0}
 /* what to do now: the white capsule, in the same place as on every other page */
 .nextup{position:sticky;bottom:0;z-index:2;align-self:stretch;margin:auto calc(var(--pad)*-1) 0;padding:26px var(--pad) max(26px,4svh);background:linear-gradient(#0000,#000 26px)}.nextup .go{width:100%;transition:transform .18s,background-color .25s}.nextup .kept{background:var(--green)}.nextup .said2{background:none;color:var(--soft)}
-@media(hover:none){.go:hover{transform:none}.tick:hover{box-shadow:inset 0 0 0 2px #8c8c94}.tick.on:hover{box-shadow:inset 0 0 0 2px var(--green)}.tick[aria-pressed=true]:hover{box-shadow:none}}.go.down,.go.down:hover{transform:scale(.97)}.tick.down{transform:scale(.88);background:#ffffff1f}.twins .down,.undo.down{opacity:.6}@media(min-width:700px){.nextup .go{width:auto;min-width:380px}}
+@media(hover:none){.go:hover{transform:none}.tick:hover{box-shadow:inset 0 0 0 2px #8c8c94}.tick.on:hover{box-shadow:inset 0 0 0 2px var(--green)}.tick[aria-pressed=true]:hover{box-shadow:none}}.go.down,.go.down:hover{transform:scale(.97)}.tick.down{transform:scale(.88);background:#ffffff1f}.twins .down,.kinds .down,.undo.down{opacity:.6}@media(min-width:700px){.nextup .go{width:auto;min-width:380px}}
 .lifts2{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:420px;margin-top:14px}.lifts2 label{margin:0;font-size:16px;font-weight:400;color:var(--soft)}
 .lifts2 input{min-height:52px;margin-top:6px;padding:0 14px;border:0;border-radius:26px;background:#1d1e1d;color:#fff;color-scheme:dark;text-align:center;font-size:21px}
 .year+.foot{padding-bottom:90px}
@@ -114,11 +114,13 @@ textarea{display:block;width:100%;max-width:640px;max-height:150px;margin-top:14
 .gym{color:#a9c297;font-weight:600;margin-top:4px}
 .lifts{margin-top:18px;border-top:1px solid var(--line)}.lifts summary{grid-template-columns:minmax(0,1fr) 24px;min-height:60px;font-size:18px}.lifts>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line);font-size:18px}.lifts>div span{color:var(--soft)}
 .twins{display:inline-flex;gap:4px}.twins button{min-height:42px;padding:0 20px;border-radius:99px;font-size:16px;color:var(--soft);-webkit-tap-highlight-color:#0000}.twins [aria-pressed=true]{background:#1f211f;color:#fff}
-/* My year: one green, one bar a week */
-.year{padding-top:calc(var(--bar) + 8px);text-align:center}.year h1{margin:30px auto 0}.year h1{max-width:none}.chart,.entry{text-align:left}.year .acts{justify-content:center}.year .sample{margin:18px 0 0}.year h1{font-size:clamp(40px,5vw,80px);line-height:1.04}.year .lead{color:var(--soft);font-size:21px;margin-top:10px}.sample{font-size:17px;color:var(--soft);}
-.shares{margin-top:36px;display:grid;gap:18px;text-align:left}@media(min-width:1000px){.shares{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}.charts .chart:last-child{grid-column:1/3}}.shares>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;font-size:20px}.shares i{grid-column:1/3;height:12px;min-width:2px;border-radius:4px;background:var(--green)}
-.charts{display:grid;gap:52px 60px;margin-top:64px}@media(min-width:1000px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.chart h2{font-size:28px}.chart p{font-size:18px;margin-top:4px;font-variant-numeric:tabular-nums}.weekly{display:block;margin-top:14px;touch-action:pan-x pan-y;overflow:visible}.weekly text{font-size:14px;fill:var(--soft)}.weekly rect{fill:var(--green)}.weekly rect.on{fill:#fff}.weekly .rule{stroke:#2a2c2a}.weekly .base{stroke:#8e9291}
+/* My year: one number, one wave. It fills the screen exactly; what he wrote is below. */
+.year{text-align:center}.entry{text-align:left}.year .acts{justify-content:center}.sample{margin-top:14px;font-size:16px;color:var(--soft)}
+.sky1{height:100vh;height:100svh;min-height:520px;display:flex;flex-direction:column;align-items:center;padding:calc(var(--bar) + 8px) 0 max(18px,3svh)}
+.figures{margin-top:min(3svh,30px)}.figures .t{font-size:clamp(88px,min(29vw,21svh),230px);margin:0}.figures .t b{font-weight:500}.figures .t small{font-size:.36em;font-weight:500;letter-spacing:-.03em;margin-left:.14em}
+.figures h1{font-size:clamp(26px,2.6vw,44px);font-weight:400;letter-spacing:-.025em;line-height:1.1;margin-top:12px;max-width:none}.figures p{color:var(--soft);font-size:clamp(17px,1.4vw,21px);margin-top:5px}
+#wave{display:block;flex:1 1 0;min-height:0;width:calc(100% + 2*var(--pad));margin:8px calc(var(--pad)*-1) 0;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;outline:0}#wave:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.kinds{display:flex;justify-content:center;gap:2px;margin-top:12px}.kinds button{min-height:44px;padding:0 15px;border-radius:99px;font-size:16px;color:var(--soft);-webkit-tap-highlight-color:#0000}.kinds [aria-pressed=true]{background:#1f211f;color:#fff}
 .wrote{margin:72px auto 0;max-width:760px}.wrote h2{font-size:clamp(38px,4.2vw,68px);line-height:1}
 .entry{padding:24px 0;border-bottom:1px solid var(--line)}.entry h3{font-size:24px}.entry .soft{margin-top:4px}.entry .soft::first-letter{text-transform:uppercase}
 /* down: today's task slides up over the horizon */

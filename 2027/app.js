@@ -480,56 +480,75 @@ function lastTap(e) { // what Undo takes back: his latest press
 }
 const slots = e => e.gym ? `<div class="lifts2">${LIFTS.map(([k, s]) => `<label for="lb-${k}">${s}<input id="lb-${k}" data-lb="${k}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="lb" value="${esc(e[k] || "")}"></label>`).join("")}</div>` : "";
 const workday = e => e.work && e.home ? `Work ${clock(e.work)} to ${clock(e.home)}` : e.work ? `Went to work ${clock(e.work)}` : e.home ? `Came back ${clock(e.home)}` : "";
-// ---- My year: the effort he put in, week by week, and everything he wrote ----
-// A week is one bar. Study that starts before noon is early morning, the rest is evening. A gym day counts as one hour, the length of his class.
-const YEAR0 = "2026-12-28", WEEKS = 53, sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length ? sum(a) / a.length : 0;
+// ---- My year: one number, one wave across the year, then everything he wrote. After SpaceX, Anduril and Palantir: black, one object, almost no words. ----
+// Study that starts before noon is early morning, the rest is evening. A gym day counts as one hour, the length of his class.
+const YEAR0 = "2026-12-28", YEAR1 = "2027-12-31", sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length ? sum(a) / a.length : 0;
 const minsOf = ms => { const [h, m] = zone({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(ms).split(":").map(Number); return h * 60 + m; };
-const wall = m => { m = Math.round((m + 2880) % 1440); return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "AM" : "PM"}`; };
 const studied = (e, part) => sum((e.study || []).filter(([a, b]) => b && (part === undefined || (minsOf(a) < 720 && minsOf(a) >= 120) === (part === "am"))).map(([a, b]) => (b - a) / 6e4));
 function tally(j) { // one row a day, in minutes
   return Object.keys(j).sort().map(d => { const e = j[d], n = e.up ? inBed(j, d) : 0, up = e.up && minsOf(e.up), w = e.work && e.home ? (e.home - e.work) / 6e4 : 0;
-    return { d, w: Math.floor(gap(YEAR0, d) / 7), am: studied(e, "am"), pm: studied(e, "pm"), gym: e.gym ? 60 : 0, work: w > 0 && w < 1080 ? w : 0, from: e.work && minsOf(e.work), to: e.work && minsOf(e.work) + w, night: n, bed: up - n, up }; }).filter(r => r.w >= 0 && r.w < WEEKS);
+    return { d, am: studied(e, "am"), pm: studied(e, "pm"), gym: e.gym ? 60 : 0, work: w > 0 && w < 1080 ? w : 0, night: n, lift: (+e.squat || 0) + (+e.dead || 0) }; }).filter(r => r.d >= YEAR0 && r.d <= YEAR1);
 }
 const big = m => m < 600 ? hm(Math.round(m)) : `${Math.round(m / 60).toLocaleString("en-US")} h`;
-const ROWS = [["am", "Early morning study"], ["gym", "Gym"], ["work", "Work"], ["pm", "Evening study"], ["night", "Sleep"]];
-function about(k, on, weeks) { // one plain line under each name
-  const m = f => mean(on.map(f)); if (!on.length) return "Nothing yet.";
-  return k === "gym" ? `${on.length} day${on.length === 1 ? "" : "s"}, about ${(on.length / weeks).toFixed(1).replace(".0", "")} a week` : k === "work" ? `${wall(m(r => r.from))} to ${wall(m(r => r.to))} on average` : k === "night" ? `${hm(Math.round(m(r => r.night)))} a night, ${wall(m(r => r.bed))} to ${wall(m(r => r.up))}` : `${hm(Math.round(m(r => r[k])))} a day, on ${on.length} day${on.length === 1 ? "" : "s"}`;
+const KINDS = [["all", "All"], ["study", "Study"], ["gym", "Gym"], ["work", "Work"], ["night", "Sleep"]], worth = { all: r => r.am + r.pm + r.gym + r.work, study: r => r.am + r.pm, gym: r => r.gym, work: r => r.work, night: r => r.night };
+let kind = "all"; // what the wave is made of right now
+// Every day of the year. v: that day. week: the seven days that end on it. wave: the same, smoothed, which is the line he sees. For the gym it is what he lifts, squat plus deadlift.
+function lay(j, k) {
+  const rows = Object.fromEntries(tally(j).map(r => [r.d, r])), keys = Object.keys(rows), last = [iso(), keys.at(-1) || ""].sort().at(-1), from = keys[0], out = [], heavy = k === "gym" && keys.some(d => rows[d].lift); let squat = 0, dead = 0;
+  for (let t = day(YEAR0); ; t.setDate(t.getDate() + 1)) { const d = t.toLocaleDateString("en-CA"); if (d > YEAR1) break; const r = rows[d]; if (r && j[d].gym) { squat = +j[d].squat || squat; dead = +j[d].dead || dead; } out.push({ d, past: !!from && d >= from && d <= last, v: r ? worth[k](r) : 0, squat, dead }); }
+  const past = out.filter(p => p.past); past.forEach((p, i) => { const w = past.slice(Math.max(0, i - 6), i + 1), n = w.filter(q => k !== "night" || q.v); p.times = w.filter(q => q.v).length; p.week = heavy ? p.squat + p.dead : k === "night" ? mean(n.map(q => q.v)) : k === "gym" ? p.times : sum(n.map(q => q.v)); p.line = p.week; });
+  const full = past.findIndex((p, i) => i >= Math.min(6, past.length - 1) && p.line); for (let i = 0; i < full; i++) past[i].line = past[full].line; // the first days are not a week yet, so the line waits level for the first full one
+  const L = past.length - 1, near = q => q < 0 ? 2 * past[0].line - past[Math.min(L, -q)].line : q > L ? 2 * past[L].line - past[Math.max(0, 2 * L - q)].line : past[q].line; // past both ends it is mirrored, so the smoothed line still starts and ends on the true number
+  past.forEach((p, i) => { let a = 0, b = 0; for (let q = -12; q <= 12; q++) { const g = Math.exp(-(q ** 2) / 32); a += g * near(i + q); b += g; } p.wave = a / b; }); return { days: out, past, heavy };
 }
-function weekly(k, rows, W) { // work and sleep: from when to when. The others: how much.
-  const H = 150, L = 58, B = 26, T = 8, step = (W - L) / WEEKS, bw = Math.max(3, step - 2), span = k === "work" || k === "night", x = i => L + i * step;
-  const by = d3.range(WEEKS).map(i => { const a = rows.filter(r => r.w === i && r[k]); if (!a.length) return null; const m = f => mean(a.map(f));
-    return span ? { a: m(r => k === "work" ? r.from : r.bed), b: m(r => k === "work" ? r.to : r.up) } : { a: 0, b: k === "gym" ? a.length : sum(a.map(r => r[k])) / 60 }; }), has = by.filter(Boolean);
-  const lo = span ? Math.floor(Math.min(...has.map(v => v.a)) / 60) * 60 : 0, hi = span ? Math.ceil(Math.max(...has.map(v => v.b)) / 60) * 60 : k === "gym" ? 7 : Math.max(1, ...has.map(v => v.b)) * 1.05;
-  const y = span ? d3.scaleLinear([lo, hi], [T, H - B]) : d3.scaleLinear([0, hi], [H - B, T]), marks = span ? [lo, Math.round((lo + hi) / 120) * 60, hi] : k === "gym" ? [3, 6] : y.ticks(3).filter(v => v > 0);
-  const label = v => span ? wall(v).replace(":00", "") : k === "gym" ? `${v} days` : `${v} h`, px = v => Math.round(v) + .5;
-  const say = v => !v ? "nothing logged" : span ? `${wall(v.a)} to ${wall(v.b)}` : k === "gym" ? `${v.b} day${v.b === 1 ? "" : "s"}` : hm(Math.round(v.b * 60));
-  const tips = by.map((v, i) => `Week of ${plus(YEAR0, i * 7)}: ${say(v)}`);
-  return `<svg class="weekly" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="One bar for each week of the year. ${has.length} weeks have something in them." data-tips="${esc(JSON.stringify(tips))}" data-l="${L}" data-step="${step}">
-    ${marks.map(v => `<path class="rule" d="M${L} ${px(y(v))}H${W}"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${label(v)}</text>`).join("")}<path class="base" d="M${L} ${px(H - B)}H${W}"/>
-    ${by.map((v, i) => v ? `<rect data-w="${i}" x="${x(i).toFixed(2)}" width="${bw.toFixed(2)}" y="${Math.min(y(v.a), y(v.b)).toFixed(1)}" height="${Math.max(2, Math.abs(y(v.a) - y(v.b))).toFixed(1)}" rx="${Math.min(2, bw / 2)}"/>` : "").join("")}
-    ${[1, 4, 7, 10].map(m => `<text x="${L + gap(YEAR0, `2027-${m}-1`) / 7 * step}" y="${H - 6}">${nice(`2027-${m}-1`, { month: "short" })}</text>`).join("")}</svg>`;
+const unit = (v, k, heavy) => heavy ? [Math.round(v), "lb"] : k === "gym" ? [v, v === 1 ? "day" : "days"] : k === "night" ? [(v / 60).toFixed(1), "h"] : v < 60 && v ? [Math.round(v), "min"] : [Math.round(v / 60), "h"];
+function verdict({ past, heavy }, k) { // the big number, what it means in a few words, and what it is compared with
+  if (!past.some(p => p.v)) return [unit(0, k, heavy), "Nothing here yet.", "Every tap on Today moves this wave."];
+  const done = past.filter(p => p.d !== iso()), p = done.at(-1) || past[0];
+  if (heavy) { const a = past.find(p => p.squat + p.dead).week, b = past.at(-1).week; return [unit(b, k, 1), b > a ? "Getting stronger." : b < a ? "Lifting less." : "The first numbers.", `Squat ${past.at(-1).squat}, deadlift ${past.at(-1).dead}.${b !== a ? ` You began at ${Math.round(a)}.` : ""}`]; }
+  if (done.length < 14) return [unit(past.at(-1).week, k), `Day ${past.length}.`, k === "night" ? "Hours of sleep a night." : "Your wave starts here."];
+  const old = mean(done.slice(-35, -7).filter((_, i) => i % 7 === 6).map(p => p.week)), up = p.week > old * 1.07, down = p.week < old * .93, usual = unit(old, k).join(" ");
+  return [unit(p.week, k), k === "work" ? up ? "Work is taking more." : down ? "Work is taking less." : "Work is steady." : k === "night" ? up ? "Sleeping more." : down ? "Sleeping less." : "Sleep is steady." : up ? "Climbing." : down ? "Slipping." : "Holding steady.", `${k === "night" ? "A night, the past 7 days" : "The past 7 days"}. Your usual is ${usual}.`];
 }
-function liftLog(j) { // the numbers, day by day
-  const ds = Object.keys(j).filter(d => lifted(j[d])).sort().reverse(); if (!ds.length) return "";
-  return `<details class="lifts"><summary><span>Latest: ${lifted(j[ds[0]])}</span></summary>${ds.map(d => `<div><span>${nice(d, { weekday: "short", month: "short", day: "numeric" })}</span><b>${lifted(j[d])}</b></div>`).join("")}</details>`;
+let swell = null; // the wave on the page now, so that a new choice can grow out of the old one
+function wave(j) {
+  const c = $("#wave"), all = lay(j, kind), { days, past, heavy } = all, num = $(".figures b"), of = $(".figures small"), h = $(".figures h1"), p = $(".figures p"), [[n0, u0], h0, p0] = verdict(all, kind);
+  const say = (n, u, a, b) => { num.textContent = n; of.textContent = u; h.textContent = a; p.textContent = b; c.setAttribute("aria-label", `${n} ${u}. ${a} ${b}`); }; say(n0, u0, h0, p0); // the words go in first, because they decide how much room the wave gets
+  const W = c.clientWidth, H = c.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), ctx = c.getContext("2d"); c.width = W * dpr; c.height = H * dpr;
+  const E = 22, floor = H - 34, X = i => E + i / (days.length - 1) * (W - 2 * E), first = days.findIndex(p => p.past), end = first + past.length - 1, v = past.map(p => p.wave), hi = Math.max(...v, 1), lo = Math.min(...v, hi) * .55, tall = floor - 30, few = past.length < 8;
+  const to = days.map((p, i) => first < 0 ? 0 : ((i < first ? v[0] : i > end ? v.at(-1) : p.wave) - lo) / (hi - lo || 1) * tall * (few ? .3 : 1)), from = swell || days.map(() => 0); let at = from, pick = null, raf = 0;
+  const line = (a, b, k) => { ctx.beginPath(); for (let i = a; i <= b; i++) { const y = floor - at[i] * k; i === a ? ctx.moveTo(X(i), y) : ctx.lineTo(X(i), y); } }, white = a => `rgba(255,255,255,${a})`;
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineJoin = ctx.lineCap = "round"; const now = pick ?? Math.max(end, 0);
+    if (past.length > 1) {
+      line(first, end, 1); ctx.lineTo(X(end), floor); ctx.lineTo(X(first), floor); ctx.closePath(); const g = ctx.createLinearGradient(0, floor - tall, 0, floor); g.addColorStop(0, white(.15)); g.addColorStop(1, white(0)); ctx.fillStyle = g; ctx.fill(); // light under the wave, like the light under the horizon
+      for (let k = 1; k < 9; k++) { line(first, end, k / 9); ctx.strokeStyle = white(.03 + .022 * k); ctx.lineWidth = 1; ctx.stroke(); }
+      line(first, end, 1); ctx.save(); ctx.shadowColor = white(.75); ctx.shadowBlur = 16 * dpr; ctx.strokeStyle = white(.95); ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore(); if (pick !== null && pick < end) { ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(X(pick), 0, W, H); ctx.globalCompositeOperation = "source-over"; }
+    }
+    line(Math.max(end, 0), days.length - 1, 1); ctx.setLineDash([1, 7]); ctx.strokeStyle = white(.42); ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); // the part of the year still ahead
+    ctx.font = `400 14px "Inter Tight",sans-serif`; ctx.textBaseline = "alphabetic"; days.forEach((p, i) => { if (!p.d.endsWith("-01")) return; const x = Math.round(X(i)) + .5; ctx.strokeStyle = white(.4); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, floor + 5); ctx.lineTo(x, floor + 11); ctx.stroke(); if (+p.d.slice(5, 7) % 3 === 1) { ctx.fillStyle = "#b4b8b5"; ctx.fillText(nice(p.d, { month: "short" }), x - 1, H - 4); } });
+    const x = X(now), y = floor - at[now]; ctx.fillStyle = "#8ca678";
+    if (pick === null) { ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fillStyle = "#8ca67840"; ctx.fill(); ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = "#8ca678"; ctx.fill(); }
+    else { ctx.strokeStyle = white(.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x, floor + 5); ctx.stroke(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.75; ctx.beginPath(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.moveTo(x + a * 14, y + b * 7); ctx.lineTo(x + a * 14, y + b * 14); ctx.lineTo(x + a * 7, y + b * 14); } ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill(); } // the same target as on his goals
+  }
+  function show(i) { // the week that ends on one day, or the whole year again
+    pick = i; if (i === null) say(n0, u0, h0, p0); else { const q = days[i], [n, u] = unit(q.week, kind, heavy); say(n, u, nice(q.d, { month: "long", day: "numeric" }), heavy ? `Squat ${q.squat}, deadlift ${q.dead}.` : kind === "night" ? "A night, that week." : "The 7 days up to here."); } draw();
+  }
+  cancelAnimationFrame(wave.raf); show(null); if (calm) { at = swell = to; draw(); } else { let t0 = 0; wave.raf = requestAnimationFrame(function go(t) { t0 ||= t; const q = Math.min(1, (t - t0) / 900), e = d3.easeCubicInOut(q); swell = at = to.map((v, i) => from[i] + (v - from[i]) * e); draw(); if (q < 1 && c.isConnected) wave.raf = requestAnimationFrame(go); }); }
+  const find = ev => Math.max(first, Math.min(end, Math.round((ev.clientX - c.getBoundingClientRect().left - E) / (W - 2 * E) * (days.length - 1)))), go = ev => { if (first < 0) return; const i = find(ev); if (i !== pick) show(i); }, back = () => { if (pick !== null) show(null); };
+  c.onpointerdown = ev => { c.setPointerCapture?.(ev.pointerId); go(ev); }; c.onpointermove = go; c.onpointerup = c.onpointercancel = ev => { if (ev.pointerType !== "mouse") back(); }; c.onpointerleave = back; // let go, and it is today again
+  c.onkeydown = ev => { const n = { ArrowLeft: -7, ArrowRight: 7 }[ev.key]; if (ev.key === "Escape") return back(); if (!n || first < 0) return; ev.preventDefault(); ev.stopPropagation(); show(Math.max(first, Math.min(end, (pick ?? end) + n))); }; c.onblur = back;
 }
 let mode = "today", whole = false; // which half of My day is showing, and whether every note is unfolded
 const twins = () => `<div class="twins" role="group" aria-label="My day">${[["today", "Today"], ["year", "My year"]].map(([k, s]) => `<button data-mode="${k}" aria-pressed="${mode === k}">${s}</button>`).join("")}</div>`;
 function yearPage() {
-  const el = $("#dayview"), j = window.SAMPLE || Journal.get(), rows = tally(j), effort = ROWS.slice(0, 4).map(([k, s]) => [s, sum(rows.map(r => r[k]))]), all = sum(effort.map(e => e[1])), top = Math.max(1, ...effort.map(e => e[1]));
-  const weeks = rows.length ? Math.max(1, rows.at(-1).w - rows[0].w + 1) : 1, wide = innerWidth >= 1000, W = Math.floor(Math.min(el.clientWidth - 2 * parseFloat(getComputedStyle(el).paddingLeft), 1e4) / (wide ? 2 : 1) - (wide ? 30 : 0));
-  const notes = Object.keys(j).filter(d => j[d].note).sort().reverse(), some = whole ? notes : notes.slice(0, 10); el.dataset.w = innerWidth;
-  const sample = window.SAMPLE ? `<p class="sample">Sample numbers, so you can see a full year. <button class="undo" data-mine>Show my own</button></p>` : "";
-  el.innerHTML = `<div class="year">${twins()}${sample}${!rows.length ? '<h1>Nothing logged yet.</h1><p class="lead">Every tap on Today adds up here.</p>' : `<h1>${big(all)} of effort</h1><p class="lead">Since ${nice(rows[0].d)}. This is where it went.</p>
-    <div class="shares">${effort.map(([s, m]) => `<div><span>${s}</span><b>${big(m)}</b><i style="width:${(m / top * 100).toFixed(1)}%"></i></div>`).join("")}</div>
-    <div class="charts">${ROWS.map(([k, s]) => { const on = rows.filter(r => r[k]), line = about(k, on, weeks); return `<section class="chart"><h2>${s}</h2><p class="soft" data-line="${esc(line)}" aria-live="polite">${line}</p>${on.length ? weekly(k, rows, k === "night" && wide ? W * 2 + 60 : W) : ""}${k === "gym" ? liftLog(j) : ""}</section>`; }).join("")}</div>`}
+  const el = $("#dayview"), j = window.SAMPLE || Journal.get(), notes = Object.keys(j).filter(d => j[d].note).sort().reverse(), some = whole ? notes : notes.slice(0, 10); el.dataset.w = innerWidth;
+  const sample = window.SAMPLE ? `<p class="sample">Sample numbers. <button class="undo" data-mine>Show my own</button></p>` : "";
+  el.innerHTML = `<div class="year"><div class="sky1">${twins()}<div class="figures"><div class="t"><b></b><small></small></div><h1></h1><p></p></div><canvas id="wave" tabindex="0" role="img"></canvas>
+    <div class="kinds" role="group" aria-label="What to look at">${KINDS.map(([k, s]) => `<button data-kind="${k}" aria-pressed="${k === kind}">${s}</button>`).join("")}</div></div>${sample}
     ${notes.length ? `<section class="wrote"><h2>What I wrote</h2><div class="list">${some.map(d => `<article class="entry"><h3>${nice(d, { weekday: "long", month: "long", day: "numeric" })}</h3>${j[d].up ? `<p class="soft">Up at ${clock(j[d].up)}</p>` : ""}<p class="said">${esc(j[d].note)}</p></article>`).join("")}</div></section>` : ""}
-    ${rows.length || notes.length ? `<div class="acts">${some.length < notes.length ? `<button class="go" data-whole>Show all ${notes.length}</button>` : ""}<button class="go off" data-copyall>Copy all my days</button></div>` : ""}</div><p class="foot">Your days are kept only on this device.</p>`;
-  $$(".weekly", el).forEach(v => { // touch or point at a week to read it
-    const tips = JSON.parse(v.dataset.tips), line = v.previousElementSibling, off = () => { line.textContent = line.dataset.line; $$(".on", v).forEach(r => r.classList.remove("on")); };
-    const at = ev => { const i = Math.floor((ev.clientX - v.getBoundingClientRect().left - v.dataset.l) / v.dataset.step); off(); if (i < 0 || i >= WEEKS) return; line.textContent = tips[i]; $(`[data-w="${i}"]`, v)?.classList.add("on"); };
-    v.addEventListener("pointermove", at); v.addEventListener("pointerdown", at); v.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") off(); }); });
+    ${Object.keys(j).length ? `<div class="acts">${some.length < notes.length ? `<button class="go" data-whole>Show all ${notes.length}</button>` : ""}<button class="go off" data-copyall>Copy all my days</button></div>` : ""}</div><p class="foot">Your days are kept only on this device.</p>`;
+  wave(j);
 }
 // ---- My day: the film (film.js) is the picture at the top of the page. It plays by itself the first time each day, then rests with the flag up. ----
 let raised = false;
@@ -559,7 +578,7 @@ function journal(what) {
   if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; if (!ok) $(".nextup .go").textContent = "This browser is blocking storage"; else { struck(what, told); }
 }
 // What a press feels like, the same as on the other pages: the button gives a little, the circle fills in green with a check, and the capsule says what was kept, then offers the next thing.
-const GIVES = ".tick,.go,.twins button,.undo"; // .down is set by hand because phones skip :active
+const GIVES = ".tick,.go,.twins button,.kinds button,.undo"; // .down is set by hand because phones skip :active
 addEventListener("pointerdown", e => { e.target.closest?.(GIVES)?.classList.add("down"); }, { passive: true });
 ["pointerup", "pointercancel"].forEach(k => addEventListener(k, () => $$(".down").forEach(b => b.matches("button") && setTimeout(() => b.classList.remove("down"), 90)), { passive: true }));
 function struck(k, told) {
@@ -597,9 +616,10 @@ document.addEventListener("click", e => {
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
   else if ("down" in x) glide(tall());
   else if (x.j) journal(x.j);
-  else if (x.mode) { mode = x.mode; toTop(); }
+  else if (x.mode) { mode = x.mode; swell = null; toTop(); }
+  else if (x.kind) { kind = x.kind; $$("[data-kind]").forEach(k => k.setAttribute("aria-pressed", k === b)); wave(window.SAMPLE || Journal.get()); }
   else if ("whole" in x) { whole = true; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }
-  else if ("mine" in x) { delete window.SAMPLE; toTop(); }
+  else if ("mine" in x) { delete window.SAMPLE; swell = null; toTop(); }
   else if ("copyall" in x) copyDays(b);
   else if ("hit" in x) { preview = true; scrollTo(0, 0); }
   else if ("today" in x) { flip("days", planDay().date, t); again(); $("[data-today]").focus({ preventScroll: true }); }
