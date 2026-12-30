@@ -40,6 +40,7 @@ function ncGraph() { // his plan from December 19: 12 solved, then 2 a day
 }
 const goals = () => [
   { id: "mirror", name: "A note to self", graph: null }, // where he always lands
+  { id: "day", nav: "My day", name: "My day", graph: null }, // his thoughts, and when he got up, worked, trained and went to bed
   { id: "ai-agents", nav: "AI agents", name: DATA.aiGoal.name, due: DATA.aiGoal.deadline, graph: aiGraph() },
   { id: "neetcode", nav: "NeetCode", name: "Finish NeetCode 150", due: DATA.ncDue, graph: ncGraph() },
   ...S.goals.map((g, i) => { const from = g.from || iso(); return { ...g, nav: g.name.length > 16 ? g.name.slice(0, 15).trim() + "…" : g.name, mine: i, graph: { from, at: clamp(gap(from, iso()) / Math.max(1, gap(from, g.due))), plan: p => p, mine: () => 0 } }; }),
@@ -131,11 +132,12 @@ function hit(real) { // T-0: into the target, and a shockwave runs along the hor
   if (calm || real && Math.hypot(dx, dy) < 6) return boom();
   flight = d3.timer(t => { const p = Math.min(1, t / 1700), s = len * d3.easeQuadIn(p); put(me, path, s, k); point(me); svg.select(".mine").attr("stroke-dasharray", `${total + Math.max(0, s - craft.L * .42)} 99999`); if (p === 1) { flight.stop(); boom(); } });
 }
-const tabs = g => { document.body.classList.toggle("mirror", g.id === "mirror"); document.body.classList.toggle("wisdom", g.id === "wisdom"); $(".yr").classList.toggle("on", g.id === "mirror");
+const tabs = g => { document.body.classList.toggle("mirror", g.id === "mirror"); document.body.classList.toggle("wisdom", g.id === "wisdom" || g.id === "day"); $(".yr").classList.toggle("on", g.id === "mirror");
   $$("[data-nav]").forEach(a => { const on = a.dataset.nav === g.id; a.classList.toggle("on", on); if (on) a.parentNode.scrollTo({ left: a.offsetLeft - a.parentNode.offsetLeft - 60, behavior: calm ? "auto" : "smooth" }); }); };
 function draw(move) {
   tabs(list[at]); if (list[at].id === "wisdom") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; return recite(); }
-  shutBook(); if (list[at].id === "mirror") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; const k = space(); window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(.1) }; dispatchEvent(new Event("horizon")); return reflect(); } // the horizon gets ready out of sight
+  shutBook(); if (list[at].id === "day") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; leave(); if (move || !$("#dayview").firstChild || +$("#dayview").dataset.w !== innerWidth) dayPage(); return; } // a change of size (the keyboard opening) must not touch what he is writing
+  if (list[at].id === "mirror") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; const k = space(); window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(.1) }; dispatchEvent(new Event("horizon")); return reflect(); } // the horizon gets ready out of sight
   leave(); const g = list[at], k = space(), q = g.graph, time = calm || !move ? 0 : 220, tr = svg.transition().duration(time).ease(d3.easeCubicInOut), fresh = first || !!move, land = landing(g);
   flight?.stop(); clearTimeout(waitFor); craft.L = 30; craft.shock = null;
   window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(q ? q.at : .5) }; dispatchEvent(new Event("horizon"));
@@ -184,7 +186,8 @@ function home() {
   $("#nav").innerHTML = list.slice(1).map(g => `<a href="#${esc(g.id)}" data-nav="${esc(g.id)}">${esc(g.nav)}</a>`).join("");
   if (!$("#mirror")) rail.innerHTML = '<section class="mirror" id="mirror" aria-label="A note to self"></section>';
   const book = $("#wise") || Object.assign(document.createElement("section"), { id: "wise", className: "wise", ariaLabel: "House of Wisdom" }), top = $(".leaf", book)?.scrollTop || 0;
-  $$("i", rail).forEach(e => e.remove()); list.slice(1).forEach(g => rail.append(g.id === "wisdom" ? book : document.createElement("i"))); if (top) $(".leaf", book).scrollTop = top;
+  const diary = $("#dayview") || Object.assign(document.createElement("section"), { id: "dayview", className: "diary", ariaLabel: "My day" }), low = diary.scrollTop;
+  $$("i", rail).forEach(e => e.remove()); list.slice(1).forEach(g => rail.append(g.id === "wisdom" ? book : g.id === "day" ? diary : document.createElement("i"))); if (top) $(".leaf", book).scrollTop = top; if (low) diary.scrollTop = low;
 }
 
 // ---- the mirror: a note to himself, typed out each time he opens the page. A promise he has kept gets a line through it. ----
@@ -262,16 +265,16 @@ function fitWise() { // the biggest letters that show the whole passage at once.
   set(hi); if (W < 1000 || leaf.scrollHeight <= leaf.clientHeight + 1) return; for (let i = 0; i < 8; i++) { const f = (lo + hi) / 2; set(f); if (leaf.scrollHeight <= leaf.clientHeight + 1) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4);
 }
 // Phones quietly close a page when he switches apps. Where he was is kept in this browser, so he comes back to the same screen and the same line.
-// After 6 hours away the page opens on the note to self again.
+// After 6 hours away, and on every new day, the page opens on the note to self again: that is how he starts his day.
 const AWAY = 6 * 36e5;
-function remember() { const g = list[at]; if (g) try { localStorage.setItem("place-2027", JSON.stringify({ id: g.id, top: drift ? +drift.at().toFixed(4) : 0, t: Date.now() })); } catch {} }
-function lastPlace() { try { const p = JSON.parse(localStorage.getItem("place-2027")); if (p && Date.now() - p.t < AWAY && list.some(g => g.id === p.id)) return p; } catch {} return null; }
+function remember() { const g = list[at]; if (g) try { localStorage.setItem("place-2027", JSON.stringify({ id: g.id, top: drift ? +drift.at().toFixed(4) : 0, t: Date.now(), d: iso() })); } catch {} }
+function lastPlace() { try { const p = JSON.parse(localStorage.getItem("place-2027")); if (p && Date.now() - p.t < AWAY && p.d === iso() && list.some(g => g.id === p.id)) return p; } catch {} return null; }
 document.addEventListener("visibilitychange", () => { if (document.hidden) remember(); }); addEventListener("pagehide", remember);
-const pageOf = () => list[at].id === "mirror" ? $(".msg") : list[at].id === "wisdom" ? $(".leaf") : null, taller = e => e && (e.matches(".msg") ? e.matches(".long") : e.scrollHeight > e.clientHeight + 1); // the two screens made of words, which may scroll by themselves
+const pageOf = () => list[at].id === "mirror" ? $(".msg") : list[at].id === "wisdom" ? $(".leaf") : list[at].id === "day" ? $("#dayview") : null, taller = e => e && (e.matches(".msg") ? e.matches(".long") : e.scrollHeight > e.clientHeight + 1); // the two screens made of words, which may scroll by themselves
 const rail = $("#rail"), tall = () => $("#home").offsetHeight;
 // Sideways moves between goals. The words follow your finger; the graph bends into the next goal's.
 rail.addEventListener("scroll", () => {
-  const p = rail.scrollLeft / rail.clientWidth; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); $("#wise").style.opacity = Math.max(0, 1 - Math.abs(p - list.findIndex(g => g.id === "wisdom")) * 1.9); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
+  const p = rail.scrollLeft / rail.clientWidth; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); $("#wise").style.opacity = Math.max(0, 1 - Math.abs(p - list.findIndex(g => g.id === "wisdom")) * 1.9); $("#dayview").style.opacity = Math.max(0, 1 - Math.abs(p - 1) * 1.9); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
   if (!calm) { const w = $(".stage .say"); w.style.transform = `translateX(${-off * rail.clientWidth * .5}px)`; w.style.opacity = 1 - Math.abs(off) * 1.9; }
   if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } select(true); } // a new goal always opens on its main page
 }, { passive: true });
@@ -297,7 +300,7 @@ function sideways(dir) { // from a task page: up to the main page first, then ac
   const g = list[at + dir]; if (g) jump(g.id);
 }
 addEventListener("wheel", e => {
-  if (sheet.open || e.ctrlKey) return; if (taller(pageOf()) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return; // the message is longer than the screen: let it scroll
+  if (sheet.open || e.ctrlKey) return; if (scrollY < 2 && taller(pageOf()) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return; // the message is longer than the screen: let it scroll
   const now = e.timeStamp, H = tall(), s = swipe, // the trackpad's own clock, so a busy page can't split one swipe into two
      dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, dy = e.shiftKey ? 0 : e.deltaY, size = Math.hypot(dx, dy), y = scrollY, home = y < H - 1;
   // A new swipe: after a pause, or when a fading one suddenly speeds up again.
@@ -314,17 +317,17 @@ addEventListener("wheel", e => {
 }, { passive: false });
 const rest = () => { clearTimeout(settle); settle = setTimeout(() => { const H = tall(), y = scrollY; if (finger || gliding) return; if (y <= 1) stable = 0; else if (y >= H - 1) stable = 1; else if (!view) scrollTo(0, 0); else glide(stable ? (y < H * .88 ? 0 : H) : (y > H * .12 ? H : 0)); }, 110); };
 let from = null;
-addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".pan,dialog,.nav") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 } : null; }, { passive: true });
+addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".pan,dialog,.nav,textarea") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 } : null; }, { passive: true });
 addEventListener("touchend", e => { finger = false; const t = e.changedTouches[0], a = from; from = null; if (a?.page) { const dx = a.x - t.clientX, dy = a.y - t.clientY; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) return sideways(Math.sign(dx)); } rest(); }, { passive: true });
 addEventListener("touchcancel", () => { finger = false; from = null; rest(); }, { passive: true });
 addEventListener("scroll", () => {
   const y = scrollY, H = tall(), under = y >= H - 2, was = document.body.classList.contains("down");
-  document.body.classList.toggle("inner", y > H - 80); document.body.classList.toggle("down", under); if (under !== was) dispatchEvent(new Event("horizon")); if (was && !under && view) draw(); // back at the horizon: fly to the new spot
+   document.body.classList.toggle("inner", y > H - 80); document.body.classList.toggle("down", under); if (under !== was) dispatchEvent(new Event("horizon")); if (was && !under && view) draw(); // back at the horizon: fly to the new spot
   if (!gliding) rest();
 }, { passive: true });
 addEventListener("keydown", e => {
   if (typing && ["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); return typing.done(); }
-  if (pageOf() && !sheet.open && ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key)) { e.preventDefault(); return pageOf().scrollBy({ top: (/Up/.test(e.key) ? -1 : 1) * innerHeight * (/Page/.test(e.key) ? .8 : .25), behavior: "smooth" }); }
+  if (pageOf() && !sheet.open && scrollY < 2 && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key)) { e.preventDefault(); return pageOf().scrollBy({ top: (/Up/.test(e.key) ? -1 : 1) * innerHeight * (/Page/.test(e.key) ? .8 : .25), behavior: "smooth" }); }
   if (sheet.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
   e.preventDefault(); sideways(e.key === "ArrowRight" ? 1 : -1);
 });
@@ -433,6 +436,120 @@ function syncBox() { // one time on each device: the token that lets this page s
   $("form", sheet).onsubmit = async e => { e.preventDefault(); const v = $("#tok").value.trim(), m = $("#tokmsg"); if (!v) { m.textContent = "Paste the token first."; return; } m.textContent = "Checking…"; const wrong = await Store.connect(v); if (wrong) m.textContent = `That didn't work: ${wrong}.`; else { sheet.close(); Store.paint(); } };
 }
 
+// ---- My day, right after the note to self. One button when he wakes, his thoughts, one button when the phone goes away. ----
+// Kept on this device only (localStorage "g27-journal"), never in the repo: everything in the repo can be read by anyone through the site.
+// {"YYYY-MM-DD": {up: ms, note: text, done: true, work: ms, home: ms, gym: ms, squat: lb, dead: lb, study: [[from, to]], bed: ms}}. A night belongs to the day before it, also when he goes to bed after midnight.
+const Journal = { get: () => { try { return JSON.parse(localStorage.getItem("g27-journal")) || {}; } catch { return {}; } }, set: j => { try { localStorage.setItem("g27-journal", JSON.stringify(j)); return true; } catch { return false; } } };
+const zone = o => new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", ...o }), clock = ms => zone({ hour: "numeric", minute: "2-digit" }).format(ms), hourNow = () => +zone({ hour: "numeric", hourCycle: "h23" }).format(Date.now());
+const lastBefore = (j, t) => Object.keys(j).filter(d => d < t).sort().at(-1), yesterday = t => { const d = day(t); d.setDate(d.getDate() - 1); return d.toLocaleDateString("en-CA"); };
+// Which button is due: "wake", "day" (he's up, so his thoughts, then bed) or "night" (the phone is away).
+function due() {
+  const j = Journal.get(), t = iso(), e = j[t], h = hourNow(), y = yesterday(t), late = h < 2 && !!j[y] && !j[y].bed; // still up after midnight
+  if (!e && Date.now() - (j[y]?.bed || 0) < 36e5) return { is: "night", d: y }; // went to bed just after midnight, or just before it
+  if (e?.bed) return { is: "night", d: t }; if (e?.up) return { is: "day", d: t }; if (late) return { is: "day", d: y };
+  return { is: h >= 17 ? "day" : "wake", d: t };
+}
+const inBed = (j, d) => { const b = j[lastBefore(j, d)]?.bed, m = b && j[d].up ? Math.round((j[d].up - b) / 6e4) : 0; return m > 30 && m < 960 ? m : 0; }, hm = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
+const studying = e => e.study?.at(-1) && !e.study.at(-1)[1] ? e.study.at(-1)[0] : 0, ended = (e, t) => { if (studying(e)) e.study = [...e.study.slice(0, -1), [studying(e), t]].filter(([a, b]) => b - a >= 6e4); if (e.study && !e.study.length) delete e.study; }; // under a minute is a slip
+const LIFTS = [["squat", "Squat"], ["dead", "Deadlift"]]; // the slots under Gym, once it's logged. One number each, in pounds.
+const lifted = e => e.gym ? LIFTS.filter(([k]) => e[k]).map(([k, s]) => `${s} ${e[k]} lb`).join(", ") : "";
+// One row of five round keys, after Dieter Rams (the Braun ET 66). Each says what a press does now, and its time sits under it. Green marks the one that is due.
+const short = ms => clock(ms).replace(/ [AP]M/, "");
+function keys(e) {
+  const on = studying(e), m = Math.round(studied(e)), late = hourNow() >= 19 || hourNow() < 2;
+  return [["up", "Up", e.up && short(e.up), !!e.up, !e.up && !late, "I'm awake"],
+    ["study", on ? "Stop" : "Study", on ? `since ${short(on)}` : m ? hm(m).replace(" min", "") : "", !on && !!m, !!on, on ? "Stop studying" : "Start studying"],
+    [e.work ? "home" : "work", e.work && !e.home ? "Home" : "Work", e.home && e.work ? `${short(e.work)}–${short(e.home)}` : e.work ? `left ${short(e.work)}` : e.home ? short(e.home) : "", !!(e.work && e.home), false, e.work ? "Came back from work" : "Went to work"],
+    ["gym", "Gym", e.gym ? "✓" : "", !!e.gym, false, "Went to the gym"], ["bed", "Bed", e.bed ? short(e.bed) : "", !!e.bed, late && !e.bed, "Phone away, going to bed"]]
+    .map(([k, s, t, done, due, say]) => `<div class="key"><button data-j="${k}" class="${done ? "done" : ""}${due ? " due" : ""}" aria-label="${say}">${s}</button><span>${t || ""}</span></div>`).join("");
+}
+function lastTap(e) { // what Undo takes back: his latest press
+  const all = ["up", "work", "home", "gym", "bed"].filter(k => e[k]).map(k => [e[k], k, { up: "Up", work: "Work", home: "Home", gym: "Gym", bed: "Bed" }[k]]); if (e.study?.length) { const [a, b] = e.study.at(-1); all.push([b || a, "study", "Study"]); }
+  return all.sort((x, y) => y[0] - x[0])[0];
+}
+const slots = e => e.gym ? `<div class="lifts2">${LIFTS.map(([k, s]) => `<label for="lb-${k}">${s}<input id="lb-${k}" data-lb="${k}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="lb" value="${esc(e[k] || "")}"></label>`).join("")}</div>` : "";
+const workday = e => e.work && e.home ? `Work ${clock(e.work)} to ${clock(e.home)}` : e.work ? `Went to work ${clock(e.work)}` : e.home ? `Came back ${clock(e.home)}` : "";
+// ---- My year: the effort he put in, week by week, and everything he wrote ----
+// A week is one bar. Study that starts before noon is early morning, the rest is evening. A gym day counts as one hour, the length of his class.
+const YEAR0 = "2026-12-28", WEEKS = 53, sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length ? sum(a) / a.length : 0;
+const minsOf = ms => { const [h, m] = zone({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(ms).split(":").map(Number); return h * 60 + m; };
+const wall = m => { m = Math.round((m + 2880) % 1440); return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "AM" : "PM"}`; };
+const studied = (e, part) => sum((e.study || []).filter(([a, b]) => b && (part === undefined || (minsOf(a) < 720 && minsOf(a) >= 120) === (part === "am"))).map(([a, b]) => (b - a) / 6e4));
+function tally(j) { // one row a day, in minutes
+  return Object.keys(j).sort().map(d => { const e = j[d], n = e.up ? inBed(j, d) : 0, up = e.up && minsOf(e.up), w = e.work && e.home ? (e.home - e.work) / 6e4 : 0;
+    return { d, w: Math.floor(gap(YEAR0, d) / 7), am: studied(e, "am"), pm: studied(e, "pm"), gym: e.gym ? 60 : 0, work: w > 0 && w < 1080 ? w : 0, from: e.work && minsOf(e.work), to: e.work && minsOf(e.work) + w, night: n, bed: up - n, up }; }).filter(r => r.w >= 0 && r.w < WEEKS);
+}
+const big = m => m < 600 ? hm(Math.round(m)) : `${Math.round(m / 60).toLocaleString("en-US")} h`;
+const ROWS = [["am", "Early morning study"], ["gym", "Gym"], ["work", "Work"], ["pm", "Evening study"], ["night", "Sleep"]];
+function about(k, on, weeks) { // one plain line under each name
+  const m = f => mean(on.map(f)); if (!on.length) return "Nothing yet.";
+  return k === "gym" ? `${on.length} day${on.length === 1 ? "" : "s"}, about ${(on.length / weeks).toFixed(1).replace(".0", "")} a week` : k === "work" ? `${wall(m(r => r.from))} to ${wall(m(r => r.to))} on average` : k === "night" ? `${hm(Math.round(m(r => r.night)))} a night, ${wall(m(r => r.bed))} to ${wall(m(r => r.up))}` : `${hm(Math.round(m(r => r[k])))} a day, on ${on.length} day${on.length === 1 ? "" : "s"}`;
+}
+function weekly(k, rows, W) { // work and sleep: from when to when. The others: how much.
+  const H = 150, L = 58, B = 26, T = 8, step = (W - L) / WEEKS, bw = Math.max(3, step - 2), span = k === "work" || k === "night", x = i => L + i * step;
+  const by = d3.range(WEEKS).map(i => { const a = rows.filter(r => r.w === i && r[k]); if (!a.length) return null; const m = f => mean(a.map(f));
+    return span ? { a: m(r => k === "work" ? r.from : r.bed), b: m(r => k === "work" ? r.to : r.up) } : { a: 0, b: k === "gym" ? a.length : sum(a.map(r => r[k])) / 60 }; }), has = by.filter(Boolean);
+  const lo = span ? Math.floor(Math.min(...has.map(v => v.a)) / 60) * 60 : 0, hi = span ? Math.ceil(Math.max(...has.map(v => v.b)) / 60) * 60 : k === "gym" ? 7 : Math.max(1, ...has.map(v => v.b)) * 1.05;
+  const y = span ? d3.scaleLinear([lo, hi], [T, H - B]) : d3.scaleLinear([0, hi], [H - B, T]), marks = span ? [lo, Math.round((lo + hi) / 120) * 60, hi] : k === "gym" ? [3, 6] : y.ticks(3).filter(v => v > 0);
+  const label = v => span ? wall(v).replace(":00", "") : k === "gym" ? `${v} days` : `${v} h`, px = v => Math.round(v) + .5;
+  const say = v => !v ? "nothing logged" : span ? `${wall(v.a)} to ${wall(v.b)}` : k === "gym" ? `${v.b} day${v.b === 1 ? "" : "s"}` : hm(Math.round(v.b * 60));
+  const tips = by.map((v, i) => `Week of ${plus(YEAR0, i * 7)}: ${say(v)}`);
+  return `<svg class="weekly" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="One bar for each week of the year. ${has.length} weeks have something in them." data-tips="${esc(JSON.stringify(tips))}" data-l="${L}" data-step="${step}">
+    ${marks.map(v => `<path class="rule" d="M${L} ${px(y(v))}H${W}"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${label(v)}</text>`).join("")}<path class="base" d="M${L} ${px(H - B)}H${W}"/>
+    ${by.map((v, i) => v ? `<rect data-w="${i}" x="${x(i).toFixed(2)}" width="${bw.toFixed(2)}" y="${Math.min(y(v.a), y(v.b)).toFixed(1)}" height="${Math.max(2, Math.abs(y(v.a) - y(v.b))).toFixed(1)}" rx="${Math.min(2, bw / 2)}"/>` : "").join("")}
+    ${[1, 4, 7, 10].map(m => `<text x="${L + gap(YEAR0, `2027-${m}-1`) / 7 * step}" y="${H - 6}">${nice(`2027-${m}-1`, { month: "short" })}</text>`).join("")}</svg>`;
+}
+function liftLog(j) { // the numbers, day by day
+  const ds = Object.keys(j).filter(d => lifted(j[d])).sort().reverse(); if (!ds.length) return "";
+  return `<details class="lifts"><summary><span>Latest: ${lifted(j[ds[0]])}</span></summary>${ds.map(d => `<div><span>${nice(d, { weekday: "short", month: "short", day: "numeric" })}</span><b>${lifted(j[d])}</b></div>`).join("")}</details>`;
+}
+let mode = "today", whole = false; // which half of My day is showing, and whether every note is unfolded
+const twins = () => `<div class="twins" role="group" aria-label="My day">${[["today", "Today"], ["year", "My year"]].map(([k, s]) => `<button data-mode="${k}" aria-pressed="${mode === k}">${s}</button>`).join("")}</div>`;
+function yearPage() {
+  const el = $("#dayview"), j = window.SAMPLE || Journal.get(), rows = tally(j), effort = ROWS.slice(0, 4).map(([k, s]) => [s, sum(rows.map(r => r[k]))]), all = sum(effort.map(e => e[1])), top = Math.max(1, ...effort.map(e => e[1]));
+  const weeks = rows.length ? Math.max(1, rows.at(-1).w - rows[0].w + 1) : 1, wide = innerWidth >= 1000, W = Math.floor(Math.min(el.clientWidth - 2 * parseFloat(getComputedStyle(el).paddingLeft), 1e4) / (wide ? 2 : 1) - (wide ? 30 : 0));
+  const notes = Object.keys(j).filter(d => j[d].note).sort().reverse(), some = whole ? notes : notes.slice(0, 10); el.dataset.w = innerWidth;
+  const sample = window.SAMPLE ? `<p class="sample">Sample numbers, so you can see a full year. <button class="undo" data-mine>Show my own</button></p>` : "";
+  el.innerHTML = `<div class="year">${twins()}${sample}${!rows.length ? '<h1>Nothing logged yet.</h1><p class="lead">Every tap on Today adds up here.</p>' : `<h1>${big(all)} of effort</h1><p class="lead">Since ${nice(rows[0].d)}. This is where it went.</p>
+    <div class="shares">${effort.map(([s, m]) => `<div><span>${s}</span><b>${big(m)}</b><i style="width:${(m / top * 100).toFixed(1)}%"></i></div>`).join("")}</div>
+    <div class="charts">${ROWS.map(([k, s]) => { const on = rows.filter(r => r[k]), line = about(k, on, weeks); return `<section class="chart"><h2>${s}</h2><p class="soft" data-line="${esc(line)}" aria-live="polite">${line}</p>${on.length ? weekly(k, rows, k === "night" && wide ? W * 2 + 60 : W) : ""}${k === "gym" ? liftLog(j) : ""}</section>`; }).join("")}</div>`}
+    ${notes.length ? `<section class="wrote"><h2>What I wrote</h2><div class="list">${some.map(d => `<article class="entry"><h3>${nice(d, { weekday: "long", month: "long", day: "numeric" })}</h3>${j[d].up ? `<p class="soft">Up at ${clock(j[d].up)}</p>` : ""}<p class="said">${esc(j[d].note)}</p></article>`).join("")}</div></section>` : ""}
+    ${rows.length || notes.length ? `<div class="acts">${some.length < notes.length ? `<button class="go" data-whole>Show all ${notes.length}</button>` : ""}<button class="go off" data-copyall>Copy all my days</button></div>` : ""}</div><p class="foot">Your days are kept only on this device.</p>`;
+  $$(".weekly", el).forEach(v => { // touch or point at a week to read it
+    const tips = JSON.parse(v.dataset.tips), line = v.previousElementSibling, off = () => { line.textContent = line.dataset.line; $$(".on", v).forEach(r => r.classList.remove("on")); };
+    const at = ev => { const i = Math.floor((ev.clientX - v.getBoundingClientRect().left - v.dataset.l) / v.dataset.step); off(); if (i < 0 || i >= WEEKS) return; line.textContent = tips[i]; $(`[data-w="${i}"]`, v)?.classList.add("on"); };
+    v.addEventListener("pointermove", at); v.addEventListener("pointerdown", at); v.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") off(); }); });
+}
+// ---- My day: the film (film.js) is the picture at the top of the page. It plays by itself the first time each day, then rests with the flag up. ----
+let raised = false;
+function hang() { // the same picture is hung again each time the page is redrawn, so a press never restarts it
+  const at = $(".frame"); if (!at || !window.Film) return; at.append(Film.canvas); if (raised) return; raised = true; let seen = false; try { seen = !window.SAMPLE && localStorage.getItem("g27-flag") === iso(); localStorage.setItem("g27-flag", iso()); } catch {} seen ? Film.rest() : Film.play();
+}
+
+function dayPage() { // the land fills the screen; the words sit at the top and the keys at the bottom
+  if (mode === "year") return yearPage();
+  const j = Journal.get(), { d } = due(), e = j[d] || {}, last = lastTap(e), el = $("#dayview"); el.dataset.w = innerWidth;
+  el.innerHTML = `<section class="deck">${twins()}<div class="base"><div class="frame"></div><div class="where"><b>${nice(d, { weekday: "long", month: "long", day: "numeric" })}</b><span>${e.bed ? "Good night." : studying(e) ? "Studying" : ""}</span></div>
+    <div class="keys">${keys(e)}</div>${slots(e)}${e.up || e.note ? `<textarea id="note" rows="1" aria-label="What am I thinking? What am I feeling?" placeholder="What am I thinking? What am I feeling?">${esc(e.note || "")}</textarea>` : ""}
+    <p class="back">${last ? `<button class="undo last" data-j="undo">Undo ${last[2]}</button>` : ""}</p></div></section>`;
+  hang();
+  const keep = (k, v) => { const all = Journal.get(); all[d] = { ...all[d] }; if (v) all[d][k] = v; else delete all[d][k]; Journal.set(all); };
+  $$("[data-lb]").forEach(i => { i.oninput = () => { const v = parseFloat(i.value.replace(",", ".")); keep(i.dataset.lb, v > 0 ? v : 0); }; i.onkeydown = ev => { if (ev.key === "Enter") i.blur(); }; });
+  const box = $("#note"); if (!box) return; const fit = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 150) + "px"; }; box.addEventListener("input", () => { fit(); keep("note", box.value.trim()); }); fit(); // saved as he types
+}
+const toTop = () => { dayPage(); $("#dayview").scrollTop = 0; };
+function journal(what) {
+  const j = Journal.get(), { d } = due(), e = j[d] = { ...j[d] }, now = Date.now();
+  if (what === "undo") { const k = lastTap(e)?.[1]; if (k === "study") { const [a, b] = e.study.at(-1); e.study = e.study.slice(0, -1); if (b) e.study.push([a, null]); if (!e.study.length) delete e.study; } else delete e[k]; }
+  else if (what === "study") studying(e) ? ended(e, now) : e.study = [...(e.study || []), [now, null]];
+  else { if (e[what]) return; if (what === "work" || what === "bed") ended(e, now); e[what] = now; } // a key that is done stays done; leaving for work or going to bed ends the study session too
+  if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; if (!ok) $(".where span").textContent = "This browser is blocking storage, so that can't be kept."; else $(`[data-j="${what}"]`)?.focus({ preventScroll: true });
+}
+function copyDays(b) { // plain text, oldest first, to paste into Claude
+  const j = window.SAMPLE || Journal.get(), text = Object.keys(j).sort().map(d => [nice(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), j[d].up && `Up: ${clock(j[d].up)}`, inBed(j, d) && `In bed: ${hm(inBed(j, d))}`, studied(j[d], "am") && `Early morning study: ${hm(Math.round(studied(j[d], "am")))}`, workday(j[d]), j[d].gym && `Gym: ${lifted(j[d]) || "yes"}`, studied(j[d], "pm") && `Evening study: ${hm(Math.round(studied(j[d], "pm")))}`, j[d].bed && `Phone away: ${clock(j[d].bed)}`, j[d].note].filter(Boolean).join("\n")).join("\n\n");
+  navigator.clipboard.writeText(text).then(() => b.textContent = "Copied", () => b.textContent = "Copying was blocked"); setTimeout(() => b.textContent = "Copy all my days", 2500);
+}
+
 // ---- which view ----
 const views = { "ai-agents": aiPage, neetcode: ncPage }; let view = null;
 function route() {
@@ -455,6 +572,11 @@ document.addEventListener("click", e => {
   else if ("unsync" in x) { Store.disconnect(); sheet.close(); }
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
   else if ("down" in x) glide(tall());
+  else if (x.j) journal(x.j);
+  else if (x.mode) { mode = x.mode; toTop(); }
+  else if ("whole" in x) { whole = true; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }
+  else if ("mine" in x) { delete window.SAMPLE; toTop(); }
+  else if ("copyall" in x) copyDays(b);
   else if ("hit" in x) { preview = true; scrollTo(0, 0); }
   else if ("today" in x) { flip("days", planDay().date, t); again(); $("[data-today]").focus({ preventScroll: true }); }
   else if ("onward" in x) { ahead = planDay().date; try { localStorage.setItem("g27-ahead", ahead); } catch {} again(); goTo(todayGroup()); $("[data-today]").focus({ preventScroll: true }); }

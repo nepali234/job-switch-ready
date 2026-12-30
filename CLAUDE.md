@@ -14,6 +14,18 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   everything here.** Every line is fully bright and nothing in the text moves; only a faint dawn behind it follows his scroll (`floating()` in `app.js`).
   Rejected: a timed light that read it to him ("narration is useless"), and dots behind the words, big or small ("distracting"). The text is in
   `wisdom.js`. He finds passages hard when split up, so always keep the whole text in one place.
+- **My day** (Dec 29, 2026) is its own page, right after the note to self (`dayPage()` in `app.js`). It first sat under the House of Wisdom, where he could not find it: he wants a page of its own. His words: he wakes up, presses a button that
+  logs the time, writes his thoughts, done; and one button when the phone goes away and he goes to bed. He then added three taps: went to work, came back (both log the time) and gym (only the day). **Nothing else.**
+  **My year** (the second half of the page, `yearPage()`) is the point of it all: the effort he put in all year. Early morning study, gym, work start and end, evening study and sleep, one bar a week,
+  then everything he wrote. A Start/Stop tap for study feeds it. Logging Gym opens two slots, squat and deadlift only, one number each in lb ("That's it"). The House of Wisdom is personal: he adds to it himself, so don't connect My day to it (three ideas for that were rejected). He rejected a 24-hour ring, a schedule, targets and
+  extra questions as "way too much". **The app always opens on the note to self**, never here: that is how he starts his day.
+  No quote and no countdown here: the note to self has both, so he found them redundant. **The picture on it is a film of the flag going up** (`film.js`, `film/`): the footage from Iwo Jima
+  by Marine Sgt. Bill Genaust, February 23, 1945, public domain, from Wikimedia Commons. It sits at the top of the page, whole and never zoomed, in the page's own black and soft white, with its edges melting away. The first time
+  each day it fades in and plays once, slowly, then rests with the flag up; touching the picture plays it again. Then the date, five round keys (green on the one that is due), his note and one Undo.
+  He rejected it full screen ("too enlarged... jarring... scared"), in brown and cream (didn't match the page), and with a button or a tap that makes it go away. It should feel inspiring in the morning.
+  Rejected before it, so don't bring them back: a duty log ("mundane"), a contour picture in the middle of the page, a full-screen land to fly through, every minute as a grain of sand, a flag we drew ourselves, a whirling dervish that stays on the
+  page ("very complex"), and anything that acts as a timer or a countdown.
+  **His thoughts stay on his device** (`g27-journal` in localStorage). Never save them to this repo: the site makes everything in it public.
 - **The page reopens where he left it**, same screen and same line of the passage (`remember()` / `lastPlace()`, kept in the browser), because phones
   close the page when he switches apps. After 6 hours away it opens on the note to self again.
 - **No habits in the grid** (Dec 29, 2026). He replaced "Daily habits" with **"Why it works"**: eight why-questions, each on a day that already reads that chapter.
