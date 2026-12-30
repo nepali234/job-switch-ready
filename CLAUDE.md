@@ -18,6 +18,8 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   close the page when he switches apps. After 6 hours away it opens on the note to self again.
 - **No habits in the grid** (Dec 29, 2026). He replaced "Daily habits" with **"Why it works"**: eight why-questions, each on a day that already reads that chapter.
   Every box is a concept from the books that he can explain with the book closed. Group names must be concrete ("Under the hood" was too vague).
+- **Readings name real sections** (Dec 29, 2026). Never "first half", "second half" or "the rest of": say where to start and stop, using the names or numbers in
+  the book's own table of contents (on each book's O'Reilly page).
 - **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. On phones it opens zoomed in on today's group.
 - He uses Brave on a phone with Night Mode on, which repaints pages (Dark Reader). `darkreader-lock` in `index.html` asks it not to. Never use a
   dark text outline (`stroke`) for a halo: it turns white and buries the words. The chart labels use the `#halo` filter instead.

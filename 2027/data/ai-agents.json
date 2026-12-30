@@ -541,21 +541,21 @@
   {
    "date": "2026-12-30",
    "book": "1",
-   "read": "Chapter 2, part 1",
+   "read": "Chapter 2, Part 1: “Input and Output Tokens” through “The Transformer Architecture”",
    "boxes": [],
    "make": "Five lines on what happens between pressing Enter and seeing the first word."
   },
   {
    "date": "2026-12-31",
    "book": "1",
-   "read": "Chapter 2, part 2",
+   "read": "Chapter 2, Part 2: “How Self-Attention Works” through “Mixture of Experts”",
    "boxes": [],
    "make": "Three questions about attention that you want book 2 to answer."
   },
   {
    "date": "2027-01-01",
    "book": "1",
-   "read": "Chapter 3, first half",
+   "read": "Chapter 3: “The Paradigm Shift from Train-Time Compute to Test-Time Compute” through “Best-of-N Samples”",
    "boxes": [
     "reasoning"
    ],
@@ -564,7 +564,7 @@
   {
    "date": "2027-01-02",
    "book": "1",
-   "read": "Chapter 3, second half. Chapter 4 through “Long-Term Memory”",
+   "read": "Chapter 3: “Modifying Proposal Distribution” through “Reasoning in Latent Space”. Then chapter 4: “Types of Memory” through “Long-Term Memory”, stopping at “Retrieval-Augmented Generation”",
    "boxes": [
     "short-long"
    ],
@@ -573,7 +573,7 @@
   {
    "date": "2027-01-03",
    "book": "1",
-   "read": "The rest of chapter 4",
+   "read": "Chapter 4: “Retrieval-Augmented Generation” through “Context As the Specification”",
    "boxes": [
     "what-in-context",
     "agent-memory"
@@ -626,7 +626,7 @@
   {
    "date": "2027-01-09",
    "book": "1",
-   "read": "Chapter 6: reflection. Chapter 7 through the benchmarks",
+   "read": "Chapter 6: reflection. Then chapter 7: “Public Benchmarks and Leaderboards” through “Reading Benchmark Scores Critically”",
    "boxes": [
     "reflect"
    ],
@@ -635,7 +635,7 @@
   {
    "date": "2027-01-10",
    "book": "1",
-   "read": "The rest of chapter 7",
+   "read": "Chapter 7: “Outcome Evaluation” through “Building Your Own Evals”",
    "boxes": [
     "simple-eval"
    ],
@@ -644,7 +644,7 @@
   {
    "date": "2027-01-11",
    "book": "1",
-   "read": "Chapter 8, first half",
+   "read": "Chapter 8: “The Multi-Agent System” up to “Communication Protocols”",
    "boxes": [
     "one-enough",
     "split"
@@ -654,7 +654,7 @@
   {
    "date": "2027-01-12",
    "book": "1",
-   "read": "Chapter 8, second half",
+   "read": "Chapter 8: “Communication Protocols” through “Agent Laboratory”",
    "boxes": [
     "handoff",
     "teams-break"
@@ -673,7 +673,7 @@
   {
    "date": "2027-01-14",
    "book": "1",
-   "read": "Chapter 10, first half",
+   "read": "Chapter 10: “Users and Builders of Code Agents and Large Language Models” through “Context Management”",
    "boxes": [
     "coding-agent"
    ],
@@ -682,7 +682,7 @@
   {
    "date": "2027-01-15",
    "book": "1",
-   "read": "Chapter 10, second half",
+   "read": "Chapter 10: “Code Agents for Software Engineering” through “Building Code LLMs”",
    "boxes": [
     "trace-coding"
    ],
@@ -701,7 +701,7 @@
   {
    "date": "2027-01-17",
    "book": "2",
-   "read": "Chapter 2: tokenizing text",
+   "read": "Sections 2.1 to 2.5: word embeddings, and turning text into tokens",
    "boxes": [
     "tokens"
    ],
@@ -710,7 +710,7 @@
   {
    "date": "2027-01-18",
    "book": "2",
-   "read": "Chapter 2: data sampling and embeddings",
+   "read": "Sections 2.6 to 2.8: data sampling, token embeddings and word positions",
    "boxes": [
     "embeddings"
    ],
@@ -719,7 +719,7 @@
   {
    "date": "2027-01-19",
    "book": "2",
-   "read": "Chapter 3: simple self-attention",
+   "read": "Sections 3.1 to 3.3: why long sentences were a problem, and simple self-attention",
    "boxes": [
     "why-attention"
    ],
@@ -728,21 +728,21 @@
   {
    "date": "2027-01-20",
    "book": "2",
-   "read": "Chapter 3: self-attention with trainable weights",
+   "read": "Section 3.4: self-attention with trainable weights",
    "boxes": [],
    "make": "One line each on query, key and value."
   },
   {
    "date": "2027-01-21",
    "book": "2",
-   "read": "Chapter 3: hiding future words",
+   "read": "Section 3.5: hiding future words",
    "boxes": [],
    "make": "A sentence on why the model must not see the words ahead."
   },
   {
    "date": "2027-01-22",
    "book": "2",
-   "read": "Chapter 3: multi-head attention",
+   "read": "Section 3.6: multi-head attention",
    "boxes": [
     "heads"
    ],
@@ -760,21 +760,21 @@
   {
    "date": "2027-01-24",
    "book": "2",
-   "read": "Chapter 4, first half",
+   "read": "Sections 4.1 to 4.4: the GPT layout, layer normalization, the feed forward network and shortcut connections",
    "boxes": [],
    "make": "A sketch of a transformer block with each part labeled."
   },
   {
    "date": "2027-01-25",
    "book": "2",
-   "read": "Chapter 4: the transformer block",
+   "read": "Section 4.5: the transformer block",
    "boxes": [],
    "make": "One transformer block that runs, typed by you."
   },
   {
    "date": "2027-01-26",
    "book": "2",
-   "read": "The rest of chapter 4",
+   "read": "Sections 4.6 and 4.7: coding the GPT model, and generating text",
    "boxes": [
     "small-gpt"
    ],
@@ -783,7 +783,7 @@
   {
    "date": "2027-01-27",
    "book": "2",
-   "read": "Chapter 5: measuring loss",
+   "read": "Section 5.1: measuring loss",
    "boxes": [
     "loss"
    ],
@@ -792,14 +792,14 @@
   {
    "date": "2027-01-28",
    "book": "2",
-   "read": "Chapter 5: training the model",
+   "read": "Section 5.2: training the model",
    "boxes": [],
    "make": "The training loop as four steps in plain words."
   },
   {
    "date": "2027-01-29",
    "book": "2",
-   "read": "Chapter 5: controlling randomness, and saving the model",
+   "read": "Sections 5.3 and 5.4: controlling randomness, and saving the model",
    "boxes": [],
    "make": "The same prompt at a low and a high temperature, side by side."
   },
@@ -815,7 +815,7 @@
   {
    "date": "2027-01-31",
    "book": "2",
-   "read": "The rest of chapter 5: loading GPT-2",
+   "read": "Section 5.5: loading GPT-2's weights from OpenAI",
    "boxes": [
     "gpt2-weights"
    ],
@@ -824,14 +824,14 @@
   {
    "date": "2027-02-01",
    "book": "2",
-   "read": "Chapter 6, first half",
+   "read": "Sections 6.1 to 6.5: kinds of fine-tuning, the spam data, and adding a classification head",
    "boxes": [],
    "make": "The spam data ready, and a sentence on what has to change in the model."
   },
   {
    "date": "2027-02-02",
    "book": "2",
-   "read": "Chapter 6, second half",
+   "read": "Sections 6.6 to 6.8: loss and accuracy, fine-tuning, and using it as a spam classifier",
    "boxes": [
     "spam"
    ],
@@ -840,21 +840,21 @@
   {
    "date": "2027-02-03",
    "book": "2",
-   "read": "Chapter 7: preparing the instruction data",
+   "read": "Sections 7.1 to 7.4: preparing the instruction data",
    "boxes": [],
    "make": "Three instruction-and-answer examples of your own."
   },
   {
    "date": "2027-02-04",
    "book": "2",
-   "read": "Chapter 7: fine-tuning",
+   "read": "Sections 7.5 and 7.6: loading a pretrained model and fine-tuning it on instructions",
    "boxes": [],
    "make": "One prompt with the answer before and after training."
   },
   {
    "date": "2027-02-05",
    "book": "2",
-   "read": "The rest of chapter 7",
+   "read": "Sections 7.7 to 7.9: saving its answers and scoring them",
    "boxes": [
     "instructions"
    ],
@@ -890,7 +890,7 @@
   {
    "date": "2027-02-09",
    "book": "3",
-   "read": "Chapter 2: sampling",
+   "read": "Chapter 2: “Sampling Fundamentals” and “Sampling Strategies”",
    "boxes": [
     "sampling"
    ],
@@ -899,7 +899,7 @@
   {
    "date": "2027-02-10",
    "book": "3",
-   "read": "The rest of chapter 2",
+   "read": "Chapter 2: “Test Time Compute” through “The Probabilistic Nature of AI”",
    "boxes": [
     "hallucinate"
    ],
@@ -908,7 +908,7 @@
   {
    "date": "2027-02-11",
    "book": "3",
-   "read": "Chapter 3, first half",
+   "read": "Chapter 3: “Challenges of Evaluating Foundation Models” through “Introduction to Embedding”",
    "boxes": [
     "why-test"
    ],
@@ -917,7 +917,7 @@
   {
    "date": "2027-02-12",
    "book": "3",
-   "read": "Chapter 3, second half",
+   "read": "Chapter 3: “AI as a Judge” through “The Future of Comparative Evaluation”",
    "boxes": [],
    "make": "Two reasons to trust an AI judge, and two reasons not to."
   },
@@ -933,7 +933,7 @@
   {
    "date": "2027-02-14",
    "book": "3",
-   "read": "Chapter 5, first half",
+   "read": "Chapter 5: “Introduction to Prompting” through “Organize and Version Prompts”",
    "boxes": [
     "prompt"
    ],
@@ -942,7 +942,7 @@
   {
    "date": "2027-02-15",
    "book": "3",
-   "read": "Chapter 5: defending against prompt attacks",
+   "read": "Chapter 5: “Defensive Prompt Engineering” through “Defenses Against Prompt Attacks”",
    "boxes": [
     "prompt-attack"
    ],
@@ -969,7 +969,7 @@
   {
    "date": "2027-02-18",
    "book": "3",
-   "read": "The rest of chapter 6",
+   "read": "Chapter 6: “Agent Failure Modes and Evaluation” and “Memory”",
    "boxes": [
     "agent-fails"
    ],
@@ -978,7 +978,7 @@
   {
    "date": "2027-02-19",
    "book": "3",
-   "read": "Chapter 7: when to fine-tune, and when not to",
+   "read": "Chapter 7: “Finetuning Overview” through “Finetuning and RAG”",
    "boxes": [
     "no-finetune"
    ],
@@ -987,7 +987,7 @@
   {
    "date": "2027-02-20",
    "book": "3",
-   "read": "The rest of chapter 7",
+   "read": "Chapter 7: “Memory Bottlenecks” through “Finetuning Tactics”",
    "boxes": [
     "why-lora"
    ],
@@ -996,7 +996,7 @@
   {
    "date": "2027-02-21",
    "book": "3",
-   "read": "Chapter 8, first half",
+   "read": "Chapter 8: “Data Curation” through “Data Acquisition and Annotation”",
    "boxes": [
     "bad-data"
    ],
@@ -1005,14 +1005,14 @@
   {
    "date": "2027-02-22",
    "book": "3",
-   "read": "The rest of chapter 8",
+   "read": "Chapter 8: “Data Augmentation and Synthesis” through “Format Data”",
    "boxes": [],
    "make": "Two sentences on when AI-made training data helps and when it hurts."
   },
   {
    "date": "2027-02-23",
    "book": "3",
-   "read": "Chapter 9: understanding inference",
+   "read": "Chapter 9: “Inference Overview” through “AI Accelerators”",
    "boxes": [
     "slow"
    ],
@@ -1021,7 +1021,7 @@
   {
    "date": "2027-02-24",
    "book": "3",
-   "read": "Chapter 9: making the model faster",
+   "read": "Chapter 9: “Model Optimization”",
    "boxes": [
     "why-round"
    ],
@@ -1030,14 +1030,14 @@
   {
    "date": "2027-02-25",
    "book": "3",
-   "read": "The rest of chapter 9",
+   "read": "Chapter 9: “Inference Service Optimization”",
    "boxes": [],
    "make": "Three ways to speed up an AI app, easiest first."
   },
   {
    "date": "2027-02-26",
    "book": "3",
-   "read": "Chapter 10: architecture, first half",
+   "read": "Chapter 10: “Step 1. Enhance Context” and “Step 2. Put in Guardrails”",
    "boxes": [
     "guardrails"
    ],
@@ -1046,7 +1046,7 @@
   {
    "date": "2027-02-27",
    "book": "3",
-   "read": "Chapter 10: architecture, second half",
+   "read": "Chapter 10: “Step 3. Add Model Router and Gateway” through “AI Pipeline Orchestration”",
    "boxes": [
     "system"
    ],
@@ -1055,7 +1055,7 @@
   {
    "date": "2027-02-28",
    "book": "3",
-   "read": "The rest of chapter 10",
+   "read": "Chapter 10: “User Feedback” through “Feedback Limitations”",
    "boxes": [
     "feedback"
    ],
@@ -1092,7 +1092,7 @@
   {
    "date": "2027-03-05",
    "book": "4",
-   "read": "Chapter 3, first half",
+   "read": "Chapter 3: “Establishing Terminology” through “Open Coding: Reading and Labeling Traces”",
    "boxes": [
     "traces"
    ],
@@ -1101,7 +1101,7 @@
   {
    "date": "2027-03-06",
    "book": "4",
-   "read": "The rest of chapter 3, and chapter 4",
+   "read": "Chapter 3: “Axial Coding: Structuring Failure Modes” through “Putting It Together”. Then all of chapter 4",
    "boxes": [
     "sort-fails"
    ],
@@ -1110,7 +1110,7 @@
   {
    "date": "2027-03-07",
    "book": "4",
-   "read": "Chapter 5, up to writing judge prompts",
+   "read": "Chapter 5: “Defining the Right Metrics” through “Writing LLM-as-Judge Prompts”",
    "boxes": [
     "check",
     "judge"
@@ -1120,7 +1120,7 @@
   {
    "date": "2027-03-08",
    "book": "4",
-   "read": "The rest of chapter 5",
+   "read": "Chapter 5: “Data Splits for Designing and Validating LLM-as-Judge” through “Putting It Together”",
    "boxes": [
     "trust-judge"
    ],
