@@ -20,12 +20,18 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   then everything he wrote. A Start/Stop tap for study feeds it. Logging Gym opens two slots, squat and deadlift only, one number each in lb ("That's it"). The House of Wisdom is personal: he adds to it himself, so don't connect My day to it (three ideas for that were rejected). He rejected a 24-hour ring, a schedule, targets and
   extra questions as "way too much". **The app always opens on the note to self**, never here: that is how he starts his day.
   No quote and no countdown here: the note to self has both, so he found them redundant. **The picture on it is a film of the flag going up** (`film.js`, `film/`): the footage from Iwo Jima
-  by Marine Sgt. Bill Genaust, February 23, 1945, public domain, from Wikimedia Commons. It sits at the top of the page, whole and never zoomed, in the page's own black and soft white, with its edges melting away. The first time
-  each day it fades in and plays once, slowly, then rests with the flag up; touching the picture plays it again. Then the date, five round keys (green on the one that is due), his note and one Undo.
+  by Marine Sgt. Bill Genaust, February 23, 1945, public domain, from Wikimedia Commons. It sits at the top of the page, small, in the page's own black and soft white, with its edges melting away. **The flag must end up in the middle of the page** (Dec 29, 2026: he disliked it
+  off to the side): the view starts on the men and follows the flag to the center as it rises. That move, and the in-between frames that keep the slow rise smooth, are already in the pictures; the original frames are in git at 175824a.
+  The first time each day it fades in and plays once (8.5 s for the rise, then the wave at the speed of life), then rests with the whole flag showing; touching the picture plays it again. Then the date, five ticks, his note and one Undo.
+  **The buttons are the app's own parts** (Dec 29, 2026): one white capsule at the bottom says what to do now (`upNext()`), and five circles are the same `.tick` as on NeetCode, outlined, then green with a check (`marks()`). A press must
+  answer: the circle pops, the capsule turns green and says what was kept ("Up at 3:04 AM"), then offers the next thing (`struck()`). Rejected: flat gray and sage round keys ("no impression"), and shiny domed keys with glow ("everything looks so off").
+  Before restyling anything here, look at the other pages first. Once he is up the flag gets smaller to make room for his thoughts. His phone screen is about 466x678.
   He rejected it full screen ("too enlarged... jarring... scared"), in brown and cream (didn't match the page), and with a button or a tap that makes it go away. It should feel inspiring in the morning.
   Rejected before it, so don't bring them back: a duty log ("mundane"), a contour picture in the middle of the page, a full-screen land to fly through, every minute as a grain of sand, a flag we drew ourselves, a whirling dervish that stays on the
   page ("very complex"), and anything that acts as a timer or a countdown.
   **His thoughts stay on his device** (`g27-journal` in localStorage). Never save them to this repo: the site makes everything in it public.
+- **All-black My day after a reload** (Dec 29, 2026): the menu said "My day" but the row of screens was parked on the empty one beside it. `hold()`/`park()` in `app.js` put it back until he touches the page.
+  Also no CSS mask on `.diary` (a page that scrolls). Test reloads in WebKit too, not only Chrome.
 - **The page reopens where he left it**, same screen and same line of the passage (`remember()` / `lastPlace()`, kept in the browser), because phones
   close the page when he switches apps. After 6 hours away it opens on the note to self again.
 - **No habits in the grid** (Dec 29, 2026). He replaced "Daily habits" with **"Why it works"**: eight why-questions, each on a day that already reads that chapter.

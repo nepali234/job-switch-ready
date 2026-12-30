@@ -132,7 +132,7 @@ function hit(real) { // T-0: into the target, and a shockwave runs along the hor
   if (calm || real && Math.hypot(dx, dy) < 6) return boom();
   flight = d3.timer(t => { const p = Math.min(1, t / 1700), s = len * d3.easeQuadIn(p); put(me, path, s, k); point(me); svg.select(".mine").attr("stroke-dasharray", `${total + Math.max(0, s - craft.L * .42)} 99999`); if (p === 1) { flight.stop(); boom(); } });
 }
-const tabs = g => { document.body.classList.toggle("mirror", g.id === "mirror"); document.body.classList.toggle("wisdom", g.id === "wisdom" || g.id === "day"); $(".yr").classList.toggle("on", g.id === "mirror");
+const tabs = g => { document.body.classList.toggle("mirror", g.id === "mirror"); document.body.classList.toggle("wisdom", g.id === "wisdom" || g.id === "day"); document.body.classList.toggle("day", g.id === "day"); $(".yr").classList.toggle("on", g.id === "mirror");
   $$("[data-nav]").forEach(a => { const on = a.dataset.nav === g.id; a.classList.toggle("on", on); if (on) a.parentNode.scrollTo({ left: a.offsetLeft - a.parentNode.offsetLeft - 60, behavior: calm ? "auto" : "smooth" }); }); };
 function draw(move) {
   tabs(list[at]); if (list[at].id === "wisdom") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; return recite(); }
@@ -273,8 +273,16 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) remem
 const pageOf = () => list[at].id === "mirror" ? $(".msg") : list[at].id === "wisdom" ? $(".leaf") : list[at].id === "day" ? $("#dayview") : null, taller = e => e && (e.matches(".msg") ? e.matches(".long") : e.scrollHeight > e.clientHeight + 1); // the two screens made of words, which may scroll by themselves
 const rail = $("#rail"), tall = () => $("#home").offsetHeight;
 // Sideways moves between goals. The words follow your finger; the graph bends into the next goal's.
+// A phone can ignore or undo the jump to a screen while the page is still being laid out. Then the menu says "My day" but the row is parked on the empty screen beside it: all black.
+// So until he touches the page, the row is checked and put back where it belongs. How bright each screen is never waits for a scroll either.
+let parked = true;
+const shade = () => { const p = rail.scrollLeft / rail.clientWidth; if (!isFinite(p)) return null; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); $("#wise").style.opacity = Math.max(0, 1 - Math.abs(p - list.findIndex(g => g.id === "wisdom")) * 1.9); $("#dayview").style.opacity = Math.max(0, 1 - Math.abs(p - 1) * 1.9); return p; };
+function park() { if (!parked || !rail.clientWidth) return; const x = at * rail.clientWidth; if (Math.abs(rail.scrollLeft - x) > 1) { rail.scrollTo({ left: x, behavior: "instant" }); if (Math.abs(rail.scrollLeft - x) > 1) rail.scrollLeft = x; } shade(); }
+function hold() { parked = true; park(); requestAnimationFrame(park); [60, 200, 500, 1000, 2000].forEach(ms => setTimeout(park, ms)); clearTimeout(hold.t); hold.t = setTimeout(() => { parked = false; }, 2500); }
+["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => addEventListener(k, () => { parked = false; }, { passive: true, capture: true }));
+new ResizeObserver(() => { if (parked) park(); }).observe(rail); addEventListener("load", park);
 rail.addEventListener("scroll", () => {
-  const p = rail.scrollLeft / rail.clientWidth; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); $("#wise").style.opacity = Math.max(0, 1 - Math.abs(p - list.findIndex(g => g.id === "wisdom")) * 1.9); $("#dayview").style.opacity = Math.max(0, 1 - Math.abs(p - 1) * 1.9); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
+  const p = shade(); if (p === null) return; if (parked && Math.round(p) !== at) return park(); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
   if (!calm) { const w = $(".stage .say"); w.style.transform = `translateX(${-off * rail.clientWidth * .5}px)`; w.style.opacity = 1 - Math.abs(off) * 1.9; }
   if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } select(true); } // a new goal always opens on its main page
 }, { passive: true });
@@ -453,15 +461,18 @@ const inBed = (j, d) => { const b = j[lastBefore(j, d)]?.bed, m = b && j[d].up ?
 const studying = e => e.study?.at(-1) && !e.study.at(-1)[1] ? e.study.at(-1)[0] : 0, ended = (e, t) => { if (studying(e)) e.study = [...e.study.slice(0, -1), [studying(e), t]].filter(([a, b]) => b - a >= 6e4); if (e.study && !e.study.length) delete e.study; }; // under a minute is a slip
 const LIFTS = [["squat", "Squat"], ["dead", "Deadlift"]]; // the slots under Gym, once it's logged. One number each, in pounds.
 const lifted = e => e.gym ? LIFTS.filter(([k]) => e[k]).map(([k, s]) => `${s} ${e[k]} lb`).join(", ") : "";
-// One row of five round keys, after Dieter Rams (the Braun ET 66). Each says what a press does now, and its time sits under it. Green marks the one that is due.
+// Made of the same parts as the other pages: the white capsule at the bottom is what to do now, and the five circles are ticks, outlined until done, then green with a check.
 const short = ms => clock(ms).replace(/ [AP]M/, "");
-function keys(e) {
-  const on = studying(e), m = Math.round(studied(e)), late = hourNow() >= 19 || hourNow() < 2;
-  return [["up", "Up", e.up && short(e.up), !!e.up, !e.up && !late, "I'm awake"],
-    ["study", on ? "Stop" : "Study", on ? `since ${short(on)}` : m ? hm(m).replace(" min", "") : "", !on && !!m, !!on, on ? "Stop studying" : "Start studying"],
-    [e.work ? "home" : "work", e.work && !e.home ? "Home" : "Work", e.home && e.work ? `${short(e.work)}–${short(e.home)}` : e.work ? `left ${short(e.work)}` : e.home ? short(e.home) : "", !!(e.work && e.home), false, e.work ? "Came back from work" : "Went to work"],
-    ["gym", "Gym", e.gym ? "✓" : "", !!e.gym, false, "Went to the gym"], ["bed", "Bed", e.bed ? short(e.bed) : "", !!e.bed, late && !e.bed, "Phone away, going to bed"]]
-    .map(([k, s, t, done, due, say]) => `<div class="key"><button data-j="${k}" class="${done ? "done" : ""}${due ? " due" : ""}" aria-label="${say}">${s}</button><span>${t || ""}</span></div>`).join("");
+function marks(e) {
+  const on = studying(e), m = Math.round(studied(e)), out = e.work && !e.home;
+  return [["up", "Up", e.up && short(e.up), !!e.up, 0, "I'm up"], ["study", "Study", on ? `since ${short(on)}` : m ? hm(m).replace(" h", "h").replace(/(\d) min/, "$1m") : "", !on && !!m, on, on ? "Stop studying" : "Start studying"],
+    [e.work ? "home" : "work", "Work", e.home && e.work ? `${short(e.work)}–${short(e.home)}` : e.work ? `left ${short(e.work)}` : e.home ? short(e.home) : "", !!(e.work && e.home), out, e.work ? "I'm home" : "Leaving for work"],
+    ["gym", "Gym", "", !!e.gym, 0, "Went to the gym"], ["bed", "Bed", e.bed ? short(e.bed) : "", !!e.bed, 0, "Phone away, going to bed"]]
+    .map(([k, s, t, done, on, say]) => `<div class="mark"><button class="tick${on ? " on" : ""}" data-j="${k}" aria-pressed="${done}" aria-label="${say}">✓</button><b>${s}</b><span>${t || ""}</span></div>`).join("");
+}
+function upNext(e, d) { // the one thing the capsule offers. The circles do the rest, in any order.
+  const h = hourNow(), late = h >= 19 || h < 2, wd = day(d).getDay();
+  return e.bed ? null : studying(e) ? ["study", "Stop studying"] : e.work && !e.home ? ["home", "I'm home"] : !e.up && h >= 2 && h < 12 ? ["up", "I'm up"] : late ? ["bed", "Phone away, going to bed"] : e.study?.length && !e.work && h < 12 && wd % 6 ? ["work", "Leaving for work"] : ["study", "Start studying"];
 }
 function lastTap(e) { // what Undo takes back: his latest press
   const all = ["up", "work", "home", "gym", "bed"].filter(k => e[k]).map(k => [e[k], k, { up: "Up", work: "Work", home: "Home", gym: "Gym", bed: "Bed" }[k]]); if (e.study?.length) { const [a, b] = e.study.at(-1); all.push([b || a, "study", "Study"]); }
@@ -529,9 +540,11 @@ function hang() { // the same picture is hung again each time the page is redraw
 function dayPage() { // the land fills the screen; the words sit at the top and the keys at the bottom
   if (mode === "year") return yearPage();
   const j = Journal.get(), { d } = due(), e = j[d] || {}, last = lastTap(e), el = $("#dayview"); el.dataset.w = innerWidth;
-  el.innerHTML = `<section class="deck">${twins()}<div class="base"><div class="frame"></div><div class="where"><b>${nice(d, { weekday: "long", month: "long", day: "numeric" })}</b><span>${e.bed ? "Good night." : studying(e) ? "Studying" : ""}</span></div>
-    <div class="keys">${keys(e)}</div>${slots(e)}${e.up || e.note ? `<textarea id="note" rows="1" aria-label="What am I thinking? What am I feeling?" placeholder="What am I thinking? What am I feeling?">${esc(e.note || "")}</textarea>` : ""}
-    <p class="back">${last ? `<button class="undo last" data-j="undo">Undo ${last[2]}</button>` : ""}</p></div></section>`;
+  const next = upNext(e, d), was = $(".frame")?.offsetWidth;
+  el.innerHTML = `<section class="deck${last || e.note ? " begun" : ""}">${twins()}<div class="frame"></div><h2 class="date">${nice(d, { weekday: "long", month: "long", day: "numeric" })}</h2>
+    <div class="marks">${marks(e)}</div>${slots(e)}${e.up || e.note ? `<textarea id="note" rows="1" aria-label="What am I thinking? What am I feeling?" placeholder="What am I thinking? What am I feeling?">${esc(e.note || "")}</textarea>` : ""}
+    <p class="back">${last ? `<button class="undo last" data-j="undo">Undo ${last[2]}</button>` : ""}</p><div class="nextup">${next ? `<button class="go" data-j="${next[0]}">${next[1]}</button>` : `<p class="go said2">Good night.</p>`}</div></section>`;
+  const frame = $(".frame"), wide = frame.offsetWidth; if (was && was !== wide && !calm) frame.animate([{ width: was + "px" }, { width: wide + "px" }], { duration: 700, easing: "cubic-bezier(.3,.7,.2,1)" }); // once he is up, the flag steps back and makes room for his thoughts
   hang();
   const keep = (k, v) => { const all = Journal.get(); all[d] = { ...all[d] }; if (v) all[d][k] = v; else delete all[d][k]; Journal.set(all); };
   $$("[data-lb]").forEach(i => { i.oninput = () => { const v = parseFloat(i.value.replace(",", ".")); keep(i.dataset.lb, v > 0 ? v : 0); }; i.onkeydown = ev => { if (ev.key === "Enter") i.blur(); }; });
@@ -539,11 +552,22 @@ function dayPage() { // the land fills the screen; the words sit at the top and 
 }
 const toTop = () => { dayPage(); $("#dayview").scrollTop = 0; };
 function journal(what) {
-  const j = Journal.get(), { d } = due(), e = j[d] = { ...j[d] }, now = Date.now();
+  const j = Journal.get(), { d } = due(), e = j[d] = { ...j[d] }, now = Date.now(); let told = "";
   if (what === "undo") { const k = lastTap(e)?.[1]; if (k === "study") { const [a, b] = e.study.at(-1); e.study = e.study.slice(0, -1); if (b) e.study.push([a, null]); if (!e.study.length) delete e.study; } else delete e[k]; }
-  else if (what === "study") studying(e) ? ended(e, now) : e.study = [...(e.study || []), [now, null]];
-  else { if (e[what]) return; if (what === "work" || what === "bed") ended(e, now); e[what] = now; } // a key that is done stays done; leaving for work or going to bed ends the study session too
-  if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; if (!ok) $(".where span").textContent = "This browser is blocking storage, so that can't be kept."; else $(`[data-j="${what}"]`)?.focus({ preventScroll: true });
+  else if (what === "study") { const from = studying(e); if (from) { ended(e, now); told = now - from < 6e4 ? "Under a minute, so not counted" : `Studied ${hm(Math.round((now - from) / 6e4))}`; } else { e.study = [...(e.study || []), [now, null]]; told = "Studying"; } }
+  else { if (e[what]) return; if (what === "work" || what === "bed") ended(e, now); e[what] = now; told = { up: `Up at ${clock(now)}`, work: `Left for work at ${clock(now)}`, home: `Home at ${clock(now)}`, gym: "Gym day", bed: "Good night." }[what]; } // a key that is done stays done; leaving for work or going to bed ends the study session too
+  if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; if (!ok) $(".nextup .go").textContent = "This browser is blocking storage"; else { struck(what, told); }
+}
+// What a press feels like, the same as on the other pages: the button gives a little, the circle fills in green with a check, and the capsule says what was kept, then offers the next thing.
+const GIVES = ".tick,.go,.twins button,.undo"; // .down is set by hand because phones skip :active
+addEventListener("pointerdown", e => { e.target.closest?.(GIVES)?.classList.add("down"); }, { passive: true });
+["pointerup", "pointercancel"].forEach(k => addEventListener(k, () => $$(".down").forEach(b => b.matches("button") && setTimeout(() => b.classList.remove("down"), 90)), { passive: true }));
+function struck(k, told) {
+  const go = $(".nextup .go"), tick = $(`.mark [data-j="${k}"]`) || $('.mark [data-j="home"]'); if (k === "undo") return; try { navigator.vibrate?.(12); } catch {}
+  if (k === "gym") $(".lifts2")?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  pop(tick, [{ transform: "scale(1.35)" }, {}], 500); if (!told) return;
+  const next = go.textContent, kept = !told.startsWith("Under"); go.textContent = (kept && told !== "Studying" ? "✓ " : "") + told; go.classList.add("kept"); pop(go, [{ transform: "scale(.96)" }, {}], 420);
+  setTimeout(() => { if (!go.isConnected) return; go.classList.remove("kept"); go.textContent = next; if (!calm) go.animate([{ color: "#0000" }, {}], { duration: 350 }); }, 1500);
 }
 function copyDays(b) { // plain text, oldest first, to paste into Claude
   const j = window.SAMPLE || Journal.get(), text = Object.keys(j).sort().map(d => [nice(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), j[d].up && `Up: ${clock(j[d].up)}`, inBed(j, d) && `In bed: ${hm(inBed(j, d))}`, studied(j[d], "am") && `Early morning study: ${hm(Math.round(studied(j[d], "am")))}`, workday(j[d]), j[d].gym && `Gym: ${lifted(j[d]) || "yes"}`, studied(j[d], "pm") && `Evening study: ${hm(Math.round(studied(j[d], "pm")))}`, j[d].bed && `Phone away: ${clock(j[d].bed)}`, j[d].note].filter(Boolean).join("\n")).join("\n\n");
@@ -553,7 +577,7 @@ function copyDays(b) { // plain text, oldest first, to paste into Claude
 // ---- which view ----
 const views = { "ai-agents": aiPage, neetcode: ncPage }; let view = null;
 function route() {
-  home(); const id = location.hash.slice(1), named = list.some(g => g.id === id), back = first && !named ? lastPlace() : null; jump(named ? id : back?.id || list[0].id, true); select(!first);
+  home(); const id = location.hash.slice(1), named = list.some(g => g.id === id), back = first && !named ? lastPlace() : null; jump(named ? id : back?.id || list[0].id, true); select(!first); if (named || back) hold();
   if (back?.top && drift) { const go = () => drift?.go(back.top); go(); document.fonts?.ready.then(go); }
 }
 const again = () => { if (!view) return; views[view](); list = goals(); draw(); }; // the graph behind keeps up with every tick
@@ -597,7 +621,7 @@ scrollTo(0, 0); route();
 let seenDay = iso(), before = JSON.stringify(S);
 document.addEventListener("visibilitychange", async () => { // back later, or ticks from another device
   if (document.hidden || sheet.open) return; if (iso() !== seenDay) return location.reload();
-  await Store.load(); const now = JSON.stringify(Store.view()); if (now === before && now === JSON.stringify(S) || sheet.open) return; before = now; S = Store.view(); const id = list[at].id; home(); at = Math.max(0, list.findIndex(g => g.id === id)); jump(list[at].id, true); if (view) again(); else draw(); Store.paint();
+  await Store.load(); const now = JSON.stringify(Store.view()); if (now === before && now === JSON.stringify(S) || sheet.open) return; before = now; S = Store.view(); const id = list[at].id; home(); at = Math.max(0, list.findIndex(g => g.id === id)); jump(list[at].id, true); hold(); if (view) again(); else draw(); Store.paint();
 });
-addEventListener("pageshow", e => { if (e.persisted) { gliding = 0; stable = 0; scrollTo(0, 0); } });
+addEventListener("pageshow", e => { if (e.persisted) { gliding = 0; stable = 0; scrollTo(0, 0); hold(); } });
 }
