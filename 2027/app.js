@@ -336,7 +336,7 @@ function cell(b, today) {
   const on = S.boxes[b.id], now = today.includes(b.id);
   return `<button class="cell${on ? " did" : ""}${now ? " now" : ""}" data-box="${b.id}">${esc(b.step)}${now ? "<small>Today</small>" : ""}</button>`;
 }
-const head = (i, mid) => { const s = ai.skills[i], n = s.steps.filter(b => S.boxes[b.id]).length; return `<button class="cell ${mid ? "name" : "head"}" data-skill="${i}">${esc(s.name)}${s.steps[0].from ? `<small>${n} of 8</small>` : "<small>every day</small>"}</button>`; };
+const head = (i, mid) => { const s = ai.skills[i], n = s.steps.filter(b => S.boxes[b.id]).length; return `<button class="cell ${mid ? "name" : "head"}" data-skill="${i}">${esc(s.name)}<small>${n} of 8</small></button>`; };
 const core = `<div class="cell core">${esc(ai.center)}</div>`;
 function gridHtml() {
   const today = planDay().boxes;
@@ -410,8 +410,8 @@ function show(html) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal()
 const close = '<button class="go off" data-close>Close</button>';
 function openBox(id) {
   const b = box[id], [k, c] = b.from.split(".");
-  show(`<p>${esc(b.skill.name)}</p><h2>${esc(b.step)}</h2><p>${esc(b.means)}</p>${b.from ? `<p>Learn it in ${esc(ai.books[k])}, chapter ${c}. Planned for ${nice(b.day)}.</p>` : "<p>A habit. Do it every day.</p>"}
-    <div class="acts">${b.from ? `<button class="go" data-can="${id}">${S.boxes[id] ? "Not yet, undo" : "I can do this, book closed"}</button>` : ""}${close}</div>`);
+  show(`<p>${esc(b.skill.name)}</p><h2>${esc(b.step)}</h2><p>${esc(b.means)}</p><p>Learn it in ${esc(ai.books[k])}, chapter ${c}. Planned for ${nice(b.day)}.</p>
+    <div class="acts"><button class="go" data-can="${id}">${S.boxes[id] ? "Not yet, undo" : "I can do this, book closed"}</button>${close}</div>`);
 }
 function openSkill(i) { const s = ai.skills[i]; show(`<h2>${esc(s.name)}</h2><p>${esc(s.about)}</p><ul style="margin-top:20px">${s.steps.map(b => `<li>${S.boxes[b.id] ? "✓ " : ""}${esc(b.step)}</li>`).join("")}</ul><div class="acts">${close}</div>`); }
 function editGoal(i) {

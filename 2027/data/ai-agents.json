@@ -414,57 +414,57 @@
    ]
   },
   {
-   "id": "habits",
-   "name": "Daily habits",
-   "about": "Do these every day. They're what makes everything else work.",
+   "id": "why",
+   "name": "Why it works",
+   "about": "Close the book and explain it in plain words. Then ask yourself “but why?” three times. Where you go blank is what to reread.",
    "steps": [
     {
-     "id": "read",
-     "step": "Read for one hour",
-     "from": "",
-     "means": "Same time each day if you can. Longer on weekends."
+     "id": "why-next-word",
+     "step": "Why guessing words looks smart",
+     "from": "2.1",
+     "means": "To guess the next word well, a model has to pick up grammar, facts and some reasoning. Say why, and where that runs out."
     },
     {
-     "id": "phone",
-     "step": "Phone in another room",
-     "from": "",
-     "means": "It's hard to read deeply with a phone beside you."
+     "id": "why-attention",
+     "step": "Why attention beat reading in order",
+     "from": "2.3",
+     "means": "Older models read one word at a time, so early words faded. Attention can look straight back at any word. Say why that changed everything."
     },
     {
-     "id": "no-summary",
-     "step": "No summaries first",
-     "from": "",
-     "means": "Struggle with the real page before anyone explains it to you."
+     "id": "why-bigger",
+     "step": "Why bigger gets better",
+     "from": "3.2",
+     "means": "More data, a bigger model and more computing power keep lowering the error. Say why, and what could stop it."
     },
     {
-     "id": "type",
-     "step": "Type the code yourself",
-     "from": "",
-     "means": "Don't paste it. Your hands notice what your eyes skip."
+     "id": "why-raw",
+     "step": "Why a raw model isn't helpful",
+     "from": "3.2",
+     "means": "A raw model only continues your text. Say why it takes people's examples and choices to turn it into a helper."
     },
     {
-     "id": "explain",
-     "step": "Explain it with the book closed",
-     "from": "",
-     "means": "If you can't say it simply, you've found what to reread."
+     "id": "why-test",
+     "step": "Why AI is hard to test",
+     "from": "3.3",
+     "means": "Normal code usually has one right answer. AI can give many good ones, and a different one each time. Say what that breaks."
     },
     {
-     "id": "question",
-     "step": "Write down one question",
-     "from": "",
-     "means": "The best one is something you thought you understood."
+     "id": "why-snowball",
+     "step": "Why small mistakes snowball",
+     "from": "3.6",
+     "means": "If each step is right 95% of the time, 20 steps in a row all go right only about 36% of the time. Say why, and what helps."
     },
     {
-     "id": "redo",
-     "step": "Redo one old box",
-     "from": "",
-     "means": "You keep what you go back to."
+     "id": "why-lora",
+     "step": "Why a small add-on is enough",
+     "from": "3.7",
+     "means": "LoRA leaves the big model alone and trains a small set of extra numbers. Say why so few can change so much."
     },
     {
-     "id": "new",
-     "step": "Try one new box",
-     "from": "",
-     "means": "Even if you fail it today."
+     "id": "why-round",
+     "step": "Why rounded numbers still work",
+     "from": "3.9",
+     "means": "Quantization stores each number with less detail, so the model is smaller and faster. Say why the answers barely change, and when they do."
     }
    ]
   }
@@ -693,7 +693,8 @@
    "book": "2",
    "read": "Chapter 1, and set up the book's code",
    "boxes": [
-    "next-word"
+    "next-word",
+    "why-next-word"
    ],
    "make": "The code running on your laptop, and one paragraph on next-word prediction."
   },
@@ -719,7 +720,9 @@
    "date": "2027-01-19",
    "book": "2",
    "read": "Chapter 3: simple self-attention",
-   "boxes": [],
+   "boxes": [
+    "why-attention"
+   ],
    "make": "Attention for a three-word sentence, worked out on paper."
   },
   {
@@ -869,15 +872,19 @@
   {
    "date": "2027-02-07",
    "book": "3",
-   "read": "Chapter 2: training data and modeling",
-   "boxes": [],
+   "read": "Chapter 2: training data and modeling. Then the short essay “The Bitter Lesson” by Rich Sutton",
+   "boxes": [
+    "why-bigger"
+   ],
    "make": "Three things a model's training data decides about it."
   },
   {
    "date": "2027-02-08",
    "book": "3",
    "read": "Chapter 2: post-training",
-   "boxes": [],
+   "boxes": [
+    "why-raw"
+   ],
    "make": "Two sentences on how a raw model becomes a helpful one."
   },
   {
@@ -902,7 +909,9 @@
    "date": "2027-02-11",
    "book": "3",
    "read": "Chapter 3, first half",
-   "boxes": [],
+   "boxes": [
+    "why-test"
+   ],
    "make": "Two sentences on why testing AI is harder than testing normal code."
   },
   {
@@ -952,7 +961,9 @@
    "date": "2027-02-17",
    "book": "3",
    "read": "Chapter 6: agents, tools and planning",
-   "boxes": [],
+   "boxes": [
+    "why-snowball"
+   ],
    "make": "Three lines on what this book says about agents that book 1 didn't."
   },
   {
@@ -977,7 +988,9 @@
    "date": "2027-02-20",
    "book": "3",
    "read": "The rest of chapter 7",
-   "boxes": [],
+   "boxes": [
+    "why-lora"
+   ],
    "make": "LoRA explained in three sentences."
   },
   {
@@ -1009,7 +1022,9 @@
    "date": "2027-02-24",
    "book": "3",
    "read": "Chapter 9: making the model faster",
-   "boxes": [],
+   "boxes": [
+    "why-round"
+   ],
    "make": "Quantization explained with an everyday comparison."
   },
   {
