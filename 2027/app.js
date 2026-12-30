@@ -280,11 +280,22 @@ const shade = () => { const p = rail.scrollLeft / rail.clientWidth; if (!isFinit
 function park() { if (!parked || !rail.clientWidth) return; const x = at * rail.clientWidth; if (Math.abs(rail.scrollLeft - x) > 1) { rail.scrollTo({ left: x, behavior: "instant" }); if (Math.abs(rail.scrollLeft - x) > 1) rail.scrollLeft = x; } shade(); }
 function hold() { parked = true; park(); requestAnimationFrame(park); [60, 200, 500, 1000, 2000].forEach(ms => setTimeout(park, ms)); clearTimeout(hold.t); hold.t = setTimeout(() => { parked = false; }, 2500); }
 ["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => addEventListener(k, () => { parked = false; }, { passive: true, capture: true }));
-new ResizeObserver(() => { if (parked) park(); }).observe(rail); addEventListener("load", park);
+let broad = 0; new ResizeObserver(() => { const w = rail.clientWidth; if (w !== broad && broad && w && !finger) rail.scrollTo({ left: at * w, behavior: "instant" }); broad = w; if (parked) park(); land(); }).observe(rail); // folding or turning the phone keeps the same screen
+// A swipe always ends on a whole screen. An iPhone can drop a swipe halfway when the page changes under the finger, so (1) the note and My day are only rebuilt once the swipe has landed, and (2) if it stops between two screens, it is finished for him.
+let arriving = false;
+function land() {
+  clearTimeout(land.t); land.t = setTimeout(() => {
+    const w = rail.clientWidth; if (finger) return land(); if (!w || parked) return; const i = Math.max(0, Math.min(list.length - 1, Math.round(rail.scrollLeft / w))), x = i * w;
+    if (Math.abs(rail.scrollLeft - x) > 1.5) { land.n = (land.n || 0) + 1; rail.scrollTo({ left: x, behavior: calm || land.n > 2 ? "instant" : "smooth" }); return land(); }
+    land.n = 0; if (i !== at) { at = i; arriving = true; } if (arriving) { arriving = false; select(true); }
+  }, 130);
+}
+["touchend", "touchcancel", "pointerup", "pageshow", "focus"].forEach(k => addEventListener(k, () => land(), { passive: true })); document.addEventListener("visibilitychange", () => { if (!document.hidden) land(); }); addEventListener("load", park);
 rail.addEventListener("scroll", () => {
   const p = shade(); if (p === null) return; if (parked && Math.round(p) !== at) return park(); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
   if (!calm) { const w = $(".stage .say"); w.style.transform = `translateX(${-off * rail.clientWidth * .5}px)`; w.style.opacity = 1 - Math.abs(off) * 1.9; }
-  if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } select(true); } // a new goal always opens on its main page
+  if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } const id = list[i].id; if (id === "mirror" || id === "day" && $("#dayview").firstChild) { arriving = true; tabs(list[i]); } else { arriving = false; select(true); } } // a new goal always opens on its main page
+  land();
 }, { passive: true });
 function jump(id, now) { const i = list.findIndex(g => g.id === id); if (i < 0) return; if (now) at = i; rail.scrollTo({ left: i * rail.clientWidth, behavior: now || calm ? "instant" : "smooth" }); }
 function select(move) { // show this goal, and put its task page underneath
@@ -325,7 +336,7 @@ addEventListener("wheel", e => {
 }, { passive: false });
 const rest = () => { clearTimeout(settle); settle = setTimeout(() => { const H = tall(), y = scrollY; if (finger || gliding) return; if (y <= 1) stable = 0; else if (y >= H - 1) stable = 1; else if (!view) scrollTo(0, 0); else glide(stable ? (y < H * .88 ? 0 : H) : (y > H * .12 ? H : 0)); }, 110); };
 let from = null;
-addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".pan,dialog,.nav,textarea") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 } : null; }, { passive: true });
+addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".pan,dialog,.nav,textarea") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 || !!e.target.closest(".open") } : null; }, { passive: true });
 addEventListener("touchend", e => { finger = false; const t = e.changedTouches[0], a = from; from = null; if (a?.page) { const dx = a.x - t.clientX, dy = a.y - t.clientY; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) return sideways(Math.sign(dx)); } rest(); }, { passive: true });
 addEventListener("touchcancel", () => { finger = false; from = null; rest(); }, { passive: true });
 addEventListener("scroll", () => {

@@ -33,6 +33,8 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   **His thoughts stay on his device** (`g27-journal` in localStorage). Never save them to this repo: the site makes everything in it public.
 - **All-black My day after a reload** (Dec 29, 2026): the menu said "My day" but the row of screens was parked on the empty one beside it. `hold()`/`park()` in `app.js` put it back until he touches the page.
   Also no CSS mask on `.diary` (a page that scrolls). Test reloads in WebKit too, not only Chrome.
+- **A swipe always ends on a whole screen** (Dec 29, 2026: a swipe back froze a third of the way, "disorientation"). An iPhone can drop a swipe when the page changes under the finger, so the note and My day are rebuilt only after it lands,
+  and `land()` in `app.js` finishes a swipe that stopped between two screens. Folding or turning the phone keeps the same screen. A swipe that starts on the white bottom button works too.
 - **The page reopens where he left it**, same screen and same line of the passage (`remember()` / `lastPlace()`, kept in the browser), because phones
   close the page when he switches apps. After 6 hours away it opens on the note to self again.
 - **No habits in the grid** (Dec 29, 2026). He replaced "Daily habits" with **"Why it works"**: eight why-questions, each on a day that already reads that chapter.
