@@ -36,8 +36,7 @@ self.addEventListener("fetch", e => {
 
   // no-cache: always ask GitHub Pages if the file changed, so updates show up right away
   e.respondWith(fetch(e.request.url, { cache: "no-cache" }).then(res => {
-    const copy = res.clone();
-    caches.open(CACHE).then(c => c.put(e.request, copy));
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } // an error page never replaces a good copy
     return res;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });

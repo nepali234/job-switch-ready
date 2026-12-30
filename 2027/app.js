@@ -266,8 +266,8 @@ function fitWise() { // the biggest letters that show the whole passage at once.
 }
 // Phones quietly close a page when he switches apps. Where he was is kept in this browser, so he comes back to the same screen and the same line.
 // After 6 hours away, and on every new day, the page opens on the note to self again: that is how he starts his day.
-const AWAY = 6 * 36e5;
-function remember() { const g = list[at]; if (g) try { localStorage.setItem("place-2027", JSON.stringify({ id: g.id, top: drift ? +drift.at().toFixed(4) : 0, t: Date.now(), d: iso() })); } catch {} }
+const AWAY = 6 * 36e5, OPENED = iso(); // the day this page was opened: left open overnight, it starts on the note again
+function remember() { const g = list[at]; if (g) try { localStorage.setItem("place-2027", JSON.stringify({ id: g.id, top: drift ? +drift.at().toFixed(4) : 0, t: Date.now(), d: OPENED })); } catch {} }
 function lastPlace() { try { const p = JSON.parse(localStorage.getItem("place-2027")); if (p && Date.now() - p.t < AWAY && p.d === iso() && list.some(g => g.id === p.id)) return p; } catch {} return null; }
 document.addEventListener("visibilitychange", () => { if (document.hidden) remember(); }); addEventListener("pagehide", remember);
 const pageOf = () => list[at].id === "mirror" ? $(".msg") : list[at].id === "wisdom" ? $(".leaf") : list[at].id === "day" ? $("#dayview") : null, taller = e => e && (e.matches(".msg") ? e.matches(".long") : e.scrollHeight > e.clientHeight + 1); // the two screens made of words, which may scroll by themselves
@@ -278,26 +278,27 @@ const rail = $("#rail"), tall = () => $("#home").offsetHeight;
 let parked = true;
 const shade = () => { const p = rail.scrollLeft / rail.clientWidth; if (!isFinite(p)) return null; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); $("#wise").style.opacity = Math.max(0, 1 - Math.abs(p - list.findIndex(g => g.id === "wisdom")) * 1.9); $("#dayview").style.opacity = Math.max(0, 1 - Math.abs(p - 1) * 1.9); return p; };
 function park() { if (!parked || !rail.clientWidth) return; const x = at * rail.clientWidth; if (Math.abs(rail.scrollLeft - x) > 1) { rail.scrollTo({ left: x, behavior: "instant" }); if (Math.abs(rail.scrollLeft - x) > 1) rail.scrollLeft = x; } shade(); }
-function hold() { parked = true; park(); requestAnimationFrame(park); [60, 200, 500, 1000, 2000].forEach(ms => setTimeout(park, ms)); clearTimeout(hold.t); hold.t = setTimeout(() => { parked = false; }, 2500); }
+function hold() { parked = true; park(); requestAnimationFrame(park); [60, 200, 500, 1000, 2000].forEach(ms => setTimeout(park, ms)); clearTimeout(hold.t); hold.t = setTimeout(() => { parked = false; land(); }, 2500); }
 ["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => addEventListener(k, () => { parked = false; }, { passive: true, capture: true }));
 let broad = 0; new ResizeObserver(() => { const w = rail.clientWidth; if (w !== broad && broad && w && !finger) rail.scrollTo({ left: at * w, behavior: "instant" }); broad = w; if (parked) park(); land(); }).observe(rail); // folding or turning the phone keeps the same screen
 // A swipe always ends on a whole screen. An iPhone can drop a swipe halfway when the page changes under the finger, so (1) the note and My day are only rebuilt once the swipe has landed, and (2) if it stops between two screens, it is finished for him.
-let arriving = false;
+let arriving = false, bound = null; // bound: the page he tapped in the menu. The row goes there whatever happens on the way, and the pages in between are not built.
+addEventListener("touchstart", () => { bound = null; }, { passive: true, capture: true });
 function land() {
   clearTimeout(land.t); land.t = setTimeout(() => {
-    const w = rail.clientWidth; if (finger) return land(); if (!w || parked) return; const i = Math.max(0, Math.min(list.length - 1, Math.round(rail.scrollLeft / w))), x = i * w;
+    const w = rail.clientWidth; if (finger) return land(); if (!w || parked) return; const i = bound !== null && bound < list.length ? bound : Math.max(0, Math.min(list.length - 1, Math.round(rail.scrollLeft / w))), x = i * w;
     if (Math.abs(rail.scrollLeft - x) > 1.5) { land.n = (land.n || 0) + 1; rail.scrollTo({ left: x, behavior: calm || land.n > 2 ? "instant" : "smooth" }); return land(); }
-    land.n = 0; if (i !== at) { at = i; arriving = true; } if (arriving) { arriving = false; select(true); }
+    land.n = 0; bound = null; if (i !== at) { at = i; arriving = true; } if (arriving) { arriving = false; select(true); }
   }, 130);
 }
 ["touchend", "touchcancel", "pointerup", "pageshow", "focus"].forEach(k => addEventListener(k, () => land(), { passive: true })); document.addEventListener("visibilitychange", () => { if (!document.hidden) land(); }); addEventListener("load", park);
 rail.addEventListener("scroll", () => {
   const p = shade(); if (p === null) return; if (parked && Math.round(p) !== at) return park(); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
   if (!calm) { const w = $(".stage .say"); w.style.transform = `translateX(${-off * rail.clientWidth * .5}px)`; w.style.opacity = 1 - Math.abs(off) * 1.9; }
-  if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } const id = list[i].id; if (id === "mirror" || id === "day" && $("#dayview").firstChild) { arriving = true; tabs(list[i]); } else { arriving = false; select(true); } } // a new goal always opens on its main page
+  if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } const id = list[i].id; if (bound !== null && i !== bound) arriving = true; else if (id === "mirror" || id === "day" && $("#dayview").firstChild) { arriving = true; tabs(list[i]); } else { arriving = false; select(true); } } // a new goal always opens on its main page
   land();
 }, { passive: true });
-function jump(id, now) { const i = list.findIndex(g => g.id === id); if (i < 0) return; if (now) at = i; rail.scrollTo({ left: i * rail.clientWidth, behavior: now || calm ? "instant" : "smooth" }); }
+function jump(id, now) { const i = list.findIndex(g => g.id === id); if (i < 0) return; if (now) { at = i; bound = null; } else { parked = false; bound = i; } rail.scrollTo({ left: i * rail.clientWidth, behavior: now || calm ? "instant" : "smooth" }); }
 function select(move) { // show this goal, and put its task page underneath
   const g = list[at]; draw(move);
   view = views[g.id] ? g.id : null; $("#cover").hidden = !view; $("#page").innerHTML = ""; if (view) views[view]();
@@ -334,7 +335,8 @@ addEventListener("wheel", e => {
   else if (dy < 0 && y <= H + 1) { e.preventDefault(); if (s.y < -24) act(() => glide(0)); }
   else if (dy < 0 && y + dy < H) { e.preventDefault(); act(() => scrollTo(0, H)); } // a hard flick up stops at the task first
 }, { passive: false });
-const rest = () => { clearTimeout(settle); settle = setTimeout(() => { const H = tall(), y = scrollY; if (finger || gliding) return; if (y <= 1) stable = 0; else if (y >= H - 1) stable = 1; else if (!view) scrollTo(0, 0); else glide(stable ? (y < H * .88 ? 0 : H) : (y > H * .12 ? H : 0)); }, 110); };
+const rest = () => { clearTimeout(settle); settle = setTimeout(() => { const H = tall(), y = scrollY; if (finger || gliding || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; if (y <= 1) stable = 0; else if (y >= H - 1) stable = 1; else if (!view) scrollTo(0, 0); else glide(stable ? (y < H * .88 ? 0 : H) : (y > H * .12 ? H : 0)); }, 110); };
+addEventListener("focusout", () => rest());
 let from = null;
 addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".pan,dialog,.nav,textarea") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 || !!e.target.closest(".open") } : null; }, { passive: true });
 addEventListener("touchend", e => { finger = false; const t = e.changedTouches[0], a = from; from = null; if (a?.page) { const dx = a.x - t.clientX, dy = a.y - t.clientY; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) return sideways(Math.sign(dx)); } rest(); }, { passive: true });
@@ -483,7 +485,7 @@ function marks(e) {
 }
 function upNext(e, d) { // the one thing the capsule offers. The circles do the rest, in any order.
   const h = hourNow(), late = h >= 19 || h < 2, wd = day(d).getDay();
-  return e.bed ? null : studying(e) ? ["study", "Stop studying"] : e.work && !e.home ? ["home", "I'm home"] : !e.up && h >= 2 && h < 12 ? ["up", "I'm up"] : late ? ["bed", "Phone away, going to bed"] : e.study?.length && !e.work && h < 12 && wd % 6 ? ["work", "Leaving for work"] : ["study", "Start studying"];
+  return e.bed ? null : studying(e) ? ["study", "Stop studying"] : e.work && !e.home ? ["home", "I'm home"] : !e.up && h >= 2 && h < 12 ? ["up", "I'm up"] : late ? ["bed", "Phone away, going to bed"] : (e.study?.length || e.gym) && !e.work && h < 12 && wd % 6 ? ["work", "Leaving for work"] : ["study", "Start studying"];
 }
 function lastTap(e) { // what Undo takes back: his latest press
   const all = ["up", "work", "home", "gym", "bed"].filter(k => e[k]).map(k => [e[k], k, { up: "Up", work: "Work", home: "Home", gym: "Gym", bed: "Bed" }[k]]); if (e.study?.length) { const [a, b] = e.study.at(-1); all.push([b || a, "study", "Study"]); }
@@ -519,6 +521,7 @@ function verdict({ past, heavy }, k) { // the big number, what it means in a few
   if (heavy) { const a = past.find(p => p.squat + p.dead).week, b = past.at(-1).week; return [unit(b, k, 1), b > a ? "Getting stronger." : b < a ? "Lifting less." : "The first numbers.", `Squat ${past.at(-1).squat}, deadlift ${past.at(-1).dead}.${b !== a ? ` You began at ${Math.round(a)}.` : ""}`]; }
   if (done.length < 14) return [unit(past.at(-1).week, k), `Day ${past.length}.`, k === "night" ? "Hours of sleep a night." : "Your wave starts here."];
   const old = mean(done.slice(-35, -7).filter((_, i) => i % 7 === 6).map(p => p.week)), up = p.week > old * 1.07, down = p.week < old * .93, usual = unit(old, k).join(" ");
+  if (!p.week && !old) return [unit(0, k), "Quiet lately.", "Nothing logged in the past five weeks."];
   return [unit(p.week, k), k === "work" ? up ? "Work is taking more." : down ? "Work is taking less." : "Work is steady." : k === "night" ? up ? "Sleeping more." : down ? "Sleeping less." : "Sleep is steady." : up ? "Climbing." : down ? "Slipping." : "Holding steady.", `${k === "night" ? "A night, the past 7 days" : "The past 7 days"}. Your usual is ${usual}.`];
 }
 let swell = null; // the wave on the page now, so that a new choice can grow out of the old one
@@ -575,11 +578,15 @@ function dayPage() { // the land fills the screen; the words sit at the top and 
     <div class="marks">${marks(e)}</div>${slots(e)}${e.up || e.note ? `<textarea id="note" rows="1" aria-label="What am I thinking? What am I feeling?" placeholder="What am I thinking? What am I feeling?">${esc(e.note || "")}</textarea>` : ""}
     <p class="back">${last ? `<button class="undo last" data-j="undo">Undo ${last[2]}</button>` : ""}</p><div class="nextup">${next ? `<button class="go" data-j="${next[0]}">${next[1]}</button>` : `<p class="go said2">Good night.</p>`}</div></section>`;
   const frame = $(".frame"), wide = frame.offsetWidth; if (was && was !== wide && !calm) frame.animate([{ width: was + "px" }, { width: wide + "px" }], { duration: 700, easing: "cubic-bezier(.3,.7,.2,1)" }); // once he is up, the flag steps back and makes room for his thoughts
-  hang();
+  hang(); offer = JSON.stringify([d, next]);
   const keep = (k, v) => { const all = Journal.get(); all[d] = { ...all[d] }; if (v) all[d][k] = v; else delete all[d][k]; Journal.set(all); };
   $$("[data-lb]").forEach(i => { i.oninput = () => { const v = parseFloat(i.value.replace(",", ".")); keep(i.dataset.lb, v > 0 ? v : 0); }; i.onkeydown = ev => { if (ev.key === "Enter") i.blur(); }; });
-  const box = $("#note"); if (!box) return; const fit = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 150) + "px"; }; box.addEventListener("input", () => { fit(); keep("note", box.value.trim()); }); fit(); // saved as he types
+  const box = $("#note"); if (!box) return; const fit = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 150) + "px"; if (document.activeElement === box) { const over = box.getBoundingClientRect().bottom + 14 - $(".nextup").getBoundingClientRect().top; if (over > 0) el.scrollTop += over; } }; box.addEventListener("input", () => { fit(); keep("note", box.value.trim()); }); box.addEventListener("focus", () => setTimeout(fit, 350)); fit(); // saved as he types
 }
+// The page can stay open for hours in his pocket. The button and the date follow the clock, but never while he is writing.
+const offered = () => { const j = Journal.get(), { d } = due(); return JSON.stringify([d, upNext(j[d] || {}, d)]); }; let offer = "";
+function freshen() { if (document.hidden || mode !== "today" || list[at]?.id !== "day" || arriving || !$("#dayview").firstChild || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || $(".nextup .kept") || offered() === offer) return; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }
+setInterval(freshen, 30000); document.addEventListener("visibilitychange", freshen);
 const toTop = () => { dayPage(); $("#dayview").scrollTop = 0; };
 function journal(what) {
   const j = Journal.get(), { d } = due(), e = j[d] = { ...j[d] }, now = Date.now(); let told = "";
@@ -615,13 +622,13 @@ addEventListener("hashchange", () => { scrollTo(0, 0); route(); });
 let wide = innerWidth;
 addEventListener("resize", () => { crisp(); if (innerWidth !== wide) { wide = innerWidth; jump(list[at].id, true); } draw(); });
 document.addEventListener("click", e => {
-  if (typing && e.target.closest("#rail")) return typing.done(); // a tap shows everything at once
+  if (typing && e.target.closest("#mirror")) return typing.done(); // a tap shows everything at once
   const n = e.target.closest("[data-nav],.yr");
   if (n) { // from a task page, go up first, then across
     e.preventDefault(); const id = n.dataset.nav || list[0].id, far = scrollY > 2; if (far) { gliding = 0; stable = 0; scrollTo(0, 0); } jump(id, far); if (far) select(); return;
   }
   const b = e.target.closest("button"); if (!b) { if (e.target === sheet) sheet.close(); return; }
-  const x = b.dataset, t = iso(), flip = (o, k, v) => { S[o] = { ...S[o] }; if (S[o][k]) delete S[o][k]; else S[o][k] = v; Store.mark(o, k, S[o][k]); };
+  const x = b.dataset, t = iso(), flip = (o, k, v) => { S[o] = { ...S[o] }; if (S[o][k]) delete S[o][k]; else S[o][k] = v; Store.mark(o, k, S[o][k]); if (o === "days" && k === ahead && !S[o][k]) { ahead = ""; try { localStorage.removeItem("g27-ahead"); } catch {} } };
   if ("close" in x) sheet.close();
   else if ("unsync" in x) { Store.disconnect(); sheet.close(); }
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
