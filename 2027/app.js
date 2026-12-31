@@ -239,14 +239,23 @@ function fitMirror() { // the biggest letters that fill the screen. If those wou
   set(lo); const long = !fits(); if (!long) { set(hi); if (!fits()) { for (let i = 0; i < 9; i++) { const f = (lo + hi) / 2; set(f); if (fits()) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4); } }
   msg.classList.toggle("long", long); document.body.classList.toggle("deep", long);
 }
-// ---- the House of Wisdom: the whole passage, to read at his own pace ----
+// ---- the House of Wisdom: the whole passage, to read at his own pace. When he is done, a touch on the last line opens the next one ----
+let leafNo = 0; try { leafNo = +localStorage.getItem("wise-2027") || 0; } catch {} // the passage he is on, so the page always opens on the one he left
+const passage = (n = 0) => WISDOM[(leafNo + n) % WISDOM.length];
+function turnLeaf() {
+  const old = $("#wise .leaf"); if (!old || old.dataset.going) return; old.dataset.going = 1;
+  const next = () => { if (!old.isConnected) return; leafNo = (leafNo + 1) % WISDOM.length; try { localStorage.setItem("wise-2027", leafNo); } catch {}
+    shutBook(); recite(); remember(); const leaf = $("#wise .leaf"); leaf.focus({ preventScroll: true }); if (!calm) leaf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); };
+  if (calm) return next(); old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished.then(next, next);
+}
 function shutBook() { const w = $("#wise"); if (w) w.innerHTML = ""; drift = null; }
 let drift = null; // the dawn behind the words: wake() after a change of size, at() and go() for his place
 function recite() {
   const w = $("#wise"); if (w.firstChild) { fitWise(); return drift.wake(); } // only the size may have changed
-  leave(); const q = WISDOM[0], words = t => esc(t).replace(/\*(.+?)\*/g, '<span class="heart">$1</span>');
-  w.innerHTML = `<div class="dawn" aria-hidden="true"></div><div class="leaf"><header><h1>House of Wisdom</h1><p class="lead">${esc(q.lead)}</p></header>
-    <blockquote>${q.text.map((t, i) => `<p>${words(t)}${i === q.text.length - 1 ? '<span class="end" aria-hidden="true">”</span>' : ""}</p>`).join("")}</blockquote><footer><p class="by">${esc(q.by)}<br><span>${esc(q.from)}</span></p></footer></div>`;
+  leave(); const q = passage(), words = t => esc(t).replace(/\*(.+?)\*/g, '<span class="heart">$1</span>');
+  w.innerHTML = `<div class="dawn" aria-hidden="true"></div><div class="leaf" tabindex="-1"><header><h1>House of Wisdom</h1><p class="lead">${esc(q.lead)}</p></header>
+    <blockquote>${q.text.map((t, i) => `<p>${words(t)}${i === q.text.length - 1 ? '<span class="end" aria-hidden="true">”</span>' : ""}</p>`).join("")}</blockquote><footer><p class="by">${esc(q.by)}<br><span>${esc(q.from)}</span></p>${WISDOM.length > 1 ? `<button class="onward">Next: ${esc(passage(1).by)}</button>` : ""}</footer></div>`;
+  const on = $(".onward", w); if (on) on.onclick = turnLeaf;
   fitWise(); drift = floating(w);
 }
 function floating(w) { // The words never move or dim. Only a faint dawn behind them follows his scroll, slowly.

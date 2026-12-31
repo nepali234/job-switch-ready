@@ -87,6 +87,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .leaf .end{font:700 4em/0 "Inter Tight",Georgia,serif;vertical-align:-.47em;margin-left:.04em;color:var(--green)}
 .heart{color:#a9c297}
 .leaf .by{margin-top:calc(var(--f)*1.3);font-size:20px}.leaf .by span{color:var(--soft)}
+.leaf:focus{outline:0}
+/* the way on, after the last line: plain words, wide enough for a thumb */
+.onward{display:block;width:100%;min-height:64px;margin-top:calc(var(--f)*1.1);text-align:left;font-size:22px;font-weight:500;touch-action:manipulation;-webkit-tap-highlight-color:#0000;transition:color .15s}.onward::after{content:"\2192";margin-left:.45em;color:var(--green)}.onward:active{color:var(--green)}@media(hover:hover){.onward:hover{color:var(--green)}}
 @media(min-width:1000px){.leaf{display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(0,2fr);gap:0 clamp(40px,6vw,110px);align-items:start;padding-bottom:max(28px,5svh)}.leaf blockquote{line-height:1.5;grid-area:1/2/3/3;padding:0 0 0 calc(var(--f)*2);max-width:46em}.leaf blockquote p:first-child::before{left:-.56em;top:-.06em}.leaf .by{margin-top:34px}}
 /* My day. Plain black, nothing behind the words. */
 /* no mask on this one: Safari can leave a masked page that scrolls unpainted. The top bar covers the words instead. */
