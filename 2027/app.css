@@ -98,8 +98,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .film.shown{opacity:1;transition:opacity 2.6s ease-out}
 .deck{min-height:100%;display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--bar) + 8px);text-align:center}.date{font-size:clamp(28px,3vw,46px);letter-spacing:-.03em;line-height:1.1}
 .deck .frame{margin-top:6px}.begun .frame{width:min(100vw,calc(29svh*14/13),420px)}
-/* the five ticks, the same circles as on the NeetCode page */
-.marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:620px;margin-top:20px}.mark{display:flex;flex-direction:column;align-items:center;font-size:16px;line-height:1.3}.mark b{font-weight:500;margin-top:8px}.mark span{font-size:14px;color:var(--soft);min-height:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* the seven steps of his day, the same circles as on the NeetCode page */
+.marks{display:grid;grid-template-columns:1fr 1.22fr 1fr 1fr 1fr 1.22fr 1fr;width:calc(100% + 16px);max-width:680px;margin:20px -8px 0}.mark{display:flex;flex-direction:column;align-items:center;min-width:0;font-size:clamp(11.5px,3vw,16px);line-height:1.3;white-space:nowrap}.mark .tick{position:relative;width:clamp(38px,10.4vw,52px);height:clamp(38px,10.4vw,52px)}.mark .tick::after{content:"";position:absolute;inset:-6px -2px}.mark b{font-weight:500;margin-top:8px}.mark span{font-size:clamp(11.5px,2.9vw,14px);color:var(--soft);min-height:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mark .on{box-shadow:inset 0 0 0 2px var(--green)}.mark .on::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:var(--green);margin:0 auto}.mark .on{font-size:0}
 /* what to do now: the white capsule, in the same place as on every other page */
 .nextup{position:sticky;bottom:0;z-index:2;align-self:stretch;margin:auto calc(var(--pad)*-1) 0;padding:26px var(--pad) max(26px,4svh);background:linear-gradient(#0000,#000 26px)}.nextup .go{width:100%;transition:transform .18s,background-color .25s}.nextup .kept{background:var(--green)}.nextup .said2{background:none;color:var(--soft)}

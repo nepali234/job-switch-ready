@@ -488,7 +488,7 @@ function syncBox() { // one time on each device: the token that lets this page s
 
 // ---- My day, right after the note to self. One button when he wakes, his thoughts, one button when the phone goes away. ----
 // Kept on this device only (localStorage "g27-journal"), never in the repo: everything in the repo can be read by anyone through the site.
-// {"YYYY-MM-DD": {up: ms, note: text, done: true, work: ms, home: ms, gym: ms, squat: lb, dead: lb, study: [[from, to]], bed: ms}}. A night belongs to the day before it, also when he goes to bed after midnight.
+// {"YYYY-MM-DD": {up: ms, note: text, done: true, work: ms, home: ms, gym: ms, squat: lb, dead: lb, study: [[from, to, "am" or "pm"]], bed: ms}}. A night belongs to the day before it, also when he goes to bed after midnight.
 const Journal = { get: () => { try { return JSON.parse(localStorage.getItem("g27-journal")) || {}; } catch { return {}; } }, set: j => { try { localStorage.setItem("g27-journal", JSON.stringify(j)); return true; } catch { return false; } } };
 const zone = o => new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", ...o }), clock = ms => zone({ hour: "numeric", minute: "2-digit" }).format(ms), hourNow = () => +zone({ hour: "numeric", hourCycle: "h23" }).format(Date.now());
 const lastBefore = (j, t) => Object.keys(j).filter(d => d < t).sort().at(-1), yesterday = t => { const d = day(t); d.setDate(d.getDate() - 1); return d.toLocaleDateString("en-CA"); };
@@ -500,39 +500,45 @@ function due() {
   return { is: h >= 17 ? "day" : "wake", d: t };
 }
 const inBed = (j, d) => { const b = j[lastBefore(j, d)]?.bed, m = b && j[d].up ? Math.round((j[d].up - b) / 6e4) : 0; return m > 30 && m < 960 ? m : 0; }, hm = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
-const studying = e => e.study?.at(-1) && !e.study.at(-1)[1] ? e.study.at(-1)[0] : 0, ended = (e, t) => { if (studying(e)) e.study = [...e.study.slice(0, -1), [studying(e), t]].filter(([a, b]) => b - a >= 6e4); if (e.study && !e.study.length) delete e.study; }; // under a minute is a slip
+const partOf = ([a, , p]) => p || (minsOf(a) < 720 && minsOf(a) >= 120 ? "am" : "pm"); // which deep work a session belongs to: the circle he pressed, or for older ones the time it started
+const studying = e => e.study?.at(-1) && !e.study.at(-1)[1] ? e.study.at(-1)[0] : 0, ended = (e, t) => { if (studying(e)) e.study = [...e.study.slice(0, -1), [studying(e), t, partOf(e.study.at(-1))]].filter(([a, b]) => b - a >= 6e4); if (e.study && !e.study.length) delete e.study; }; // under a minute is a slip
 const LIFTS = [["squat", "Squat"], ["dead", "Deadlift"]]; // the slots under Gym, once it's logged. One number each, in pounds.
 const lifted = e => e.gym ? LIFTS.filter(([k]) => e[k]).map(([k, s]) => `${s} ${e[k]} lb`).join(", ") : "";
 // Made of the same parts as the other pages: the white capsule at the bottom is what to do now, and the five circles are ticks, outlined until done, then green with a check.
 const short = ms => clock(ms).replace(/ [AP]M/, "");
-function marks(e) {
-  const on = studying(e), m = Math.round(studied(e)), out = e.work && !e.home;
-  return [["up", "Up", e.up && short(e.up), !!e.up, 0, "I'm up"], ["study", "Study", on ? `since ${short(on)}` : m ? hm(m).replace(" h", "h").replace(/(\d) min/, "$1m") : "", !on && !!m, on, on ? "Stop studying" : "Start studying"],
-    [e.work ? "home" : "work", "Work", e.home && e.work ? `${short(e.work)}–${short(e.home)}` : e.work ? `left ${short(e.work)}` : e.home ? short(e.home) : "", !!(e.work && e.home), out, e.work ? "I'm home" : "Leaving for work"],
-    ["gym", "Gym", "", !!e.gym, 0, "Went to the gym"], ["bed", "Bed", e.bed ? short(e.bed) : "", !!e.bed, 0, "Phone away, going to bed"]]
+function marks(e) { // his day in the order he lives it, left to right: up, deep work, gym, leave, home, deep work, sleep
+  const on = studying(e), now = on && partOf(e.study.at(-1)), deep = (k, s) => { const m = Math.round(studied(e, k)), run = now === k; return [k, "Deep work", run ? short(on) : m ? hm(m).replace(" h", "h").replace(/(\d) min/, "$1m") : s, !run && !!m, run, `${run ? "Stop" : "Start"} deep work, ${s}`]; };
+  return [["up", "Up", e.up && short(e.up), !!e.up, 0, "I'm up"], deep("am", "morning"), ["gym", "Gym", "", !!e.gym, 0, "Went to the gym"], ["work", "Leave", e.work && short(e.work), !!e.work, 0, "Leaving for work"],
+    ["home", "Home", e.home && short(e.home), !!e.home, 0, "I'm home"], deep("pm", "evening"), ["bed", "Sleep", e.bed && short(e.bed), !!e.bed, 0, "Phone away, going to sleep"]]
     .map(([k, s, t, done, on, say]) => `<div class="mark"><button class="tick${on ? " on" : ""}" data-j="${k}" aria-pressed="${done}" aria-label="${say}">✓</button><b>${s}</b><span>${t || ""}</span></div>`).join("");
 }
-function upNext(e, d) { // the one thing the capsule offers. The circles do the rest, in any order.
-  const h = hourNow(), late = h >= 19 || h < 2, wd = day(d).getDay();
-  return e.bed ? null : studying(e) ? ["study", "Stop studying"] : e.work && !e.home ? ["home", "I'm home"] : !e.up && h >= 2 && h < 12 ? ["up", "I'm up"] : late ? ["bed", "Phone away, going to bed"] : (e.study?.length || e.gym) && !e.work && h < 12 && wd % 6 ? ["work", "Leaving for work"] : ["study", "Start studying"];
+function upNext(e, d) { // the one thing the capsule offers: the next step of his day, in the same order as the circles. The circles still take a press in any order.
+  const h = hourNow(), wd = day(d).getDay(), did = k => studied(e, k) > 0, start = k => [k, "Start deep work"], sleep = ["bed", "Phone away, going to sleep"];
+  if (e.bed) return null; if (studying(e)) return [partOf(e.study.at(-1)), "Stop deep work"]; if (e.work && !e.home) return ["home", "I'm home"];
+  if (h >= 2 && h < 12 && !e.home) {
+    if (!e.up) return ["up", "I'm up"]; if (!did("am") && !e.gym) return start("am");
+    if (!e.gym && [2, 4, 6].includes(wd)) return ["gym", "Went to the gym"]; // Tuesday, Thursday and Saturday
+    return wd % 6 ? ["work", "Leaving for work"] : start("am");
+  }
+  return h < 2 || h >= 21 || h >= 17 && did("pm") ? sleep : start("pm"); // home: the evening deep work comes first, then sleep
 }
 function lastTap(e) { // what Undo takes back: his latest press
-  const all = ["up", "work", "home", "gym", "bed"].filter(k => e[k]).map(k => [e[k], k, { up: "Up", work: "Work", home: "Home", gym: "Gym", bed: "Bed" }[k]]); if (e.study?.length) { const [a, b] = e.study.at(-1); all.push([b || a, "study", "Study"]); }
+  const all = ["up", "work", "home", "gym", "bed"].filter(k => e[k]).map(k => [e[k], k, { up: "Up", work: "Work", home: "Home", gym: "Gym", bed: "Sleep" }[k]]); if (e.study?.length) { const [a, b] = e.study.at(-1); all.push([b || a, "study", "Deep work"]); }
   return all.sort((x, y) => y[0] - x[0])[0];
 }
 const slots = e => e.gym ? `<div class="lifts2">${LIFTS.map(([k, s]) => `<label for="lb-${k}">${s}<input id="lb-${k}" data-lb="${k}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="lb" value="${esc(e[k] || "")}"></label>`).join("")}</div>` : "";
 const workday = e => e.work && e.home ? `Work ${clock(e.work)} to ${clock(e.home)}` : e.work ? `Went to work ${clock(e.work)}` : e.home ? `Came back ${clock(e.home)}` : "";
 // ---- My year: one number, one wave across the year, then everything he wrote. After SpaceX, Anduril and Palantir: black, one object, almost no words. ----
-// Study that starts before noon is early morning, the rest is evening. A gym day counts as one hour, the length of his class.
+// A gym day counts as one hour, the length of his class.
 const YEAR0 = "2026-12-28", YEAR1 = "2027-12-31", sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length ? sum(a) / a.length : 0;
 const minsOf = ms => { const [h, m] = zone({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(ms).split(":").map(Number); return h * 60 + m; };
-const studied = (e, part) => sum((e.study || []).filter(([a, b]) => b && (part === undefined || (minsOf(a) < 720 && minsOf(a) >= 120) === (part === "am"))).map(([a, b]) => (b - a) / 6e4));
+const studied = (e, part) => sum((e.study || []).filter(x => x[1] && (part === undefined || partOf(x) === part)).map(([a, b]) => (b - a) / 6e4));
 function tally(j) { // one row a day, in minutes
   return Object.keys(j).sort().map(d => { const e = j[d], n = e.up ? inBed(j, d) : 0, up = e.up && minsOf(e.up), w = e.work && e.home ? (e.home - e.work) / 6e4 : 0;
     return { d, am: studied(e, "am"), pm: studied(e, "pm"), gym: e.gym ? 60 : 0, work: w > 0 && w < 1080 ? w : 0, night: n, lift: (+e.squat || 0) + (+e.dead || 0) }; }).filter(r => r.d >= YEAR0 && r.d <= YEAR1);
 }
 const big = m => m < 600 ? hm(Math.round(m)) : `${Math.round(m / 60).toLocaleString("en-US")} h`;
-const KINDS = [["all", "All"], ["study", "Study"], ["gym", "Gym"], ["work", "Work"], ["night", "Sleep"]], worth = { all: r => r.am + r.pm + r.gym + r.work, study: r => r.am + r.pm, gym: r => r.gym, work: r => r.work, night: r => r.night };
+const KINDS = [["all", "All"], ["study", "Deep work"], ["gym", "Gym"], ["work", "Work"], ["night", "Sleep"]], worth = { all: r => r.am + r.pm + r.gym + r.work, study: r => r.am + r.pm, gym: r => r.gym, work: r => r.work, night: r => r.night };
 let kind = "all"; // what the wave is made of right now
 // Every day of the year. v: that day. week: the seven days that end on it. wave: the same, smoothed, which is the line he sees. For the gym it is what he lifts, squat plus deadlift.
 function lay(j, k) {
@@ -619,9 +625,9 @@ setInterval(freshen, 30000); document.addEventListener("visibilitychange", fresh
 const toTop = () => { dayPage(); $("#dayview").scrollTop = 0; };
 function journal(what) {
   const j = Journal.get(), { d } = due(), e = j[d] = { ...j[d] }, now = Date.now(); let told = "";
-  if (what === "undo") { const k = lastTap(e)?.[1]; if (k === "study") { const [a, b] = e.study.at(-1); e.study = e.study.slice(0, -1); if (b) e.study.push([a, null]); if (!e.study.length) delete e.study; } else delete e[k]; }
-  else if (what === "study") { const from = studying(e); if (from) { ended(e, now); told = now - from < 6e4 ? "Under a minute, so not counted" : `Studied ${hm(Math.round((now - from) / 6e4))}`; } else { e.study = [...(e.study || []), [now, null]]; told = "Studying"; } }
-  else { if (e[what]) return; if (what === "work" || what === "bed") ended(e, now); e[what] = now; told = { up: `Up at ${clock(now)}`, work: `Left for work at ${clock(now)}`, home: `Home at ${clock(now)}`, gym: "Gym day", bed: "Good night." }[what]; } // a key that is done stays done; leaving for work or going to bed ends the study session too
+  if (what === "undo") { const k = lastTap(e)?.[1]; if (k === "study") { const [a, b] = e.study.at(-1), p = partOf(e.study.at(-1)); e.study = e.study.slice(0, -1); if (b) e.study.push([a, null, p]); if (!e.study.length) delete e.study; } else delete e[k]; }
+  else if (what === "am" || what === "pm") { const from = studying(e), was = from && partOf(e.study.at(-1)); if (from) { ended(e, now); told = now - from < 6e4 ? "Under a minute, so not counted" : `Deep work, ${hm(Math.round((now - from) / 6e4))}`; } if (was !== what) { e.study = [...(e.study || []), [now, null, what]]; told = "Deep work"; } } // the other circle ends one and starts the other
+  else { if (e[what]) return; if (what === "gym" || what === "work" || what === "bed") ended(e, now); e[what] = now; told = { up: `Up at ${clock(now)}`, work: `Left for work at ${clock(now)}`, home: `Home at ${clock(now)}`, gym: "Gym day", bed: "Good night." }[what]; } // a key that is done stays done; the gym, leaving for work or going to sleep ends the deep work too
   if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; if (!ok) $(".nextup .go").textContent = "This browser is blocking storage"; else { struck(what, told); }
 }
 // What a press feels like, the same as on the other pages: the button gives a little, the circle fills in green with a check, and the capsule says what was kept, then offers the next thing.
@@ -629,14 +635,14 @@ const GIVES = ".tick,.go,.twins button,.kinds button,.undo"; // .down is set by 
 addEventListener("pointerdown", e => { e.target.closest?.(GIVES)?.classList.add("down"); }, { passive: true });
 ["pointerup", "pointercancel"].forEach(k => addEventListener(k, () => $$(".down").forEach(b => b.matches("button") && setTimeout(() => b.classList.remove("down"), 90)), { passive: true }));
 function struck(k, told) {
-  const go = $(".nextup .go"), tick = $(`.mark [data-j="${k}"]`) || $('.mark [data-j="home"]'); if (k === "undo") return; try { navigator.vibrate?.(12); } catch {}
+  const go = $(".nextup .go"), tick = $(`.mark [data-j="${k}"]`); if (k === "undo") return; try { navigator.vibrate?.(12); } catch {}
   if (k === "gym") $(".lifts2")?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
   pop(tick, [{ transform: "scale(1.35)" }, {}], 500); if (!told) return;
-  const next = go.textContent, kept = !told.startsWith("Under"); go.textContent = (kept && told !== "Studying" ? "✓ " : "") + told; go.classList.add("kept"); pop(go, [{ transform: "scale(.96)" }, {}], 420);
+  const next = go.textContent, kept = !told.startsWith("Under"); go.textContent = (kept && told !== "Deep work" ? "✓ " : "") + told; go.classList.add("kept"); pop(go, [{ transform: "scale(.96)" }, {}], 420);
   setTimeout(() => { if (!go.isConnected) return; go.classList.remove("kept"); go.textContent = next; if (!calm) go.animate([{ color: "#0000" }, {}], { duration: 350 }); }, 1500);
 }
 function copyDays(b) { // plain text, oldest first, to paste into Claude
-  const j = window.SAMPLE || Journal.get(), text = Object.keys(j).sort().map(d => [nice(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), j[d].up && `Up: ${clock(j[d].up)}`, inBed(j, d) && `In bed: ${hm(inBed(j, d))}`, studied(j[d], "am") && `Early morning study: ${hm(Math.round(studied(j[d], "am")))}`, workday(j[d]), j[d].gym && `Gym: ${lifted(j[d]) || "yes"}`, studied(j[d], "pm") && `Evening study: ${hm(Math.round(studied(j[d], "pm")))}`, j[d].bed && `Phone away: ${clock(j[d].bed)}`, j[d].note].filter(Boolean).join("\n")).join("\n\n");
+  const j = window.SAMPLE || Journal.get(), text = Object.keys(j).sort().map(d => [nice(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), j[d].up && `Up: ${clock(j[d].up)}`, inBed(j, d) && `In bed: ${hm(inBed(j, d))}`, studied(j[d], "am") && `Morning deep work: ${hm(Math.round(studied(j[d], "am")))}`, j[d].gym && `Gym: ${lifted(j[d]) || "yes"}`, workday(j[d]), studied(j[d], "pm") && `Evening deep work: ${hm(Math.round(studied(j[d], "pm")))}`, j[d].bed && `Phone away: ${clock(j[d].bed)}`, j[d].note].filter(Boolean).join("\n")).join("\n\n");
   navigator.clipboard.writeText(text).then(() => b.textContent = "Copied", () => b.textContent = "Copying was blocked"); setTimeout(() => b.textContent = "Copy all my days", 2500);
 }
 
