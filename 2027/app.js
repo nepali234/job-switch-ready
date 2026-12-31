@@ -187,7 +187,7 @@ function home() {
   if (!$("#mirror")) rail.innerHTML = '<section class="mirror" id="mirror" aria-label="A note to self"></section>';
   const book = $("#wise") || Object.assign(document.createElement("section"), { id: "wise", className: "wise", ariaLabel: "House of Wisdom" }), top = $(".leaf", book)?.scrollTop || 0;
   const diary = $("#dayview") || Object.assign(document.createElement("section"), { id: "dayview", className: "diary", ariaLabel: "My day" }), low = diary.scrollTop;
-  $$("i", rail).forEach(e => e.remove()); list.slice(1).forEach(g => rail.append(g.id === "wisdom" ? book : g.id === "day" ? diary : document.createElement("i"))); if (top) $(".leaf", book).scrollTop = top; if (low) diary.scrollTop = low;
+  $$(":scope > i", rail).forEach(e => e.remove()); list.slice(1).forEach(g => rail.append(g.id === "wisdom" ? book : g.id === "day" ? diary : document.createElement("i"))); if (top) $(".leaf", book).scrollTop = top; if (low) diary.scrollTop = low;
 }
 
 // ---- the mirror: a note to himself, typed out each time he opens the page. A promise he has kept gets a line through it. ----
@@ -508,18 +508,33 @@ const LIFTS = [["squat", "Squat"], ["dead", "Deadlift"]]; // the slots under Gym
 const lifted = e => e.gym ? LIFTS.filter(([k]) => e[k]).map(([k, s]) => `${s} ${e[k]} lb`).join(", ") : "";
 // After Anduril's Lattice: every task carries its own status, and nothing counts as started until it is reported as started. The look is what SpaceX, Apple, Tesla, Neuralink and Palantir share: one picture, one short title, one button. So one step is on the screen at a time, he moves between them with the arrows, and a press never moves him on.
 const short = ms => clock(ms).replace(/ [AP]M/, "");
-const STEPS = [["up", "Wake up", "I'm up"], ["am", "Deep work", "Start"], ["gym", "Gym", "I trained"], ["work", "Leave for work", "I'm leaving"], ["home", "Come back", "I'm home"], ["pm", "Deep work", "Start"], ["bed", "Sleep", "Phone away"]], isDeep = k => k === "am" || k === "pm";
+const STEPS = [["up", "Wake up", "I'm up", "Up"], ["am", "Deep work", "Start", "Done"], ["gym", "Gym", "I trained", "Done"], ["work", "Leave for work", "I'm leaving", "Left"], ["home", "Come back", "I'm home", "Home"], ["pm", "Deep work", "Start", "Done"], ["bed", "Sleep", "Phone away", "Good night"]], isDeep = k => k === "am" || k === "pm";
 const spent = (e, k) => { const m = Math.round(studied(e, k)); return m ? hm(m) : ""; }, isDone = (e, k) => isDeep(k) ? !running(e, k) && !!spent(e, k) : !!e[k];
 let stepOn = null, stepAt = 0; // the step he is looking at: [the day, its place in STEPS]
 function stepFor(e, d) { // what the page opens on: deep work that is on, else the first step still open in this half of the day. It only shows it; nothing starts by itself.
   if (stepOn && stepOn[0] === d) return stepOn[1]; const h = hourNow(), wd = day(d).getDay(), on = STEPS.findIndex(([k]) => isDeep(k) && running(e, k)); if (on >= 0) return on;
   const half = h >= 2 && h < 12 ? [0, 1, 2, 3] : [4, 5, 6], usual = i => i === 2 ? [2, 4, 6].includes(wd) : i === 3 || i === 4 ? wd % 6 : true; return half.find(i => usual(i) && !isDone(e, STEPS[i][0])) ?? half.at(-1);
 }
+// There is no button: the name of the step is what he touches. Not done yet, the words are dim, and now and then light catches on them. A touch strikes them like a match (spark()), and the time appears underneath.
+// They are one and the same element all day, hung again on every redraw, so the light only ever fades from how it was to how it should be.
+const act = document.createElement("button"); act.className = "act"; act.innerHTML = "<b></b><span></span>";
+let touch = [60, 30]; act.addEventListener("pointerdown", ev => { const r = act.getBoundingClientRect(); touch = [ev.clientX - r.left, ev.clientY - r.top]; }, { passive: true });
+function spark() { // struck like a match: light runs through the letters from his finger, and a few sparks fly up and go out
+  if (calm) return; const b = $("b", act), [x, y] = touch, far = b.offsetWidth + 60, t0 = performance.now(), box = $(".step1");
+  b.style.setProperty("--x", `${x}px`); b.style.setProperty("--y", `${y}px`); b.classList.add("struck");
+  requestAnimationFrame(function run(t) { const q = Math.min(1, Math.max(0, t - t0) / 800); b.style.setProperty("--r", `${(1 - (1 - q) ** 2.2) * far}px`); q < 1 && b.isConnected ? requestAnimationFrame(run) : b.classList.remove("struck"); });
+  for (let n = 0; n < 11; n++) { const s = document.createElement("em"), size = 1.5 + Math.random() * 2, dx = (Math.random() - .42) * 120, up = 26 + Math.random() * 62; s.className = "spark"; s.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px`; box.append(s);
+    s.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * .7}px,${-up}px)`, opacity: .95, offset: .45, easing: "ease-in" }, { transform: `translate(${dx}px,${-up * .55}px) scale(.3)`, opacity: 0 }], { duration: 520 + Math.random() * 480, easing: "cubic-bezier(.1,.7,.4,1)", fill: "forwards" }).onfinish = () => s.remove(); }
+}
+const swap = (el, word) => { if (el.textContent === word) return; el.textContent = word; if (!calm && word) el.animate([{ opacity: 0 }, {}], { duration: 700, easing: "ease-out" }); };
+function light(e, i) {
+  const [k, name, say] = STEPS[i], run = isDeep(k) && running(e, k), done = isDone(e, k), info = run ? `since ${clock(run[0])}` : done ? isDeep(k) ? spent(e, k) : k === "gym" ? "done" : clock(e[k]) : "";
+  $(".step1").prepend(act); void act.offsetWidth; // it is on the page again, looking as it did a moment ago
+  swap($("b", act), name); swap($("span", act), info); act.classList.toggle("lit", !!run || done); act.disabled = done; act.dataset.j = k; act.setAttribute("aria-label", `${name}. ${done ? info : run ? `On ${info}. Stop` : say}`);
+}
 function stage(e, i, d) {
-  const [k, name, say] = STEPS[i], run = isDeep(k) && running(e, k), done = isDone(e, k), arrow = (to, sign, label) => `<button class="turn" data-turn="${to}" aria-label="${label}"${STEPS[to] ? "" : " disabled"}>${sign}</button>`;
-  return `<p class="when">${run ? `Since ${clock(run[0])}` : `${nice(d, { weekday: "long" })} ${i < 4 ? "morning" : "evening"}`}</p><div class="stage1">${arrow(i - 1, "‹", "Step before")}<h2 class="date" aria-live="polite">${name}</h2>${arrow(i + 1, "›", "Next step")}</div>
-    <div class="along" role="img" aria-label="Step ${i + 1} of 7">${STEPS.map(([q], n) => `<i class="${isDeep(q) && running(e, q) ? "on" : isDone(e, q) ? "ok" : ""}${n === i ? " at" : ""}"></i>`).join("")}</div>
-    <div class="press">${done ? `<p class="lock shut"><i></i><span>${isDeep(k) ? spent(e, k) : k === "gym" ? "Done" : clock(e[k])}</span></p>` : `<button class="lock${run ? " live" : ""}" data-j="${k}"><i></i><span>${run ? "Stop" : say}</span></button>`}</div>
+  const [k] = STEPS[i], run = isDeep(k) && running(e, k), done = isDone(e, k), arrow = (to, sign, label) => `<button class="turn" data-turn="${to}" aria-label="${label}"${STEPS[to] ? "" : " disabled"}>${sign}</button>`;
+  return `<p class="when">${nice(d, { weekday: "long" })} ${i < 4 ? "morning" : "evening"}</p><div class="step1">${arrow(i - 1, "‹", "Step before")}${arrow(i + 1, "›", "Next step")}</div>
     <p class="back">${done || run ? `<button class="undo" data-j="undo">Undo</button>` : ""}${done && isDeep(k) ? `<button class="undo" data-j="${k}">Start again</button>` : ""}</p>`;
 }
 const slots = e => e.gym ? `<div class="lifts2">${LIFTS.map(([k, s]) => `<label for="lb-${k}">${s}<input id="lb-${k}" data-lb="${k}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="lb" value="${esc(e[k] || "")}"></label>`).join("")}</div>` : "";
@@ -605,7 +620,7 @@ function dayPage() { // the land fills the screen; the words sit at the top and 
   if (mode === "year") return yearPage();
   const j = Journal.get(), { d } = due(), e = j[d] || {}, i = stepFor(e, d), k = STEPS[i][0], el = $("#dayview"); stepOn = [d, i]; el.dataset.w = innerWidth;
   el.innerHTML = `<section class="deck">${twins()}<div class="frame"></div>${stage(e, i, d)}${k === "gym" && e.gym ? slots(e) : e.up || e.note ? `<textarea id="note" rows="1" aria-label="What am I thinking? What am I feeling?" placeholder="What am I thinking? What am I feeling?">${esc(e.note || "")}</textarea>` : ""}</section>`;
-  hang(); offer = d;
+  light(e, i); hang(); offer = d;
   const keep = (k, v) => { const all = Journal.get(); all[d] = { ...all[d] }; if (v) all[d][k] = v; else delete all[d][k]; Journal.set(all); };
   $$("[data-lb]").forEach(i => { i.oninput = () => { const v = parseFloat(i.value.replace(",", ".")); keep(i.dataset.lb, v > 0 ? v : 0); }; i.onkeydown = ev => { if (ev.key === "Enter") i.blur(); }; });
   const box = $("#note"); if (!box) return; const fit = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 150) + "px"; if (document.activeElement === box) { const over = box.getBoundingClientRect().bottom + 14 - (window.visualViewport?.height || innerHeight); if (over > 0) el.scrollTop += over; } }; box.addEventListener("input", () => { fit(); keep("note", box.value.trim()); }); box.addEventListener("focus", () => setTimeout(fit, 350)); fit(); // saved as he types
@@ -623,17 +638,12 @@ function journal(what) {
   else { if (e[what]) return; e[what] = now; } // a step that is done stays done
   if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; struck(what, ok ? told : "Storage is blocked");
 }
-// What a press feels like, the same as on the other pages: the targeting box snaps shut on what was kept and turns green. The page stays on that step until he moves.
-const GIVES = ".tick,.turn,.lock,.go,.twins button,.kinds button,.undo"; // .down is set by hand because phones skip :active
+// What a press feels like, the same as on the other pages: light rises from the line, its piece fills with green from left to right, and the time stays. The page stays on that step until he moves.
+const GIVES = ".tick,.turn,.go,.twins button,.kinds button,.undo"; // .down is set by hand because phones skip :active
 addEventListener("pointerdown", e => { e.target.closest?.(GIVES)?.classList.add("down"); }, { passive: true });
 ["pointerup", "pointercancel"].forEach(k => addEventListener(k, () => $$(".down").forEach(b => b.matches("button") && setTimeout(() => b.classList.remove("down"), 90)), { passive: true }));
 function struck(k, told) {
-  try { navigator.vibrate?.(12); } catch {} if (told) $(".when").textContent = told; if (k !== "undo") { snap(); pop($(".along .at"), [{ transform: "scaleY(3)" }, {}], 600); }
-}
-function snap() { // the lock: the corners fly in past the words, spring back around them, and a short flash says it is kept
-  const box = $(".lock i"), words = $(".lock span"); if (calm || !box) return; const shut = box.parentElement.matches(".shut"), wide = box.parentElement.offsetWidth, w = box.offsetWidth;
-  box.animate([{ width: `${shut ? Math.min(wide, 340) : w * .7}px`, backgroundColor: "#ffffff00" }, { width: `${w - 26}px`, backgroundColor: "#ffffff59", offset: .45 }, { width: `${w}px` }], { duration: 520, easing: "cubic-bezier(.3,.8,.3,1)" });
-  words.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1, offset: .45 }, { opacity: .2, offset: .6 }, { opacity: 1 }], { duration: 520 });
+  if (k !== "undo" && !told) spark(); try { navigator.vibrate?.(12); } catch {} if (told) $(".when").textContent = told; 
 }
 function copyDays(b) { // plain text, oldest first, to paste into Claude
   const j = window.SAMPLE || Journal.get(), text = Object.keys(j).sort().map(d => [nice(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), j[d].up && `Up: ${clock(j[d].up)}`, inBed(j, d) && `In bed: ${hm(inBed(j, d))}`, studied(j[d], "am") && `Morning deep work: ${hm(Math.round(studied(j[d], "am")))}`, j[d].gym && `Gym: ${lifted(j[d]) || "yes"}`, workday(j[d]), studied(j[d], "pm") && `Evening deep work: ${hm(Math.round(studied(j[d], "pm")))}`, j[d].bed && `Phone away: ${clock(j[d].bed)}`, j[d].note].filter(Boolean).join("\n")).join("\n\n");
@@ -663,7 +673,7 @@ document.addEventListener("click", e => {
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
   else if ("down" in x) glide(tall());
   else if (x.j) journal(x.j);
-  else if (x.turn) { stepOn = [due().d, +x.turn]; stepAt = Date.now(); dayPage(); pop($(".stage1 h2"), [{ opacity: 0 }, {}], 260); ($(`.turn[aria-label="${b.getAttribute("aria-label")}"]:not(:disabled)`) || $(".turn:not(:disabled)")).focus({ preventScroll: true }); }
+  else if (x.turn) { stepOn = [due().d, +x.turn]; stepAt = Date.now(); dayPage(); ($(`.turn[aria-label="${b.getAttribute("aria-label")}"]:not(:disabled)`) || $(".turn:not(:disabled)")).focus({ preventScroll: true }); }
   else if (x.mode) { mode = x.mode; swell = null; toTop(); }
   else if (x.kind) { kind = x.kind; $$("[data-kind]").forEach(k => k.setAttribute("aria-pressed", k === b)); wave(window.SAMPLE || Journal.get()); }
   else if ("whole" in x) { whole = true; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }

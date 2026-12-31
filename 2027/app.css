@@ -93,28 +93,26 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .day .nav{background:linear-gradient(#000 82%,#0000)}
 .rail>.diary{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%;padding:0 var(--pad);overflow:hidden auto;scrollbar-width:none}.diary::-webkit-scrollbar{display:none}
 /* My day: the film is the picture at the top, the flag in the middle of the page, its edges melting into the black (film.js); then the date and the keys */
-.frame{width:min(100vw,calc(36svh*14/13),600px);aspect-ratio:14/13;margin:0 calc(var(--pad)*-1)}
+.frame{width:min(100vw,calc(40svh*14/13),600px);aspect-ratio:14/13;margin:0 calc(var(--pad)*-1)}
 .film{display:block;width:100%;height:100%;opacity:0;transition:opacity .4s;cursor:pointer;-webkit-tap-highlight-color:#0000}
 .film.shown{opacity:1;transition:opacity 2.6s ease-out}
 .deck{min-height:100%;display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--bar) + 8px);text-align:center}.date{font-size:clamp(28px,3vw,46px);letter-spacing:-.03em;line-height:1.1}
 .deck .frame{margin-top:6px}
-/* one step at a time, like a SpaceX page: a picture, a title, a button. The thin line holds the whole day: green is done, white is where he is */
-.when{margin-top:12px;font-size:17px;color:var(--soft)}.stage1{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:480px}.stage1 h2{font-size:clamp(38px,10vw,56px);line-height:1.1}
-.turn{flex:none;width:48px;height:56px;font-size:34px;line-height:1;color:var(--soft);-webkit-tap-highlight-color:#0000}.turn:disabled{opacity:0}
-.along{display:flex;justify-content:center;gap:6px;margin-top:14px}.along i{width:18px;height:3px;border-radius:2px;background:#3b3d3b}.along .ok{background:var(--green)}.along .on{background:var(--green);animation:pulse 2.4s ease-in-out infinite}.along .at{width:34px}.along .at:not(.ok,.on){background:#fff}@keyframes pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.along .on{animation:none}}
-.press{width:100%;max-width:480px;margin-top:26px}
-/* the button is the targeting box of a fighter jet: four corners that breathe while they wait, and close around what he logged. The whole width takes the press. */
-.lock{--c:#fff;position:relative;display:grid;place-items:center;width:100%;height:76px;margin:0;color:var(--c);font:600 21px/1 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.16em;text-indent:.16em;font-variant-numeric:tabular-nums;text-transform:uppercase;-webkit-tap-highlight-color:#0000}
-.lock i{position:absolute;top:0;bottom:0;left:50%;width:min(100%,340px);translate:-50% 0;background:linear-gradient(var(--c) 0 0) 0 0/26px 2.5px,linear-gradient(var(--c) 0 0) 0 0/2.5px 20px,linear-gradient(var(--c) 0 0) 100% 0/26px 2.5px,linear-gradient(var(--c) 0 0) 100% 0/2.5px 20px,linear-gradient(var(--c) 0 0) 0 100%/26px 2.5px,linear-gradient(var(--c) 0 0) 0 100%/2.5px 20px,linear-gradient(var(--c) 0 0) 100% 100%/26px 2.5px,linear-gradient(var(--c) 0 0) 100% 100%/2.5px 20px;background-repeat:no-repeat;animation:hunt 2.8s ease-in-out infinite}
-.lock::before{content:"";position:absolute;inset:0 18%;background:radial-gradient(closest-side,#ffffff1f,#fff0)}.lock span{position:relative}.lock.down i{background-color:#ffffff40;scale:.95}.lock.live{--c:var(--green)}.lock.live span{color:#fff}.lock.shut{--c:var(--green)}.lock.shut i{width:236px;top:8px;bottom:8px;animation:none}.lock.shut::before{background:radial-gradient(closest-side,#8ca67833,#8ca67800)}
-@keyframes hunt{50%{scale:1.035 1.09;}}@media(prefers-reduced-motion:reduce){.lock i{animation:none}}
-.turn.down{opacity:.5}.go.down,.go.down:hover{transform:scale(.97)}.tick.down{transform:scale(.88);background:#ffffff1f}.twins .down,.kinds .down,.undo.down{opacity:.6}@media(hover:none){.go:hover{transform:none}.tick:hover{box-shadow:inset 0 0 0 2px #8c8c94}.tick[aria-pressed=true]:hover{box-shadow:none}}
+/* one step at a time, set like his other pages and like SpaceX: a picture, a small line, a title on the left */
+.when{align-self:stretch;margin-top:16px;font-size:17px;color:var(--soft);text-align:left}.step1{display:flex;align-items:flex-start;align-self:stretch}
+.turn{flex:none;width:48px;height:56px;font-size:34px;line-height:1;color:var(--soft);-webkit-tap-highlight-color:#0000}.turn:disabled{opacity:.25}.turn:last-of-type{margin-right:-14px}
+/* no button: the name of the step is what he touches. Dim until it is done, with light catching on it now and then; then lit */
+.step1{position:relative}.act{flex:1;min-width:0;min-height:88px;padding:4px 0 8px;text-align:left;-webkit-tap-highlight-color:#0000;touch-action:manipulation}
+.act b{display:block;width:fit-content;max-width:100%;padding-bottom:.08em;font-size:clamp(38px,10.4vw,60px);font-weight:500;letter-spacing:-.035em;line-height:1.12;color:#0000;background:linear-gradient(105deg,#ffffff73 40%,#fff 50%,#ffffff73 60%) 100% 0/320% 100%;-webkit-background-clip:text;background-clip:text;animation:glint 6s ease-in-out infinite}
+.act.lit b{animation:none;background:linear-gradient(#fff 0 0);-webkit-background-clip:text;background-clip:text}.act b.struck{animation:none;background:radial-gradient(circle at var(--x) var(--y),#fff calc(var(--r) - 46px),#d9ecc9 calc(var(--r) - 14px),#ffffff73 var(--r));-webkit-background-clip:text;background-clip:text}
+.spark{position:absolute;z-index:1;border-radius:50%;background:#f4ffe9;pointer-events:none}@keyframes glint{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}@media(prefers-reduced-motion:reduce){.act b{background:linear-gradient(#ffffff8c 0 0);-webkit-background-clip:text;background-clip:text}}
+.act span{display:block;min-height:1.3em;margin-top:4px;font-size:19px;line-height:1.3;color:#a9c297;font-variant-numeric:tabular-nums}
 .lifts2{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:420px;margin-top:14px}.lifts2 label{margin:0;font-size:16px;font-weight:400;color:var(--soft)}
 .lifts2 input{min-height:52px;margin-top:6px;padding:0 14px;border:0;border-radius:26px;background:#1d1e1d;color:#fff;color-scheme:dark;text-align:center;font-size:21px}
 .year+.foot{padding-bottom:90px}
 .undo{color:var(--soft);text-decoration:underline;text-underline-offset:4px;min-height:44px}
-.back{display:flex;justify-content:center;gap:28px;min-height:44px;margin-top:2px;font-size:16px}
-textarea{display:block;width:100%;max-width:640px;max-height:150px;margin-top:4px;padding:8px 20px;border:0;border-radius:26px;background:none;color:#fff;font:400 19px/1.45 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;resize:none;overflow:auto;user-select:text;-webkit-user-select:text}textarea::placeholder,.lifts2 input::placeholder{color:#8b908a}
+.back{display:flex;align-self:stretch;gap:24px;min-height:44px;margin-top:6px;font-size:16px}
+textarea{display:block;align-self:stretch;width:100%;max-height:150px;margin-top:4px;padding:8px 0;border:0;background:none;color:#fff;font:400 19px/1.45 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left;resize:none;overflow:auto;user-select:text;-webkit-user-select:text}textarea::placeholder,.lifts2 input::placeholder{color:#8b908a}
 .said{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px;max-width:36em;font-size:21px;line-height:1.5}
 .gym{color:#a9c297;font-weight:600;margin-top:4px}
 .lifts{margin-top:18px;border-top:1px solid var(--line)}.lifts summary{grid-template-columns:minmax(0,1fr) 24px;min-height:60px;font-size:18px}.lifts>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line);font-size:18px}.lifts>div span{color:var(--soft)}
