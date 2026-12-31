@@ -16,6 +16,7 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   `wisdom.js`. He finds passages hard when split up, so always keep the whole text in one place.
   **One passage at a time** (Dec 31, 2026): when he is done, he touches "Next: Epictetus" after the last line and the next one opens (`turnLeaf()`), then round again. Only that line turns the
   page, never the words themselves, so a stray touch cannot lose his place. The browser keeps which passage he is on (`wise-2027`). To add one, append it to `WISDOM`; keep the Marcus Aurelius one first.
+  **Keep the book's own words, all of them**: he asked for the man's exact question, not a summary of it. The gray line above only says what came before the passage.
 - **My day** (Dec 29, 2026) is its own page, right after the note to self (`dayPage()` in `app.js`). It first sat under the House of Wisdom, where he could not find it: he wants a page of its own. His words: he wakes up, presses a button that
   logs the time, writes his thoughts, done; and one button when the phone goes away and he goes to bed. He then added three taps: went to work, came back (both log the time) and gym (only the day).
   **The seven steps, in this order** (he set it Dec 30, 2026): Wake up, Deep work (morning), Gym, Leave for work, Come back, Deep work (evening), Sleep (`STEPS`).
