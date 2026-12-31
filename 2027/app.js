@@ -302,7 +302,7 @@ function jump(id, now) { const i = list.findIndex(g => g.id === id); if (i < 0) 
 function select(move) { // show this goal, and put its task page underneath
   const g = list[at]; draw(move);
   view = views[g.id] ? g.id : null; $("#cover").hidden = !view; $("#page").innerHTML = ""; if (view) views[view]();
-  remember(); seen = false; if (view === "ai-agents") lightUp();
+  remember(); seen = false; looking = null; if (view === "ai-agents") lightUp();
   document.title = (g.nav || g.name) + ", 2027"; try { history.replaceState(null, "", location.pathname + location.search); } catch {} // a clean address, and remember() keeps the place
 }
 
@@ -338,7 +338,7 @@ addEventListener("wheel", e => {
 const rest = () => { clearTimeout(settle); settle = setTimeout(() => { const H = tall(), y = scrollY; if (finger || gliding || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; if (y <= 1) stable = 0; else if (y >= H - 1) stable = 1; else if (!view) scrollTo(0, 0); else glide(stable ? (y < H * .88 ? 0 : H) : (y > H * .12 ? H : 0)); }, 110); };
 addEventListener("focusout", () => rest());
 let from = null;
-addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".pan,dialog,.nav,textarea") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 || !!e.target.closest(".open") } : null; }, { passive: true });
+addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".mini,dialog,.nav,textarea") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 || !!e.target.closest(".open") } : null; }, { passive: true });
 addEventListener("touchend", e => { finger = false; const t = e.changedTouches[0], a = from; from = null; if (a?.page) { const dx = a.x - t.clientX, dy = a.y - t.clientY; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) return sideways(Math.sign(dx)); } rest(); }, { passive: true });
 addEventListener("touchcancel", () => { finger = false; from = null; rest(); }, { passive: true });
 addEventListener("scroll", () => {
@@ -368,52 +368,47 @@ function gridHtml() {
     const c = s.steps.map(b => cell(box[b.id], today)); c.splice(4, 0, head(i)); return `<div class="block" data-b="${i}">${c.join("")}<span class="lab" aria-hidden="true"><span>${esc(s.name)}</span></span></div>`; }).join("")}</div>`;
 }
 const todayGroup = () => { const now = planDay(), id = now.boxes[0] || ai.days.find(d => d.date > now.date && d.boxes.length)?.boxes[0]; return id ? box[id].i : 4; };
-// ---- the tour of the grid, on phones. After Apple's "Take a closer look": first all 81 boxes, then, as he scrolls, the camera goes to one group at a time, with its name and one sentence, and at the end back to all 81. ----
-// Only the camera moves. The grid itself is always the full 9x9 with every line: no box is ever merged, moved or replaced. On a wide screen all of it fits and can be read at once, so there is no tour.
-const STOPS = [null, 4, 0, 1, 2, 3, 5, 6, 7, 8, null], LAST = STOPS.length - 1; let tour = null; // null = all of it; the goal in the middle comes first
+// ---- the grid on phones: all 81 boxes first, and a small 3x3 pad that is its only control. A frame on the pad is the camera: around all nine squares when he sees everything, on one square when he sees one group. ----
+// Only the camera moves. The grid itself is always the full 9x9 with every line: no box is ever merged, moved or replaced. Scrolling does nothing to it. On a wide screen all of it fits and can be read at once, so there is no pad.
+let tour = null, looking = null; // looking: the group on the screen, or null for all of it
 function crisp() { // measure the grid, and place the camera
   const pan = $(".pan"), old = tour; tour = null; if (!pan) return; const nine = $(".nine"), t = $(".tour");
   if (innerWidth > 940) { nine.style.transform = $(".cap").style.minHeight = $(".below").style.minHeight = ""; caption(null); pan.style.setProperty("--w", Math.floor((pan.clientWidth - 22) / 9) + "px"); return; } // whole pixels keep every line equally sharp
-  const cap = $(".cap"), low = $(".below"); cap.style.minHeight = low.style.minHeight = ""; let a = 0, b = 0; for (const i of STOPS) { caption(i); a = Math.max(a, cap.offsetHeight); b = Math.max(b, low.offsetHeight); } cap.style.minHeight = a + "px"; low.style.minHeight = b + "px"; // room for the longest words, so the grid never changes size on the way
+  const cap = $(".cap"), low = $(".below"); cap.style.minHeight = low.style.minHeight = ""; let a = 0, b = 0; for (const i of [null, 0, 1, 2, 3, 4, 5, 6, 7, 8]) { caption(i); a = Math.max(a, cap.offsetHeight); b = Math.max(b, low.offsetHeight); } cap.style.minHeight = a + "px"; low.style.minHeight = b + "px"; caption(looking); // room for the longest words, so the grid never changes size on the way
   const W = pan.clientWidth, H = pan.clientHeight, c = Math.floor((W - 30) / 3), ch = Math.floor(Math.max(44, Math.min((H - 26) / 3, c * 1.3))); pan.style.setProperty("--c", c + "px"); pan.style.setProperty("--ch", ch + "px");
-  const gw = nine.offsetWidth, gh = nine.offsetHeight, s0 = Math.min((W - 10) / gw, (H - 4) / gh), all = [gw / 2, gh / 2, W / s0], look = STOPS.map(i => { if (i === null) return all; const b = $(`.block[data-b="${i}"]`); return [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2, W]; });
+  const gw = nine.offsetWidth, gh = nine.offsetHeight, s0 = Math.min((W - 10) / gw, (H - 4) / gh), all = [gw / 2, gh / 2, W / s0], look = i => { if (i === null) return all; const b = $(`.block[data-b="${i}"]`); return [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2, W]; };
   pan.style.setProperty("--lf", (Math.max(11, Math.min(24, gw * s0 / 3 * .108, ch * s0 / 2.45)) / s0).toFixed(1) + "px");
-  tour = { t, pan, nine, W, H, s0, step: tall() / 2, look, legs: look.slice(1).map((v, i) => d3.interpolateZoom(look[i], v)), at: -1, view: all, fly: null, far: true };
-  if (old && old.t === t && old.W !== W && old.p > 0 && old.p < LAST) scrollTo(0, scrollY + t.getBoundingClientRect().top + old.p * tour.step); // the phone was turned or folded: stay with the same group
-  film();
+  const pad = $(".mini"), k = pad.children, u = k[1].offsetLeft, v = k[1].offsetTop; // the first square, and where the ninth ends
+  tour = { t, pan, nine, W, H, s0, gw, gh, look, eye: k[0], u, v, uw: k[9].offsetLeft + k[9].offsetWidth - u, vh: k[9].offsetTop + k[9].offsetHeight - v, view: look(looking), fly: null, far: true }; film();
 }
-const ease = d3.easeCubicInOut, still = f => ease(Math.max(0, Math.min(1, (f - .25) / .5))); // it rests on each group, and moves in between
-function film() { // where he has scrolled to decides what the camera sees
-  const o = tour; if (!o || !o.t.isConnected) return; const p = o.p = Math.max(0, Math.min(LAST, -o.t.getBoundingClientRect().top / o.step)), i = Math.min(LAST - 1, Math.floor(p)); let v = calm ? o.look[Math.round(p)] : o.legs[i](still(p - i));
-  if (o.fly) { const q = Math.min(1, (performance.now() - o.fly.t) / 750); v = d3.interpolateZoom(o.fly.from, v)(ease(q)); if (q < 1) requestAnimationFrame(film); else o.fly = null; }
-  const s = o.W / v[2], near = Math.max(0, Math.min(1, (s - .5) / .3)), name = 1 - Math.max(0, Math.min(1, (s / o.s0 - 1.08) / .4)); o.view = v; o.far = s < .6;
+function film() { // draws what the camera sees, and the same thing as a frame on the pad
+  const o = tour; if (!o || !o.t.isConnected) return; o.due = false;
+  if (o.fly) { const f = o.fly, q = Math.min(1, (performance.now() - f.t) / f.ms); o.view = f.way(d3.easeCubicInOut(q)); if (q < 1) { o.due = true; requestAnimationFrame(film); } else { o.fly = null; f.then?.(); } }
+  const v = o.view, s = o.W / v[2], near = Math.max(0, Math.min(1, (s - .5) / .3)), name = 1 - Math.max(0, Math.min(1, (s / o.s0 - 1.08) / .4)); o.far = looking === null;
   o.nine.style.transform = `translate(${(o.W / 2 - v[0] * s).toFixed(2)}px,${(o.H / 2 - v[1] * s).toFixed(2)}px) scale(${s.toFixed(5)})`; for (const [k, x] of [["--z", (Math.round(near * 20) / 20).toString()], ["--name", (Math.round(name * 20) / 20).toString()], ["--ln", (Math.round(Math.max(1, .8 / s) * 5) / 5).toFixed(1) + "px"]]) if (o[k] !== x) o.pan.style.setProperty(k, o[k] = x); // only when it changes: 81 boxes follow these
-  const at = Math.round(p); if (at !== o.at) { const was = o.at; o.at = at; caption(STOPS[at], was >= 0); }
+  const in01 = n => Math.max(0, Math.min(1, n)), l = in01((v[0] - o.W / s / 2) / o.gw), r = in01((v[0] + o.W / s / 2) / o.gw), t = in01((v[1] - o.H / s / 2) / o.gh), b = in01((v[1] + o.H / s / 2) / o.gh), e = o.eye.style;
+  e.left = (o.u + l * o.uw - 4).toFixed(1) + "px"; e.width = ((r - l) * o.uw + 8).toFixed(1) + "px"; e.top = (o.v + t * o.vh - 4).toFixed(1) + "px"; e.height = ((b - t) * o.vh + 8).toFixed(1) + "px";
 }
+function glideTo(to, ms, then) { const o = tour; o.fly = { way: d3.interpolateZoom(o.view, to), t: performance.now(), ms: calm ? 0 : ms, then }; if (!o.due) film(); }
+function goSee(i, ms = 620) { if (!tour) return; looking = i; caption(i, true); glideTo(tour.look(i), ms); }
 function caption(i, move) {
   const all = i === null, s = all ? null : ai.skills[i], have = s && s.steps.filter(b => S.boxes[b.id]).length, now = todayGroup(), cap = $(".capt"), low = $(".below");
-  $(".capt h2").textContent = all ? "The grid" : s ? s.name : "The goal"; $(".capt p").innerHTML = all ? `${tasks.filter(k => S.boxes[k.id]).length} of ${tasks.length} boxes done.` : `${s ? `${have} of 8 done.${i === now ? " Today is here." : ""}` : "8 skills around it."} <button class="undo" data-fit>See all</button>`;
+  $(".capt h2").textContent = all ? "The grid" : s ? s.name : "The goal"; $(".capt p").innerHTML = all ? `${tasks.filter(k => S.boxes[k.id]).length} of ${tasks.length} boxes done.` : `${s ? `${have} of 8 done.` : "8 skills around it."} <button class="undo" data-fit>See all</button>`;
   $(".about").textContent = all ? "" : s ? s.about : `${ai.center}. Each skill has its own group of boxes.`; low.classList.toggle("all81", all);
-  $$(".mini button").forEach(b => { const on = +b.dataset.jump === i; b.classList.toggle("on", on); b.classList.toggle("today", +b.dataset.jump === now); b.setAttribute("aria-current", on); });
+  $$(".mini button").forEach(b => { const on = +b.dataset.jump === i; b.classList.toggle("on", on); b.classList.toggle("today", +b.dataset.jump === now); b.setAttribute("aria-pressed", on); });
   if (move && !calm) for (const e of [cap, low]) e.animate([{ opacity: 0, transform: "translateY(8px)" }, {}], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
-function flyTo(n) { // straight to one stop, past nothing in between
-  const o = tour; if (!o) return; n = Math.max(0, Math.min(LAST, n)); o.roll = 0; gliding = 0; stable = 1; o.fly = calm ? null : { from: o.view, t: performance.now() }; scrollTo(0, Math.round(scrollY + o.t.getBoundingClientRect().top + n * o.step)); film();
+// The pad. Press a square and the camera goes there; slide a finger over it and the camera follows; press the lit square again and all 81 are back.
+{ let on = null; const square = e => { const o = tour, r = $(".mini").getBoundingClientRect(), c = (p, a, n) => Math.max(0, Math.min(2, Math.floor((p - a) / n * 3))); return c(e.clientY, r.top + o.v, o.vh) * 3 + c(e.clientX, r.left + o.u, o.uw); };
+  const go = (e, ms) => { const i = square(e); if (i === looking) return false; try { navigator.vibrate?.(8); } catch {} goSee(i, ms); return true; };
+  addEventListener("pointerdown", e => { const m = tour && e.target.closest?.(".mini"); if (!m || on) return; try { m.setPointerCapture(e.pointerId); } catch {} m.classList.add("held"); try { localStorage.setItem("g27-pad", "1"); } catch {} on = { id: e.pointerId, m, moved: go(e) }; });
+  addEventListener("pointermove", e => { if (on?.id === e.pointerId && tour && go(e, 380)) on.moved = true; });
+  const up = e => { if (on?.id !== e.pointerId) return; const { m, moved } = on; on = null; m.classList.remove("held"); if (!moved && e.type === "pointerup" && tour) goSee(null); }; addEventListener("pointerup", up); addEventListener("pointercancel", up); }
+function padHint() { // no words: until he has used the pad once, the frame on it closes in a little by itself, and the grid goes with it
+  let used = calm; try { used ||= !!localStorage.getItem("g27-pad"); } catch {} const o = tour; if (used || !o || looking !== null || o.fly) return;
+  glideTo(d3.interpolateZoom(o.look(null), o.look(todayGroup()))(.42), 800, () => setTimeout(() => { if (tour === o && looking === null && !o.fly) glideTo(o.look(null), 700); }, 260));
 }
-const goTo = i => flyTo(STOPS.indexOf(i));
-let resting = 0, going = 1, lastY = 0; // when he stops between two groups, the camera finishes the move
-function repose() {
-  clearTimeout(resting); resting = setTimeout(() => {
-    const o = tour; if (!o || finger || gliding || o.fly || o.roll || sheet.open || calm) return; const p = -o.t.getBoundingClientRect().top / o.step, near = Math.round(p); if (p <= 0 || p >= LAST || Math.abs(p - near) <= .25) return; const n = going > 0 ? Math.ceil(p) : Math.floor(p); // on, the way he was going
-    const from = scrollY, to = from + (n - Math.sign(n - p) * .15 - p) * o.step, t0 = performance.now(), mine = o.roll = t0; requestAnimationFrame(function go(t) { if (o.roll !== mine || o !== tour) return; const q = Math.max(0, Math.min(1, (t - t0) / 460)); scrollTo(0, from + (to - from) * d3.easeCubicOut(q)); if (q < 1) requestAnimationFrame(go); else o.roll = 0; });
-  }, 170);
-}
-addEventListener("scroll", () => { if (scrollY !== lastY) { going = scrollY > lastY ? 1 : -1; lastY = scrollY; } if (!tour) return; if (!tour.due) { tour.due = true; const o = tour; requestAnimationFrame(() => { o.due = false; film(); }); } repose(); }, { passive: true });
-["touchstart", "wheel", "keydown"].forEach(k => addEventListener(k, () => { if (tour) tour.roll = 0; }, { passive: true, capture: true })); addEventListener("touchend", () => repose(), { passive: true });
-{ let a = null; // a swipe sideways on the grid goes to the next group, or the one before
-  addEventListener("touchstart", e => { const t = e.touches[0]; a = tour && e.touches.length === 1 && e.target.closest(".pan") ? [t.clientX, t.clientY] : null; }, { passive: true });
-  addEventListener("touchend", e => { const t = e.changedTouches[0], b = a; a = null; if (!b || !tour) return; const dx = b[0] - t.clientX, dy = b[1] - t.clientY; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.8) flyTo(Math.round(tour.p) + Math.sign(dx)); }, { passive: true }); }
-addEventListener("focusin", e => { const b = tour && e.target.matches?.(".cell:focus-visible") && e.target.closest(".block"); if (b && STOPS[tour.at] !== +b.dataset.b) goTo(+b.dataset.b); }); // the Tab key takes the camera along
+addEventListener("focusin", e => { const b = tour && e.target.matches?.(".cell:focus-visible") && e.target.closest(".block"); if (b && looking !== +b.dataset.b) goSee(+b.dataset.b); }); // the Tab key takes the camera along
 function weekRows() {
   const now = planDay(), w = Math.floor(ai.days.indexOf(now) / 7);
   return ai.days.slice(w * 7, w * 7 + 7).map((d, i) => `<div class="row"><b>${d === now ? "Today" : `Day ${w * 7 + i + 1}`}</b><div>${d === now ? `<b>${esc(d.make)}</b>` : esc(d.make)}<span class="soft">Read: ${esc(d.read)}</span></div>
@@ -435,18 +430,18 @@ function aiPage() {
       <p class="read">Read: ${esc(ai.books[d.book])}. ${esc(d.read)}.</p>
       <div class="acts">${did && more ? '<button class="go" data-onward>Start the next one</button>' : ""}${doneBtn("today", did, "I did it")}</div></section>
     <section class="sec" id="grid"><div class="tour"><div class="shot">
-      <div class="cap"><div class="capt"><h2>The grid</h2><p>${n} of ${tasks.length} boxes done.</p></div><div class="mini" role="group" aria-label="Jump to a group">${ai.skills.map((s, i) => `<button data-jump="${i}" aria-label="${s ? esc(s.name) : "The goal"}"></button>`).join("")}</div></div>
+      <div class="cap"><div class="capt"><h2>The grid</h2><p>${n} of ${tasks.length} boxes done.</p></div><div class="mini" role="group" aria-label="Move around the grid"><i class="eye"></i>${ai.skills.map((s, i) => `<button data-jump="${i}" aria-label="${s ? esc(s.name) : "The goal"}"></button>`).join("")}</div></div>
       <div class="pan">${gridHtml()}</div>
       <div class="below all81"><p class="about"></p><div class="key"><span><i style="--k:#fff"></i>Today's task</span><span><i style="--k:var(--green)"></i>Skill</span><span><i style="--k:var(--deep)"></i>Done</span></div></div></div></div></section>
     <section class="light sec"><h2>This week</h2><div class="list">${weekRows()}</div></section>
     <section class="light sec"><h2>What's coming</h2><div class="list">${books()}</div></section>${foot()}`;
   open.forEach(k => $(`details[data-book="${k}"]`).open = true);
-  crisp(); if (Math.abs(scrollY - y) > 1) { scrollTo(0, y); film(); } // a tick never moves the page
+  crisp(); if (Math.abs(scrollY - y) > 1) scrollTo(0, y); // a tick never moves the page
 }
 const pop = (el, to, ms, delay = 0) => { if (!calm && el) el.animate(to, { duration: ms, delay, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "backwards" }); };
 function lightUp() { // first look at the grid: the nine middles light up one by one
   if (calm || seen) return; seen = true;
-  const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); $$(".block .cell.head,.core").forEach((c, i) => pop(c, [{ backgroundColor: "#1f211f", transform: "scale(.7)" }, {}], 450, i * 70)); }, { threshold: .25 }); o.observe($(".pan"));
+  const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); $$(".block .cell.head,.core").forEach((c, i) => pop(c, [{ backgroundColor: "#1f211f", transform: "scale(.7)" }, {}], 450, i * 70)); setTimeout(padHint, 1300); }, { threshold: .6 }); o.observe($(".pan"));
 }
 
 // ---- NeetCode page ----
@@ -679,10 +674,10 @@ document.addEventListener("click", e => {
   else if (x.day) { flip("days", x.day, t); again(); $(`[data-day="${x.day}"]`).focus({ preventScroll: true }); }
   else if (x.solve) { flip("solved", x.solve, t); again(); }
   else if (x.can) { flip("boxes", x.can, t); sheet.close(); again(); pop($(`[data-box="${x.can}"]`), [{ transform: "scale(1.35)", position: "relative", zIndex: 3 }, {}], 500); }
-  else if (x.box) tour?.far ? goTo(+b.closest(".block").dataset.b) : openBox(x.box);
-  else if (x.skill) tour?.far ? goTo(+b.closest(".block").dataset.b) : tour && b.closest('[data-b="4"]') ? goTo(+x.skill) : openSkill(+x.skill);
-  else if (x.jump) goTo(+x.jump);
-  else if ("fit" in x) flyTo(tour && tour.p > LAST / 2 ? LAST : 0);
+  else if (x.box) tour?.far ? goSee(+b.closest(".block").dataset.b) : openBox(x.box);
+  else if (x.skill) tour?.far ? goSee(+b.closest(".block").dataset.b) : tour && b.closest('[data-b="4"]') ? goSee(+x.skill) : openSkill(+x.skill);
+  else if (x.jump) { if (!e.detail) goSee(+x.jump === looking ? null : +x.jump); } // a keyboard; fingers and mice are handled at the pad
+  else if ("fit" in x) goSee(null);
   else if (x.edit) editGoal(x.edit);
   else if (x.drop) { Store.mark("goals", S.goals[x.drop].id, null); S.goals = S.goals.filter((_, j) => j !== +x.drop); sheet.close(); home(); jump("new", true); select(true); }
   else if ("sync" in x) syncBox();

@@ -43,9 +43,10 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   Every box is a concept from the books that he can explain with the book closed. Group names must be concrete ("Under the hood" was too vague).
 - **Readings name real sections** (Dec 29, 2026). Never "first half", "second half" or "the rest of": say where to start and stop, using the names or numbers in
   the book's own table of contents (on each book's O'Reilly page).
-- **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. **On phones it is a tour** (Dec 29, 2026: "I cannot see all the matrix at once"), after Apple's "Take a closer look": all 81 boxes on one screen with nine names, then, as he
-  scrolls, the camera goes to the goal in the middle, then to each group with its name and one sentence, and back to all 81 (`STOPS`, `film()` in `app.js`). Only the camera moves; boxes and lines never do. Stopping halfway finishes the move the way he was going, a swipe sideways goes to the
-  next group, the small 3x3 map jumps, "See all" goes back. Above 940 px wide the whole grid fits and is readable, so there is no tour. Rejected before: opening zoomed in on today's group, with a "See all 81 boxes" button.
+- **The grid is always the full 9x9: 81 boxes.** Skills appear twice on purpose. **On phones a small 3x3 pad at the top is its only control** (Dec 30, 2026): all 81 boxes on one screen with
+  nine names, and the pad moves the camera (`film()`, `goSee()` in `app.js`). A white frame on the pad shows what is on the screen. Press a square to go there, slide a finger to pan, press the lit square again (or "See all") for all 81. **Scrolling has no effect on the grid**: a
+  version that went through the groups on scroll was his v1, and he asked for the pad instead. It must be evident without any words that the pad is the control: it is raised, the frame moves with the grid, and until he has used it once the frame closes in a little by itself (`padHint()`).
+  Only the camera moves; boxes and lines never do. Above 940 px wide the whole grid fits and is readable, so there is no pad. Rejected before: opening zoomed in on today's group.
 - He uses Brave on a phone with Night Mode on, which repaints pages (Dark Reader). `darkreader-lock` in `index.html` asks it not to. Never use a
   dark text outline (`stroke`) for a halo: it turns white and buries the words. The chart labels use the `#halo` filter instead.
 - **The AI task never moves by itself** (he asked for this, Dec 29, 2026). `planDay()` in `app.js` returns the first task he has not marked done, whatever the
