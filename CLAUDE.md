@@ -65,7 +65,7 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
 - "Today" is always the date in **Seattle** (`iso()` in `boot.js`), never the device's time zone.
 - Files: `boot.js` loads the data and starts everything. `store.js` = saving. `app.js` = the note, goal screens, task pages and swiping.
   `terrain.js` = contour lines and stars. `horizon.js`, `fall.js`, `astronaut.js` = horizon and astronaut (NASA model). `quotes.js` = 67 quotes
-  (Stoics, war, peace, trying with grace), each with a line on what was happening. **One a day** (`todaysQuote()` in `app.js`), the same all day and on
+  (Stoics, war, peace, trying with grace, people who won and lost and what it taught them), each with a line on what was happening. **One a day** (`todaysQuote()` in `app.js`), the same all day and on
   every device, because he wants time to reflect; a new one on every visit was rejected. Every one was checked word for word against its source, so
   check new ones too. No religious quotes: no scripture, God or prayer. He wants depth: he rejected two sets with pretty one-liners. His benchmark is the
   Marcus Aurelius passage in the House of Wisdom ("such a banger"): it talks straight to him and says something hard.
