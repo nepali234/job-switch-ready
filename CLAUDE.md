@@ -47,8 +47,10 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   and `land()` in `app.js` finishes a swipe that stopped between two screens. Folding or turning the phone keeps the same screen. A swipe that starts on a button works too.
 - **Bug sweep, Dec 29, 2026.** Keep these true: a new day opens on the note even when the page stayed open overnight (`OPENED`); My day turns to the new date by itself while the app sits in his pocket (`freshen()`); a menu tap ends on the page he tapped,
   however slow the phone (`bound`); nothing scrolls the page while he is writing; `sw.js` never saves an error page over a good copy.
-- **The page reopens where he left it**, same screen and same line of the passage (`remember()` / `lastPlace()`, kept in the browser), because phones
-  close the page when he switches apps. After 6 hours away it opens on the note to self again.
+- **Leaving the app never changes his place** (Dec 31, 2026: he looked something up in another app and came back "to the different page than I came from"). Three things did it: the phone closed the page and only the goal was remembered,
+  never the task page, the grid, the lists, an open box or My year; iOS resizes a page in the background for its app pictures; and the swipe up from the bottom edge can drag the page and never say the finger was lifted.
+  In `app.js`: `spot()` writes down his whole place when he leaves, nothing may move the page while `away`, and `comeBack()` puts it back until his first touch. **Anything new that can be open or scrolled must be added to `spot()` and `reopen()`.**
+  My day keeps its step unless he was really away five minutes. After 6 hours away, and on a new day, the app opens on the note to self. Run `tests/switching-apps.py` after touching any of this.
 - **No habits in the grid** (Dec 29, 2026). He replaced "Daily habits" with **"Why it works"**: eight why-questions, each on a day that already reads that chapter.
   Every box is a concept from the books that he can explain with the book closed. Group names must be concrete ("Under the hood" was too vague).
 - **Readings name real sections** (Dec 29, 2026). Never "first half", "second half" or "the rest of": say where to start and stop, using the names or numbers in

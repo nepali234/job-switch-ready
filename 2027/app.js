@@ -134,10 +134,10 @@ function hit(real) { // T-0: into the target, and a shockwave runs along the hor
 }
 const tabs = g => { document.body.classList.toggle("mirror", g.id === "mirror"); document.body.classList.toggle("wisdom", g.id === "wisdom" || g.id === "day"); document.body.classList.toggle("day", g.id === "day"); $(".yr").classList.toggle("on", g.id === "mirror");
   $$("[data-nav]").forEach(a => { const on = a.dataset.nav === g.id; a.classList.toggle("on", on); if (on) a.parentNode.scrollTo({ left: a.offsetLeft - a.parentNode.offsetLeft - 60, behavior: calm ? "auto" : "smooth" }); }); };
-function draw(move) {
+function draw(move, quiet) {
   tabs(list[at]); if (list[at].id === "wisdom") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; return recite(); }
   shutBook(); if (list[at].id === "day") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; leave(); if (move || !$("#dayview").firstChild || +$("#dayview").dataset.w !== innerWidth) dayPage(); return; } // a change of size (the keyboard opening) must not touch what he is writing
-  if (list[at].id === "mirror") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; const k = space(); window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(.1) }; dispatchEvent(new Event("horizon")); return reflect(); } // the horizon gets ready out of sight
+  if (list[at].id === "mirror") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; const k = space(); window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(.1) }; dispatchEvent(new Event("horizon")); return reflect(quiet); } // the horizon gets ready out of sight
   leave(); const g = list[at], k = space(), q = g.graph, time = calm || !move ? 0 : 220, tr = svg.transition().duration(time).ease(d3.easeCubicInOut), fresh = first || !!move, land = landing(g);
   flight?.stop(); clearTimeout(waitFor); craft.L = 30; craft.shock = null;
   window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(q ? q.at : .5) }; dispatchEvent(new Event("horizon"));
@@ -209,7 +209,7 @@ function roll() { // off they go
 function leave() { typing?.stop(); typing = null; typed = false; $("#mirror").innerHTML = ""; } // gone to a goal: the note starts over when he comes back
 // One quote a day, the same on every visit and every device, so he can sit with it. It changes at midnight in Seattle.
 function todaysQuote() { const n = QUOTES.length, [lead, q] = QUOTES[((gap("2026-12-29", iso()) % n) + n) % n]; return `${lead} “${q}”`; }
-function reflect() { // type the note, every time he lands on it
+function reflect(quiet) { // type the note, every time he lands on it. quiet: his phone closed the page for a moment after he had read it, so it is simply there again
   const m = $("#mirror"), ink = s => `<span class="ink">${esc(s)}</span>`;
   if (typing) return fitMirror();
   if (typed) { VOWS.forEach(([k]) => $(`[data-vow="${k}"]`, m).setAttribute("aria-pressed", !!S.vows[k])); return fitMirror(); } // still on the page, so only the size may have changed
@@ -218,7 +218,7 @@ function reflect() { // type the note, every time he lands on it
     <p class="guest" data-pace="guest">${ink(todaysQuote())}</p>
     <div><p class="tell" data-pace="tell">${ink("And lastly, when times get tough, remember what you told yourself.")}</p><p class="tell" data-pace="hail">${ink("Repeat after me.")}</p><p class="creed last" data-pace="creed">${ink(CREED)}<span class="shut" aria-hidden="true">”</span></p></div></div>${bigHtml()}`;
   fitMirror(); const last = $(".last .ink", m), end = () => { typed = true; roll(); }; // the closing mark appears, the cursor is gone: the note has ended
-  if (calm) return end();
+  if (quiet) { typed = true; $(".big", m).classList.add("on"); return; } if (calm) return end();
   let follow = true; const msg = $(".msg", m), letGo = () => follow = false; for (const ev of ["wheel", "touchmove"]) msg.addEventListener(ev, letGo, { passive: true }); // the page scrolls along with the message until he scrolls it himself
   // Every letter already has its place, only unseen, so nothing jumps around while it types.
   const lines = $$("[data-pace]", m).map(e => { const s = $(".ink", e), text = s.textContent; s.innerHTML = `<span></span><b class="caret busy" aria-hidden="true"></b><span class="yet">${esc(text)}</span>`; e.classList.add("wait"); return { e, s, text, on: s.children[0], rest: s.children[2], ms: PACE[e.dataset.pace] }; });
@@ -249,7 +249,7 @@ function turnLeaf() {
   if (calm) return next(); old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished.then(next, next);
 }
 function shutBook() { const w = $("#wise"); if (w) w.innerHTML = ""; drift = null; }
-let drift = null; // the dawn behind the words: wake() after a change of size, at() and go() for his place
+let drift = null; // the dawn behind the words: wake() after a change of size
 function recite() {
   const w = $("#wise"); if (w.firstChild) { fitWise(); return drift.wake(); } // only the size may have changed
   leave(); const q = passage(), words = t => esc(t).replace(/\*(.+?)\*/g, '<span class="heart">$1</span>');
@@ -266,19 +266,46 @@ function floating(w) { // The words never move or dim. Only a faint dawn behind 
     if (Math.abs(p - light) > .001) requestAnimationFrame(frame); else busy = false;
   };
   const wake = () => { if (busy) return; busy = true; last = performance.now(); requestAnimationFrame(frame); };
-  leaf.addEventListener("scroll", () => { wake(); clearTimeout(leaf.t); leaf.t = setTimeout(remember, 250); }, { passive: true }); wake();
-  return { wake, at: () => room() > 1 ? leaf.scrollTop / room() : 0, go: v => { leaf.scrollTop = v * room(); light = -1; wake(); } };
+  leaf.addEventListener("scroll", wake, { passive: true }); wake(); return { wake };
 }
 function fitWise() { // the biggest letters that show the whole passage at once. On a phone they stay big and the page scrolls.
   const w = $("#wise"), leaf = $(".leaf", w), W = innerWidth, set = f => w.style.setProperty("--f", f + "px"); let lo = W < 560 ? 23 : 20, hi = Math.max(lo, Math.min(36, W / 38));
   set(hi); if (W < 1000 || leaf.scrollHeight <= leaf.clientHeight + 1) return; for (let i = 0; i < 8; i++) { const f = (lo + hi) / 2; set(f); if (leaf.scrollHeight <= leaf.clientHeight + 1) lo = f; else hi = f; } set(Math.floor(lo * 4) / 4);
 }
-// Phones quietly close a page when he switches apps. Where he was is kept in this browser, so he comes back to the same screen and the same line.
+// ---- switching apps: he comes back to exactly where he was ----
+// A phone does three things behind his back: it closes the page, it resizes the page for its own pictures of open apps, and the swipe up that leaves the app can drag the page along.
+// So his place is written down the moment he leaves (spot), nothing may move it while he is away, and it is put back when he returns (comeBack), whether the page stayed open or had to load again.
 // After 6 hours away, and on every new day, the page opens on the note to self again: that is how he starts his day.
 const AWAY = 6 * 36e5, OPENED = iso(); // the day this page was opened: left open overnight, it starts on the note again
-function remember() { const g = list[at]; if (g) try { localStorage.setItem("place-2027", JSON.stringify({ id: g.id, top: drift ? +drift.at().toFixed(4) : 0, t: Date.now(), d: OPENED })); } catch {} }
+let here = null, away = false, leftAt = 0, coming = null, edge = null, popup = null; // here: his place when he left. coming: the place being put back. edge: his place before a swipe from the bottom edge. popup: the box or skill that is open
+function spot() {
+  if (coming) return { ...coming, t: Date.now() };
+  const g = list[bound ?? at]; if (!g) return null; const H = tall(), low = !!view && (gliding ? !!stable : scrollY > H / 2), e = bound === null || bound === at ? pageOf() : null;
+  return { id: g.id, y: low ? Math.max(0, scrollY - H) : null, room: document.documentElement.scrollHeight - H, w: innerWidth, in: e ? e.scrollTop : 0, of: e ? e.scrollHeight - e.clientHeight : 0, // y: how far down the task page. in: how far down a page of words
+    typed, mode, whole, step: stepOn, look: looking, open: $$("#page details").flatMap((d, k) => d.open ? [k] : []), popup: sheet.open ? popup : null, t: Date.now(), d: OPENED };
+}
+function remember() { if (away) return; const p = spot(); if (p) try { localStorage.setItem("place-2027", JSON.stringify(p)); } catch {} }
 function lastPlace() { try { const p = JSON.parse(localStorage.getItem("place-2027")); if (p && Date.now() - p.t < AWAY && p.d === iso() && list.some(g => g.id === p.id)) return p; } catch {} return null; }
-document.addEventListener("visibilitychange", () => { if (document.hidden) remember(); }); addEventListener("pagehide", remember);
+function putBack() { // moves only what is not already in place
+  const p = coming; if (!p) return; const i = list.findIndex(g => g.id === p.id); if (i < 0) return coming = null; if (i !== at) { jump(p.id, true); select(true, rested(p)); reopen(p); } park();
+  const same = p.w === innerWidth, scaled = (v, was, now) => Math.round(same ? v : was > 0 ? v / was * now : 0), H = tall();
+  if (p.y != null && view) { const y = H + scaled(p.y, p.room, document.documentElement.scrollHeight - H); gliding = 0; stable = 1; if (Math.abs(scrollY - y) > 1) scrollTo(0, y); } else if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); }
+  const e = pageOf(); if (e && !typing) { const y = scaled(p.in, p.of, e.scrollHeight - e.clientHeight); if (Math.abs(e.scrollTop - y) > 1) e.scrollTop = y; }
+}
+function comeBack(p) { coming = p; hold(); putBack(); requestAnimationFrame(putBack); [60, 200, 500, 1000, 2000].forEach(ms => setTimeout(putBack, ms)); document.fonts?.ready.then(putBack); } // a phone is still settling its size for a moment. His first touch ends it
+const rested = p => p.id === "mirror" && p.typed && Date.now() - p.t < 18e5; // he had read the whole note a moment ago, so it is not typed again
+function reopen(p) { // the page had to load again: the parts that are not a scroll
+  if (view) { p.open?.forEach(k => { const d = $$("#page details")[k]; if (d) d.open = true; }); if (p.look != null && tour) { looking = p.look; crisp(); } }
+  if (p.popup && !sheet.open) (p.popup[0] === "box" ? openBox : openSkill)(p.popup[1]);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (away) return; here = edge && Date.now() - edge.t < 2e4 ? edge.p : spot(); if (here) here.t = Date.now(); coming = null; edge = null; finger = false; from = null; gliding = 0; clearTimeout(settle); leftAt = Date.now(); away = true; try { localStorage.setItem("place-2027", JSON.stringify(here)); } catch {} } // an iPhone may never say that this finger was lifted
+  else if (away) { away = false; if (here) comeBack(here); }
+});
+addEventListener("pagehide", remember); addEventListener("scroll", () => { clearTimeout(remember.t); remember.t = setTimeout(remember, 250); }, { passive: true, capture: true });
+// The swipe up that leaves the app starts at the bottom edge. The phone cancels it, but it may have moved the page first, so his place from before it is the one that counts, also when he lingers among his open apps first.
+addEventListener("touchstart", e => { const t = e.touches[0]; edge = t && t.clientY > innerHeight - 44 ? { p: spot(), t: Date.now() } : null; }, { passive: true, capture: true });
+addEventListener("touchend", () => edge = null, { passive: true, capture: true });
 const pageOf = () => list[at].id === "mirror" ? $(".msg") : list[at].id === "wisdom" ? $(".leaf") : list[at].id === "day" ? $("#dayview") : null, taller = e => e && (e.matches(".msg") ? e.matches(".long") : e.scrollHeight > e.clientHeight + 1); // the two screens made of words, which may scroll by themselves
 const rail = $("#rail"), tall = () => $("#home").offsetHeight;
 // Sideways moves between goals. The words follow your finger; the graph bends into the next goal's.
@@ -287,29 +314,29 @@ const rail = $("#rail"), tall = () => $("#home").offsetHeight;
 let parked = true;
 const shade = () => { const p = rail.scrollLeft / rail.clientWidth; if (!isFinite(p)) return null; $("#mirror").style.opacity = Math.max(0, 1 - p * 1.9); $("#wise").style.opacity = Math.max(0, 1 - Math.abs(p - list.findIndex(g => g.id === "wisdom")) * 1.9); $("#dayview").style.opacity = Math.max(0, 1 - Math.abs(p - 1) * 1.9); return p; };
 function park() { if (!parked || !rail.clientWidth) return; const x = at * rail.clientWidth; if (Math.abs(rail.scrollLeft - x) > 1) { rail.scrollTo({ left: x, behavior: "instant" }); if (Math.abs(rail.scrollLeft - x) > 1) rail.scrollLeft = x; } shade(); }
-function hold() { parked = true; park(); requestAnimationFrame(park); [60, 200, 500, 1000, 2000].forEach(ms => setTimeout(park, ms)); clearTimeout(hold.t); hold.t = setTimeout(() => { parked = false; land(); }, 2500); }
-["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => addEventListener(k, () => { parked = false; }, { passive: true, capture: true }));
-let broad = 0; new ResizeObserver(() => { const w = rail.clientWidth; if (w !== broad && broad && w && !finger) rail.scrollTo({ left: at * w, behavior: "instant" }); broad = w; if (parked) park(); land(); }).observe(rail); // folding or turning the phone keeps the same screen
+function hold() { parked = true; park(); requestAnimationFrame(park); [60, 200, 500, 1000, 2000].forEach(ms => setTimeout(park, ms)); clearTimeout(hold.t); hold.t = setTimeout(() => { parked = false; coming = null; land(); }, 2500); }
+["pointerdown", "touchstart", "wheel", "keydown"].forEach(k => addEventListener(k, () => { parked = false; coming = null; }, { passive: true, capture: true }));
+let broad = 0; new ResizeObserver(() => { const w = rail.clientWidth; if (w !== broad && broad && w && (away || !finger)) rail.scrollTo({ left: at * w, behavior: "instant" }); broad = w; if (parked) park(); land(); }).observe(rail); // folding or turning the phone keeps the same screen
 // A swipe always ends on a whole screen. An iPhone can drop a swipe halfway when the page changes under the finger, so (1) the note and My day are only rebuilt once the swipe has landed, and (2) if it stops between two screens, it is finished for him.
 let arriving = false, bound = null; // bound: the page he tapped in the menu. The row goes there whatever happens on the way, and the pages in between are not built.
 addEventListener("touchstart", () => { bound = null; }, { passive: true, capture: true });
 function land() {
   clearTimeout(land.t); land.t = setTimeout(() => {
-    const w = rail.clientWidth; if (finger) return land(); if (!w || parked) return; const i = bound !== null && bound < list.length ? bound : Math.max(0, Math.min(list.length - 1, Math.round(rail.scrollLeft / w))), x = i * w;
+    if (away) return; const w = rail.clientWidth; if (finger) return land(); if (!w || parked) return; const i = bound !== null && bound < list.length ? bound : Math.max(0, Math.min(list.length - 1, Math.round(rail.scrollLeft / w))), x = i * w;
     if (Math.abs(rail.scrollLeft - x) > 1.5) { land.n = (land.n || 0) + 1; rail.scrollTo({ left: x, behavior: calm || land.n > 2 ? "instant" : "smooth" }); return land(); }
     land.n = 0; bound = null; if (i !== at) { at = i; arriving = true; } if (arriving) { arriving = false; select(true); }
   }, 130);
 }
 ["touchend", "touchcancel", "pointerup", "pageshow", "focus"].forEach(k => addEventListener(k, () => land(), { passive: true })); document.addEventListener("visibilitychange", () => { if (!document.hidden) land(); }); addEventListener("load", park);
 rail.addEventListener("scroll", () => {
-  const p = shade(); if (p === null) return; if (parked && Math.round(p) !== at) return park(); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
+  const p = shade(); if (p === null || away) return; if (parked && Math.round(p) !== at) return park(); const i = Math.max(0, Math.min(list.length - 1, Math.round(p))), off = p - i;
   if (!calm) { const w = $(".stage .say"); w.style.transform = `translateX(${-off * rail.clientWidth * .5}px)`; w.style.opacity = 1 - Math.abs(off) * 1.9; }
   if (i !== at) { at = i; if (scrollY > 0) { gliding = 0; stable = 0; scrollTo(0, 0); } const id = list[i].id; if (bound !== null && i !== bound) arriving = true; else if (id === "mirror" || id === "day" && $("#dayview").firstChild) { arriving = true; tabs(list[i]); } else { arriving = false; select(true); } } // a new goal always opens on its main page
   land();
 }, { passive: true });
-function jump(id, now) { const i = list.findIndex(g => g.id === id); if (i < 0) return; if (now) { at = i; bound = null; } else { parked = false; bound = i; } rail.scrollTo({ left: i * rail.clientWidth, behavior: now || calm ? "instant" : "smooth" }); }
-function select(move) { // show this goal, and put its task page underneath
-  const g = list[at]; draw(move);
+function jump(id, now) { const i = list.findIndex(g => g.id === id); if (i < 0) return; if (now) { at = i; bound = null; } else { parked = false; coming = null; bound = i; } rail.scrollTo({ left: i * rail.clientWidth, behavior: now || calm ? "instant" : "smooth" }); }
+function select(move, quiet) { // show this goal, and put its task page underneath
+  const g = list[at]; draw(move, quiet);
   view = views[g.id] ? g.id : null; $("#cover").hidden = !view; $("#page").innerHTML = ""; if (view) views[view]();
   remember(); seen = false; looking = null; if (view === "ai-agents") lightUp();
   document.title = (g.nav || g.name) + ", 2027"; try { history.replaceState(null, "", location.pathname + location.search); } catch {} // a clean address, and remember() keeps the place
@@ -344,7 +371,7 @@ addEventListener("wheel", e => {
   else if (dy < 0 && y <= H + 1) { e.preventDefault(); if (s.y < -24) act(() => glide(0)); }
   else if (dy < 0 && y + dy < H) { e.preventDefault(); act(() => scrollTo(0, H)); } // a hard flick up stops at the task first
 }, { passive: false });
-const rest = () => { clearTimeout(settle); settle = setTimeout(() => { const H = tall(), y = scrollY; if (finger || gliding || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; if (y <= 1) stable = 0; else if (y >= H - 1) stable = 1; else if (!view) scrollTo(0, 0); else glide(stable ? (y < H * .88 ? 0 : H) : (y > H * .12 ? H : 0)); }, 110); };
+const rest = () => { clearTimeout(settle); settle = setTimeout(() => { const H = tall(), y = scrollY; if (away || finger || gliding || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return; if (y <= 1) stable = 0; else if (y >= H - 1) stable = 1; else if (!view) scrollTo(0, 0); else glide(stable ? (y < H * .88 ? 0 : H) : (y > H * .12 ? H : 0)); }, 110); };
 addEventListener("focusout", () => rest());
 let from = null;
 addEventListener("touchstart", e => { finger = true; gliding = 0; const t = e.touches[0]; from = e.touches.length === 1 && !e.target.closest(".mini,dialog,.nav,textarea") ? { x: t.clientX, y: t.clientY, page: scrollY >= tall() - 1 || !!e.target.closest(".open") } : null; }, { passive: true });
@@ -449,7 +476,7 @@ function aiPage() {
 }
 const pop = (el, to, ms, delay = 0) => { if (!calm && el) el.animate(to, { duration: ms, delay, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "backwards" }); };
 function lightUp() { // first look at the grid: the nine middles light up one by one
-  if (calm || seen) return; seen = true;
+  if (calm || seen || coming) return; seen = true;
   const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; o.disconnect(); $$(".block .cell.head,.core").forEach((c, i) => pop(c, [{ backgroundColor: "#1f211f", transform: "scale(.7)" }, {}], 450, i * 70)); setTimeout(padHint, 1300); }, { threshold: .6 }); o.observe($(".pan"));
 }
 
@@ -471,13 +498,13 @@ const sheet = $("#sheet");
 function show(html) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); if (!calm) sheet.animate([{ transform: "translateY(40px)", opacity: 0 }, {}], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" }); }
 const close = '<button class="go off" data-close>Close</button>';
 function openBox(id) {
-  const b = box[id], [k, c] = b.from.split(".");
+  const b = box[id], [k, c] = b.from.split("."); popup = ["box", id];
   show(`<p>${esc(b.skill.name)}</p><h2>${esc(b.step)}</h2><p>${esc(b.means)}</p><p>Learn it in ${esc(ai.books[k])}, chapter ${c}. Planned for ${nice(b.day)}.</p>
     <div class="acts"><button class="go" data-can="${id}">${S.boxes[id] ? "Not yet, undo" : "I can do this, book closed"}</button>${close}</div>`);
 }
-function openSkill(i) { const s = ai.skills[i]; show(`<h2>${esc(s.name)}</h2><p>${esc(s.about)}</p><ul style="margin-top:20px">${s.steps.map(b => `<li>${S.boxes[b.id] ? "✓ " : ""}${esc(b.step)}</li>`).join("")}</ul><div class="acts">${close}</div>`); }
+function openSkill(i) { const s = ai.skills[i]; popup = ["skill", i]; show(`<h2>${esc(s.name)}</h2><p>${esc(s.about)}</p><ul style="margin-top:20px">${s.steps.map(b => `<li>${S.boxes[b.id] ? "✓ " : ""}${esc(b.step)}</li>`).join("")}</ul><div class="acts">${close}</div>`); }
 function editGoal(i) {
-  const g = i === "new" ? { name: "", due: "" } : S.goals[i];
+  const g = i === "new" ? { name: "", due: "" } : S.goals[i]; popup = null;
   show(`<h2>${i === "new" ? "Add a goal" : "Change this goal"}</h2><form><label for="gname">What's the goal?</label><input id="gname" required maxlength="60" value="${esc(g.name)}">
     <label for="gdue">Finish by</label><input id="gdue" type="date" required value="${esc(g.due)}">
     <div class="acts"><button class="go">${i === "new" ? "Add goal" : "Save"}</button>${i === "new" ? "" : `<button type="button" class="go off" data-drop="${i}">Remove goal</button>`}<button type="button" class="go off" data-close>Close</button></div></form>`);
@@ -487,7 +514,7 @@ function editGoal(i) {
   };
 }
 
-function syncBox() { // one time on each device: the token that lets this page save to the repo
+function syncBox() { popup = null; // one time on each device: the token that lets this page save to the repo
   const link = "https://github.com/settings/personal-access-tokens/new?name=job-switch-ready%20tracker&target_name=nepali234&expires_in=366&contents=write";
   show(`<h2>Sync my devices</h2><p>Do this once on each device.</p><ol><li>Open <a href="${link}" target="_blank" rel="noopener">GitHub's token page</a>.</li><li>Choose only the repo <b>job-switch-ready</b>.</li><li>Set Contents to <b>Read and write</b>.</li><li>Create it, then paste it here.</li></ol>
     <form><label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-describedby="tokmsg"><p id="tokmsg" aria-live="polite">It stays in this browser.</p>
@@ -637,7 +664,7 @@ function dayPage() { // the land fills the screen; the words sit at the top and 
 // The page can stay open for hours in his pocket. A new day brings its own page, but never while he is writing.
 const offered = () => due().d; let offer = "";
 function freshen() { if (document.hidden || mode !== "today" || list[at]?.id !== "day" || arriving || !$("#dayview").firstChild || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || offered() === offer) return; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }
-setInterval(freshen, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - stepAt > 3e5 && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) { stepOn = null; offer = ""; } freshen(); }); // back after five minutes or more: it opens on the step that fits
+setInterval(freshen, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - Math.max(stepAt, leftAt) > 3e5 && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) { stepOn = null; offer = ""; } freshen(); }); // back after five minutes or more: it opens on the step that fits
 const toTop = () => { dayPage(); $("#dayview").scrollTop = 0; };
 function journal(what) {
   const j = Journal.get(), { d } = due(), e = j[d] = { ...j[d] }, now = Date.now(); let told = "";
@@ -662,8 +689,9 @@ function copyDays(b) { // plain text, oldest first, to paste into Claude
 // ---- which view ----
 const views = { "ai-agents": aiPage, neetcode: ncPage }; let view = null;
 function route() {
-  home(); const id = location.hash.slice(1), named = list.some(g => g.id === id), back = first && !named ? lastPlace() : null; jump(named ? id : back?.id || list[0].id, true); select(!first); if (named || back) hold();
-  if (back?.top && drift) { const go = () => drift?.go(back.top); go(); document.fonts?.ready.then(go); }
+  home(); const id = location.hash.slice(1), named = list.some(g => g.id === id), back = first && !named ? lastPlace() : null;
+  if (back) { mode = back.mode || mode; whole = !!back.whole; if (back.step && Date.now() - back.t < 3e5) { stepOn = back.step; stepAt = Date.now(); } coming = back; } // a moment away: the same step of My day too
+  jump(named ? id : back?.id || list[0].id, true); select(!first, back && rested(back)); if (back) { reopen(back); comeBack(back); } else if (named) hold();
 }
 const again = () => { if (!view) return; views[view](); list = goals(); draw(); }; // the graph behind keeps up with every tick
 addEventListener("hashchange", () => { scrollTo(0, 0); route(); });
@@ -702,12 +730,12 @@ document.addEventListener("click", e => {
   else if (x.drop) { Store.mark("goals", S.goals[x.drop].id, null); S.goals = S.goals.filter((_, j) => j !== +x.drop); sheet.close(); home(); jump("new", true); select(true); }
   else if ("sync" in x) syncBox();
 });
-if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // coming back always starts on the main page
+if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // comeBack() puts him where he was
 scrollTo(0, 0); route();
 let seenDay = iso(), before = JSON.stringify(S);
 document.addEventListener("visibilitychange", async () => { // back later, or ticks from another device
   if (document.hidden || sheet.open) return; if (iso() !== seenDay) return location.reload();
   await Store.load(); const now = JSON.stringify(Store.view()); if (now === before && now === JSON.stringify(S) || sheet.open) return; before = now; S = Store.view(); const id = list[at].id; home(); at = Math.max(0, list.findIndex(g => g.id === id)); jump(list[at].id, true); hold(); if (view) again(); else draw(); Store.paint();
 });
-addEventListener("pageshow", e => { if (e.persisted) { gliding = 0; stable = 0; scrollTo(0, 0); hold(); } });
+addEventListener("pageshow", e => { if (e.persisted) { away = false; const p = here || spot(); if (p) comeBack(p); } });
 }
