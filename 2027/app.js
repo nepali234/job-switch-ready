@@ -501,30 +501,26 @@ function due() {
 }
 const inBed = (j, d) => { const b = j[lastBefore(j, d)]?.bed, m = b && j[d].up ? Math.round((j[d].up - b) / 6e4) : 0; return m > 30 && m < 960 ? m : 0; }, hm = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
 const partOf = ([a, , p]) => p || (minsOf(a) < 720 && minsOf(a) >= 120 ? "am" : "pm"); // which deep work a session belongs to: the circle he pressed, or for older ones the time it started
-const studying = e => e.study?.at(-1) && !e.study.at(-1)[1] ? e.study.at(-1)[0] : 0, ended = (e, t) => { if (studying(e)) e.study = [...e.study.slice(0, -1), [studying(e), t, partOf(e.study.at(-1))]].filter(([a, b]) => b - a >= 6e4); if (e.study && !e.study.length) delete e.study; }; // under a minute is a slip
+// Every step stands alone: a press starts, stops or marks that one step and never touches another (he asked for this). So the two deep works can also run side by side.
+const lastDeep = (e, k) => (e.study || []).filter(x => partOf(x) === k).at(-1);
+const running = (e, k) => (e.study || []).find(x => !x[1] && partOf(x) === k);
 const LIFTS = [["squat", "Squat"], ["dead", "Deadlift"]]; // the slots under Gym, once it's logged. One number each, in pounds.
 const lifted = e => e.gym ? LIFTS.filter(([k]) => e[k]).map(([k, s]) => `${s} ${e[k]} lb`).join(", ") : "";
-// Made of the same parts as the other pages: the white capsule at the bottom is what to do now, and the five circles are ticks, outlined until done, then green with a check.
+// After Anduril's Lattice: every task carries its own status, and nothing counts as started until it is reported as started. The look is what SpaceX, Apple, Tesla, Neuralink and Palantir share: one picture, one short title, one button. So one step is on the screen at a time, he moves between them with the arrows, and a press never moves him on.
 const short = ms => clock(ms).replace(/ [AP]M/, "");
-function marks(e) { // his day in the order he lives it, left to right: up, deep work, gym, leave, home, deep work, sleep
-  const on = studying(e), now = on && partOf(e.study.at(-1)), deep = (k, s) => { const m = Math.round(studied(e, k)), run = now === k; return [k, "Deep work", run ? short(on) : m ? hm(m).replace(" h", "h").replace(/(\d) min/, "$1m") : s, !run && !!m, run, `${run ? "Stop" : "Start"} deep work, ${s}`]; };
-  return [["up", "Up", e.up && short(e.up), !!e.up, 0, "I'm up"], deep("am", "morning"), ["gym", "Gym", "", !!e.gym, 0, "Went to the gym"], ["work", "Leave", e.work && short(e.work), !!e.work, 0, "Leaving for work"],
-    ["home", "Home", e.home && short(e.home), !!e.home, 0, "I'm home"], deep("pm", "evening"), ["bed", "Sleep", e.bed && short(e.bed), !!e.bed, 0, "Phone away, going to sleep"]]
-    .map(([k, s, t, done, on, say]) => `<div class="mark"><button class="tick${on ? " on" : ""}" data-j="${k}" aria-pressed="${done}" aria-label="${say}">✓</button><b>${s}</b><span>${t || ""}</span></div>`).join("");
+const STEPS = [["up", "Wake up", "I'm up"], ["am", "Deep work", "Start"], ["gym", "Gym", "I trained"], ["work", "Leave for work", "I'm leaving"], ["home", "Come back", "I'm home"], ["pm", "Deep work", "Start"], ["bed", "Sleep", "Phone away"]], isDeep = k => k === "am" || k === "pm";
+const spent = (e, k) => { const m = Math.round(studied(e, k)); return m ? hm(m) : ""; }, isDone = (e, k) => isDeep(k) ? !running(e, k) && !!spent(e, k) : !!e[k];
+let stepOn = null, stepAt = 0; // the step he is looking at: [the day, its place in STEPS]
+function stepFor(e, d) { // what the page opens on: deep work that is on, else the first step still open in this half of the day. It only shows it; nothing starts by itself.
+  if (stepOn && stepOn[0] === d) return stepOn[1]; const h = hourNow(), wd = day(d).getDay(), on = STEPS.findIndex(([k]) => isDeep(k) && running(e, k)); if (on >= 0) return on;
+  const half = h >= 2 && h < 12 ? [0, 1, 2, 3] : [4, 5, 6], usual = i => i === 2 ? [2, 4, 6].includes(wd) : i === 3 || i === 4 ? wd % 6 : true; return half.find(i => usual(i) && !isDone(e, STEPS[i][0])) ?? half.at(-1);
 }
-function upNext(e, d) { // the one thing the capsule offers: the next step of his day, in the same order as the circles. The circles still take a press in any order.
-  const h = hourNow(), wd = day(d).getDay(), did = k => studied(e, k) > 0, start = k => [k, "Start deep work"], sleep = ["bed", "Phone away, going to sleep"];
-  if (e.bed) return null; if (studying(e)) return [partOf(e.study.at(-1)), "Stop deep work"]; if (e.work && !e.home) return ["home", "I'm home"];
-  if (h >= 2 && h < 12 && !e.home) {
-    if (!e.up) return ["up", "I'm up"]; if (!did("am") && !e.gym) return start("am");
-    if (!e.gym && [2, 4, 6].includes(wd)) return ["gym", "Went to the gym"]; // Tuesday, Thursday and Saturday
-    return wd % 6 ? ["work", "Leaving for work"] : start("am");
-  }
-  return h < 2 || h >= 21 || h >= 17 && did("pm") ? sleep : start("pm"); // home: the evening deep work comes first, then sleep
-}
-function lastTap(e) { // what Undo takes back: his latest press
-  const all = ["up", "work", "home", "gym", "bed"].filter(k => e[k]).map(k => [e[k], k, { up: "Up", work: "Work", home: "Home", gym: "Gym", bed: "Sleep" }[k]]); if (e.study?.length) { const [a, b] = e.study.at(-1); all.push([b || a, "study", "Deep work"]); }
-  return all.sort((x, y) => y[0] - x[0])[0];
+function stage(e, i, d) {
+  const [k, name, say] = STEPS[i], run = isDeep(k) && running(e, k), done = isDone(e, k), arrow = (to, sign, label) => `<button class="turn" data-turn="${to}" aria-label="${label}"${STEPS[to] ? "" : " disabled"}>${sign}</button>`;
+  return `<p class="when">${run ? `Since ${clock(run[0])}` : `${nice(d, { weekday: "long" })} ${i < 4 ? "morning" : "evening"}`}</p><div class="stage1">${arrow(i - 1, "‹", "Step before")}<h2 class="date" aria-live="polite">${name}</h2>${arrow(i + 1, "›", "Next step")}</div>
+    <div class="along" role="img" aria-label="Step ${i + 1} of 7">${STEPS.map(([q], n) => `<i class="${isDeep(q) && running(e, q) ? "on" : isDone(e, q) ? "ok" : ""}${n === i ? " at" : ""}"></i>`).join("")}</div>
+    <div class="press">${done ? `<p class="lock shut"><i></i><span>${isDeep(k) ? spent(e, k) : k === "gym" ? "Done" : clock(e[k])}</span></p>` : `<button class="lock${run ? " live" : ""}" data-j="${k}"><i></i><span>${run ? "Stop" : say}</span></button>`}</div>
+    <p class="back">${done || run ? `<button class="undo" data-j="undo">Undo</button>` : ""}${done && isDeep(k) ? `<button class="undo" data-j="${k}">Start again</button>` : ""}</p>`;
 }
 const slots = e => e.gym ? `<div class="lifts2">${LIFTS.map(([k, s]) => `<label for="lb-${k}">${s}<input id="lb-${k}" data-lb="${k}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="lb" value="${esc(e[k] || "")}"></label>`).join("")}</div>` : "";
 const workday = e => e.work && e.home ? `Work ${clock(e.work)} to ${clock(e.home)}` : e.work ? `Went to work ${clock(e.work)}` : e.home ? `Came back ${clock(e.home)}` : "";
@@ -607,39 +603,37 @@ function hang() { // the same picture is hung again each time the page is redraw
 
 function dayPage() { // the land fills the screen; the words sit at the top and the keys at the bottom
   if (mode === "year") return yearPage();
-  const j = Journal.get(), { d } = due(), e = j[d] || {}, last = lastTap(e), el = $("#dayview"); el.dataset.w = innerWidth;
-  const next = upNext(e, d), was = $(".frame")?.offsetWidth;
-  el.innerHTML = `<section class="deck${last || e.note ? " begun" : ""}">${twins()}<div class="frame"></div><h2 class="date">${nice(d, { weekday: "long", month: "long", day: "numeric" })}</h2>
-    <div class="marks">${marks(e)}</div>${slots(e)}${e.up || e.note ? `<textarea id="note" rows="1" aria-label="What am I thinking? What am I feeling?" placeholder="What am I thinking? What am I feeling?">${esc(e.note || "")}</textarea>` : ""}
-    <p class="back">${last ? `<button class="undo last" data-j="undo">Undo ${last[2]}</button>` : ""}</p><div class="nextup">${next ? `<button class="go" data-j="${next[0]}">${next[1]}</button>` : `<p class="go said2">Good night.</p>`}</div></section>`;
-  const frame = $(".frame"), wide = frame.offsetWidth; if (was && was !== wide && !calm) frame.animate([{ width: was + "px" }, { width: wide + "px" }], { duration: 700, easing: "cubic-bezier(.3,.7,.2,1)" }); // once he is up, the flag steps back and makes room for his thoughts
-  hang(); offer = JSON.stringify([d, next]);
+  const j = Journal.get(), { d } = due(), e = j[d] || {}, i = stepFor(e, d), k = STEPS[i][0], el = $("#dayview"); stepOn = [d, i]; el.dataset.w = innerWidth;
+  el.innerHTML = `<section class="deck">${twins()}<div class="frame"></div>${stage(e, i, d)}${k === "gym" && e.gym ? slots(e) : e.up || e.note ? `<textarea id="note" rows="1" aria-label="What am I thinking? What am I feeling?" placeholder="What am I thinking? What am I feeling?">${esc(e.note || "")}</textarea>` : ""}</section>`;
+  hang(); offer = d;
   const keep = (k, v) => { const all = Journal.get(); all[d] = { ...all[d] }; if (v) all[d][k] = v; else delete all[d][k]; Journal.set(all); };
   $$("[data-lb]").forEach(i => { i.oninput = () => { const v = parseFloat(i.value.replace(",", ".")); keep(i.dataset.lb, v > 0 ? v : 0); }; i.onkeydown = ev => { if (ev.key === "Enter") i.blur(); }; });
-  const box = $("#note"); if (!box) return; const fit = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 150) + "px"; if (document.activeElement === box) { const over = box.getBoundingClientRect().bottom + 14 - $(".nextup").getBoundingClientRect().top; if (over > 0) el.scrollTop += over; } }; box.addEventListener("input", () => { fit(); keep("note", box.value.trim()); }); box.addEventListener("focus", () => setTimeout(fit, 350)); fit(); // saved as he types
+  const box = $("#note"); if (!box) return; const fit = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 150) + "px"; if (document.activeElement === box) { const over = box.getBoundingClientRect().bottom + 14 - (window.visualViewport?.height || innerHeight); if (over > 0) el.scrollTop += over; } }; box.addEventListener("input", () => { fit(); keep("note", box.value.trim()); }); box.addEventListener("focus", () => setTimeout(fit, 350)); fit(); // saved as he types
 }
-// The page can stay open for hours in his pocket. The button and the date follow the clock, but never while he is writing.
-const offered = () => { const j = Journal.get(), { d } = due(); return JSON.stringify([d, upNext(j[d] || {}, d)]); }; let offer = "";
-function freshen() { if (document.hidden || mode !== "today" || list[at]?.id !== "day" || arriving || !$("#dayview").firstChild || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || $(".nextup .kept") || offered() === offer) return; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }
-setInterval(freshen, 30000); document.addEventListener("visibilitychange", freshen);
+// The page can stay open for hours in his pocket. A new day brings its own page, but never while he is writing.
+const offered = () => due().d; let offer = "";
+function freshen() { if (document.hidden || mode !== "today" || list[at]?.id !== "day" || arriving || !$("#dayview").firstChild || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || offered() === offer) return; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }
+setInterval(freshen, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - stepAt > 3e5 && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) { stepOn = null; offer = ""; } freshen(); }); // back after five minutes or more: it opens on the step that fits
 const toTop = () => { dayPage(); $("#dayview").scrollTop = 0; };
 function journal(what) {
   const j = Journal.get(), { d } = due(), e = j[d] = { ...j[d] }, now = Date.now(); let told = "";
-  if (what === "undo") { const k = lastTap(e)?.[1]; if (k === "study") { const [a, b] = e.study.at(-1), p = partOf(e.study.at(-1)); e.study = e.study.slice(0, -1); if (b) e.study.push([a, null, p]); if (!e.study.length) delete e.study; } else delete e[k]; }
-  else if (what === "am" || what === "pm") { const from = studying(e), was = from && partOf(e.study.at(-1)); if (from) { ended(e, now); told = now - from < 6e4 ? "Under a minute, so not counted" : `Deep work, ${hm(Math.round((now - from) / 6e4))}`; } if (was !== what) { e.study = [...(e.study || []), [now, null, what]]; told = "Deep work"; } } // the other circle ends one and starts the other
-  else { if (e[what]) return; if (what === "gym" || what === "work" || what === "bed") ended(e, now); e[what] = now; told = { up: `Up at ${clock(now)}`, work: `Left for work at ${clock(now)}`, home: `Home at ${clock(now)}`, gym: "Gym day", bed: "Good night." }[what]; } // a key that is done stays done; the gym, leaving for work or going to sleep ends the deep work too
-  if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; if (!ok) $(".nextup .go").textContent = "This browser is blocking storage"; else { struck(what, told); }
+  stepAt = now; const at = STEPS[stepFor(e, d)][0];
+  if (what === "undo") { if (isDeep(at)) { const x = running(e, at) || lastDeep(e, at); e.study = e.study.flatMap(y => y !== x ? [y] : x[1] ? [[x[0], null, at]] : []); if (!e.study.length) delete e.study; } else delete e[at]; } // takes back the step on the screen, whichever he pressed last
+  else if (isDeep(what)) { const x = running(e, what); if (!x) e.study = [...(e.study || []), [now, null, what]]; else { const slip = now - x[0] < 6e4; e.study = e.study.flatMap(y => y !== x ? [y] : slip ? [] : [[x[0], now, what]]); if (slip) told = "Under a minute, so not counted"; if (!e.study.length) delete e.study; } }
+  else { if (e[what]) return; e[what] = now; } // a step that is done stays done
+  if (!Object.keys(e).length) delete j[d]; const ok = Journal.set(j), v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; struck(what, ok ? told : "Storage is blocked");
 }
-// What a press feels like, the same as on the other pages: the button gives a little, the circle fills in green with a check, and the capsule says what was kept, then offers the next thing.
-const GIVES = ".tick,.go,.twins button,.kinds button,.undo"; // .down is set by hand because phones skip :active
+// What a press feels like, the same as on the other pages: the targeting box snaps shut on what was kept and turns green. The page stays on that step until he moves.
+const GIVES = ".tick,.turn,.lock,.go,.twins button,.kinds button,.undo"; // .down is set by hand because phones skip :active
 addEventListener("pointerdown", e => { e.target.closest?.(GIVES)?.classList.add("down"); }, { passive: true });
 ["pointerup", "pointercancel"].forEach(k => addEventListener(k, () => $$(".down").forEach(b => b.matches("button") && setTimeout(() => b.classList.remove("down"), 90)), { passive: true }));
 function struck(k, told) {
-  const go = $(".nextup .go"), tick = $(`.mark [data-j="${k}"]`); if (k === "undo") return; try { navigator.vibrate?.(12); } catch {}
-  if (k === "gym") $(".lifts2")?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
-  pop(tick, [{ transform: "scale(1.35)" }, {}], 500); if (!told) return;
-  const next = go.textContent, kept = !told.startsWith("Under"); go.textContent = (kept && told !== "Deep work" ? "✓ " : "") + told; go.classList.add("kept"); pop(go, [{ transform: "scale(.96)" }, {}], 420);
-  setTimeout(() => { if (!go.isConnected) return; go.classList.remove("kept"); go.textContent = next; if (!calm) go.animate([{ color: "#0000" }, {}], { duration: 350 }); }, 1500);
+  try { navigator.vibrate?.(12); } catch {} if (told) $(".when").textContent = told; if (k !== "undo") { snap(); pop($(".along .at"), [{ transform: "scaleY(3)" }, {}], 600); }
+}
+function snap() { // the lock: the corners fly in past the words, spring back around them, and a short flash says it is kept
+  const box = $(".lock i"), words = $(".lock span"); if (calm || !box) return; const shut = box.parentElement.matches(".shut"), wide = box.parentElement.offsetWidth, w = box.offsetWidth;
+  box.animate([{ width: `${shut ? Math.min(wide, 340) : w * .7}px`, backgroundColor: "#ffffff00" }, { width: `${w - 26}px`, backgroundColor: "#ffffff59", offset: .45 }, { width: `${w}px` }], { duration: 520, easing: "cubic-bezier(.3,.8,.3,1)" });
+  words.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1, offset: .45 }, { opacity: .2, offset: .6 }, { opacity: 1 }], { duration: 520 });
 }
 function copyDays(b) { // plain text, oldest first, to paste into Claude
   const j = window.SAMPLE || Journal.get(), text = Object.keys(j).sort().map(d => [nice(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" }), j[d].up && `Up: ${clock(j[d].up)}`, inBed(j, d) && `In bed: ${hm(inBed(j, d))}`, studied(j[d], "am") && `Morning deep work: ${hm(Math.round(studied(j[d], "am")))}`, j[d].gym && `Gym: ${lifted(j[d]) || "yes"}`, workday(j[d]), studied(j[d], "pm") && `Evening deep work: ${hm(Math.round(studied(j[d], "pm")))}`, j[d].bed && `Phone away: ${clock(j[d].bed)}`, j[d].note].filter(Boolean).join("\n")).join("\n\n");
@@ -669,6 +663,7 @@ document.addEventListener("click", e => {
   else if (x.vow) { flip("vows", x.vow, t); b.setAttribute("aria-pressed", !!S.vows[x.vow]); }
   else if ("down" in x) glide(tall());
   else if (x.j) journal(x.j);
+  else if (x.turn) { stepOn = [due().d, +x.turn]; stepAt = Date.now(); dayPage(); pop($(".stage1 h2"), [{ opacity: 0 }, {}], 260); ($(`.turn[aria-label="${b.getAttribute("aria-label")}"]:not(:disabled)`) || $(".turn:not(:disabled)")).focus({ preventScroll: true }); }
   else if (x.mode) { mode = x.mode; swell = null; toTop(); }
   else if (x.kind) { kind = x.kind; $$("[data-kind]").forEach(k => k.setAttribute("aria-pressed", k === b)); wave(window.SAMPLE || Journal.get()); }
   else if ("whole" in x) { whole = true; const v = $("#dayview"), y = v.scrollTop; dayPage(); v.scrollTop = y; }
