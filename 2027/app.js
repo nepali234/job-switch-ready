@@ -508,7 +508,7 @@ const LIFTS = [["squat", "Squat"], ["dead", "Deadlift"]]; // the slots under Gym
 const lifted = e => e.gym ? LIFTS.filter(([k]) => e[k]).map(([k, s]) => `${s} ${e[k]} lb`).join(", ") : "";
 // After Anduril's Lattice: every task carries its own status, and nothing counts as started until it is reported as started. The look is what SpaceX, Apple, Tesla, Neuralink and Palantir share: one picture, one short title, one button. So one step is on the screen at a time, he moves between them with the arrows, and a press never moves him on.
 const short = ms => clock(ms).replace(/ [AP]M/, "");
-const STEPS = [["up", "Wake up", "I'm up", "Up"], ["am", "Deep work", "Start", "Done"], ["gym", "Gym", "I trained", "Done"], ["work", "Leave for work", "I'm leaving", "Left"], ["home", "Come back", "I'm home", "Home"], ["pm", "Deep work", "Start", "Done"], ["bed", "Sleep", "Phone away", "Good night"]], isDeep = k => k === "am" || k === "pm";
+const STEPS = [["up", "I'm up"], ["am", "Deep work"], ["gym", "I trained"], ["work", "I'm off to work"], ["home", "I'm home"], ["pm", "Deep work"], ["bed", "Good night"]], isDeep = k => k === "am" || k === "pm";
 const spent = (e, k) => { const m = Math.round(studied(e, k)); return m ? hm(m) : ""; }, isDone = (e, k) => isDeep(k) ? !running(e, k) && !!spent(e, k) : !!e[k];
 let stepOn = null, stepAt = 0; // the step he is looking at: [the day, its place in STEPS]
 function stepFor(e, d) { // what the page opens on: deep work that is on, else the first step still open in this half of the day. It only shows it; nothing starts by itself.
@@ -528,9 +528,9 @@ function spark() { // struck like a match: light runs through the letters from h
 }
 const swap = (el, word) => { if (el.textContent === word) return; el.textContent = word; if (!calm && word) el.animate([{ opacity: 0 }, {}], { duration: 700, easing: "ease-out" }); };
 function light(e, i) {
-  const [k, name, say] = STEPS[i], run = isDeep(k) && running(e, k), done = isDone(e, k), info = run ? `since ${clock(run[0])}` : done ? isDeep(k) ? spent(e, k) : k === "gym" ? "done" : clock(e[k]) : "";
+  const [k, name] = STEPS[i], run = isDeep(k) && running(e, k), done = isDone(e, k), info = run ? `since ${clock(run[0])}` : done ? isDeep(k) ? spent(e, k) : k === "gym" ? "done" : clock(e[k]) : "";
   $(".step1").prepend(act); void act.offsetWidth; // it is on the page again, looking as it did a moment ago
-  swap($("b", act), name); swap($("span", act), info); act.classList.toggle("lit", !!run || done); act.disabled = done; act.dataset.j = k; act.setAttribute("aria-label", `${name}. ${done ? info : run ? `On ${info}. Stop` : say}`);
+  swap($("b", act), name); swap($("span", act), info); act.classList.toggle("lit", !!run || done); act.disabled = done; act.dataset.j = k; act.setAttribute("aria-label", `${name}${done ? `. ${info}` : run ? `, on ${info}. Stop` : isDeep(k) ? ". Start" : ""}`);
 }
 function stage(e, i, d) {
   const [k] = STEPS[i], run = isDeep(k) && running(e, k), done = isDone(e, k), arrow = (to, sign, label) => `<button class="turn" data-turn="${to}" aria-label="${label}"${STEPS[to] ? "" : " disabled"}>${sign}</button>`;
@@ -538,7 +538,7 @@ function stage(e, i, d) {
     <p class="back">${done || run ? `<button class="undo" data-j="undo">Undo</button>` : ""}${done && isDeep(k) ? `<button class="undo" data-j="${k}">Start again</button>` : ""}</p>`;
 }
 const slots = e => e.gym ? `<div class="lifts2">${LIFTS.map(([k, s]) => `<label for="lb-${k}">${s}<input id="lb-${k}" data-lb="${k}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="lb" value="${esc(e[k] || "")}"></label>`).join("")}</div>` : "";
-const workday = e => e.work && e.home ? `Work ${clock(e.work)} to ${clock(e.home)}` : e.work ? `Went to work ${clock(e.work)}` : e.home ? `Came back ${clock(e.home)}` : "";
+const workday = e => e.work && e.home ? `Work ${clock(e.work)} to ${clock(e.home)}` : e.work ? `Went to work ${clock(e.work)}` : e.home ? `Got home ${clock(e.home)}` : "";
 // ---- My year: one number, one wave across the year, then everything he wrote. After SpaceX, Anduril and Palantir: black, one object, almost no words. ----
 // A gym day counts as one hour, the length of his class.
 const YEAR0 = "2026-12-28", YEAR1 = "2027-12-31", sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length ? sum(a) / a.length : 0;
