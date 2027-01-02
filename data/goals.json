@@ -39,12 +39,12 @@
       "icon": "🤖"
     },
     {
-      "date": "2027-01-28",
+      "date": "2027-02-10",
       "label": "NeetCode interview-ready: 92 problems (target)",
       "icon": "🧩"
     },
     {
-      "date": "2027-03-01",
+      "date": "2027-03-14",
       "label": "All of NeetCode 150 (target)",
       "icon": "🏁"
     },
@@ -285,7 +285,7 @@
   "leetcode": {
     "_note": "LeetCode tracker settings. goal = total problems to reach by goalDate. checkpoints = dates the 'where will I be' table projects to.",
     "goal": 150,
-    "goalDate": "2027-03-01",
+    "goalDate": "2027-03-14",
     "goalLabel": "NeetCode 150 done",
     "checkpoints": [
       {
@@ -312,6 +312,8 @@
         "date": "2027-12-31",
         "label": "End of 2027"
       }
-    ]
+    ],
+    "planStart": "2027-01-03",
+    "planHave": 15
   }
 }

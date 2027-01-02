@@ -20,7 +20,8 @@ const tasks = Object.values(box).filter(b => b.from);
 // The task at hand is the first one he has not marked done. The calendar never moves it: only he does. A finished one stays up for the rest of that day, unless he asks for the next.
 let ahead = ""; try { ahead = localStorage.getItem("g27-ahead") || ""; } catch {} // the finished task he has already moved on from
 const planDay = () => { const t = iso(), a = ai.days, open = a.find(d => !S.days[d.date]) || null, last = a.filter(d => S.days[d.date] === t && (!open || d.date < open.date)).at(-1); return !open ? a.at(-1) : last && last.date !== ahead ? last : open; };
-const behind = () => { const d = planDay(), a = ai.days; return gap(a[0].date, iso()) - a.indexOf(d); }; // in days; below zero is ahead
+const early = () => iso() < ai.days[0].date && !ai.days.some(d => S.days[d.date]); // the plan has a start date that is still to come
+const behind = () => { const d = planDay(), a = ai.days; return early() ? 0 : gap(a[0].date, iso()) - a.indexOf(d); }; // in days; below zero is ahead
 const solved = () => S.solved;
 const probs = DATA.nc.flatMap(c => c.problems.map(([name, diff, slug]) => ({ name, diff, slug, cat: c.name })));
 function twoToday() {
@@ -30,13 +31,15 @@ function twoToday() {
 // Each goal gives the graph three things: the plan, what he did, and how far along today is (all from 0 to 1).
 const clamp = v => Math.max(0, Math.min(1, v));
 function aiGraph() {
-  const ds = ai.days, all = tasks.length, now = Math.max(0, Math.min(ds.length - 1, gap(ds[0].date, iso()))), dates = tasks.map(b => S.boxes[b.id]).filter(Boolean);
+  const ds = ai.days, all = tasks.length, from = ds[0].date, len = gap(from, DATA.aiGoal.deadline), dates = tasks.map(b => S.boxes[b.id]).filter(Boolean); // the deadline is later than the last task: the days between are spare
   let n = 0; const want = ds.map(d => (n += d.boxes.length) / all);
-  return { from: ds[0].date, at: now / (ds.length - 1), have: dates.length, all, plan: p => want[Math.round(p * (ds.length - 1))], mine: p => { const d = ds[Math.round(p * (ds.length - 1))].date; return dates.filter(o => o <= d).length / all; } };
+  return { from, at: clamp(gap(from, iso()) / len), have: dates.length, all, plan: p => want[Math.min(ds.length - 1, Math.round(p * len))], mine: p => dates.filter(o => gap(from, o) <= p * len + .01).length / all };
 }
-function ncGraph() { // his plan from December 19: 12 solved, then 2 a day
-  const a = "2026-12-19", len = gap(a, DATA.ncDue), dates = Object.values(solved()), when = dates.map(d => gap(a, d));
-  return { from: a, at: clamp(gap(a, iso()) / len), have: dates.length, all: 150, plan: p => Math.min(150, 12 + 2 * p * len) / 150, mine: p => when.filter(d => d <= p * len + .01).length / 150 };
+// Days from today until the last NeetCode problem, at 2 a day. Before the start date, the count begins there.
+const ncLeft = () => { const n = probs.filter(p => !solved()[p.slug]).length, wait = gap(iso(), DATA.ncFrom); return Math.max(0, wait > 0 ? wait - 1 + Math.ceil(n / 2) : Math.ceil((n - twoToday().filter(p => !solved()[p.slug]).length) / 2)); };
+function ncGraph() { // his plan: where he stood on the start date, then 2 a day (planStart and planHave in ../data/goals.json)
+  const a = DATA.ncFrom, len = gap(a, DATA.ncDue), dates = Object.values(solved()), when = dates.map(d => gap(a, d));
+  return { from: a, at: clamp(gap(a, iso()) / len), have: dates.length, all: 150, plan: p => Math.min(150, DATA.ncHave + 2 * p * len) / 150, mine: p => when.filter(d => d <= p * len + .01).length / 150 };
 }
 const goals = () => [
   { id: "mirror", name: "A note to self", graph: null }, // where he always lands
@@ -80,10 +83,10 @@ const brackets = (x, y, r) => { const q = r * .55; return [[-1, -1], [1, -1], [1
 // Where he comes down: NeetCode at 2 a day, AI agents at his own pace once there are a few days to judge it by.
 function landing(g) {
   const q = g.graph, len = q && gap(q.from, g.due); if (!q?.all || q.have >= q.all) return null; let days;
-  if (g.id === "neetcode") days = Math.ceil((q.all - q.have) / 2) - (twoToday().every(p => solved()[p.slug]) ? 0 : 1);
+  if (g.id === "neetcode") days = ncLeft();
   else { const past = gap(q.from, iso()) + 1; if (past < 4 || !q.have) return null; days = Math.ceil((q.all - q.have) / (q.have / past)); }
   const late = days - gap(iso(), g.due), who = g.id === "neetcode" ? "At 2 a day" : "At this pace";
-  return { p: q.at + days / len, late, text: late > 0 ? `${who} you land ${late} day${late === 1 ? "" : "s"} late` : `${who} you're on target` };
+  return { p: (gap(q.from, iso()) + days) / len, late, text: late > 0 ? `${who} you land ${late} day${late === 1 ? "" : "s"} late` : `${who} you're on target` };
 }
 let flight, waitFor, preview = false, shown = {}, scene = null;
 function put(o, path, s, k) { // a spot on a path, and which way it's heading
@@ -399,11 +402,11 @@ function cell(b, today) {
 const head = (i, mid) => { const s = ai.skills[i], n = s.steps.filter(b => S.boxes[b.id]).length; return `<button class="cell ${mid ? "name" : "head"}" data-skill="${i}">${esc(s.name)}<small>${n} of 8</small></button>`; };
 const core = `<div class="cell core">${esc(ai.center)}</div>`;
 function gridHtml() {
-  const today = planDay().boxes;
+  const now = planDay(), today = now.ask || now.boxes; // on a question day, the old boxes he is asked about
   return `<div class="nine">${ai.skills.map((s, i) => { if (!s) return `<div class="block" data-b="4">${ai.skills.map((k, j) => k ? head(j, true) : core).join("")}<span class="lab" aria-hidden="true"><span>The goal</span></span></div>`;
     const c = s.steps.map(b => cell(box[b.id], today)); c.splice(4, 0, head(i)); return `<div class="block" data-b="${i}">${c.join("")}<span class="lab" aria-hidden="true"><span>${esc(s.name)}</span></span></div>`; }).join("")}</div>`;
 }
-const todayGroup = () => { const now = planDay(), id = now.boxes[0] || ai.days.find(d => d.date > now.date && d.boxes.length)?.boxes[0]; return id ? box[id].i : 4; };
+const todayGroup = () => { const now = planDay(), id = (now.ask || now.boxes)[0] || ai.days.find(d => d.date > now.date && d.boxes.length)?.boxes[0]; return id ? box[id].i : 4; };
 // ---- the grid on phones: all 81 boxes first, and a small 3x3 pad that is its only control. A frame on the pad is the camera: around all nine squares when he sees everything, on one square when he sees one group. ----
 // Only the camera moves. The grid itself is always the full 9x9 with every line: no box is ever merged, moved or replaced. Scrolling does nothing to it. On a wide screen all of it fits and can be read at once, so there is no pad.
 let tour = null, looking = null; // looking: the group on the screen, or null for all of it
@@ -445,9 +448,10 @@ function padHint() { // no words: until he has used the pad once, the frame on i
   glideTo(d3.interpolateZoom(o.look(null), o.look(todayGroup()))(.42), 800, () => setTimeout(() => { if (tour === o && looking === null && !o.fly) glideTo(o.look(null), 700); }, 260));
 }
 addEventListener("focusin", e => { const b = tour && e.target.matches?.(".cell:focus-visible") && e.target.closest(".block"); if (b && looking !== +b.dataset.b) goSee(+b.dataset.b); }); // the Tab key takes the camera along
+const reading = d => d.ask ? `${d.ask.map(id => box[id].step).join("; ")}. ${d.read}` : d.book === "6" ? d.read : `Read: ${d.read}`; // a question day names its old boxes
 function weekRows() {
   const now = planDay(), w = Math.floor(ai.days.indexOf(now) / 7);
-  return ai.days.slice(w * 7, w * 7 + 7).map((d, i) => `<div class="row"><b>${d === now ? "Today" : `Day ${w * 7 + i + 1}`}</b><div>${d === now ? `<b>${esc(d.make)}</b>` : esc(d.make)}<span class="soft">Read: ${esc(d.read)}</span></div>
+  return ai.days.slice(w * 7, w * 7 + 7).map((d, i) => `<div class="row"><b>${d === now && !early() ? "Today" : `Day ${w * 7 + i + 1}`}</b><div>${d === now ? `<b>${esc(d.make)}</b>` : esc(d.make)}<span class="soft">${esc(reading(d))}</span></div>
     <button class="tick" data-day="${d.date}" aria-pressed="${!!S.days[d.date]}" aria-label="Day ${w * 7 + i + 1} done">✓</button></div>`).join("");
 }
 function books() {
@@ -456,14 +460,14 @@ function books() {
     const ds = ai.days.filter(d => d.book === k), end = ds.at(-1).date, here = now.book === k;
     const wk = ai.weeks.map((w, i) => ({ ...w, a: ai.days[i * 7] })).filter(w => w.a.book === k);
     return `<details data-book="${k}"><summary><span>${here ? '<span class="here">You are here</span>' : ""}<b>${esc(title)}</b></span><span class="soft">by ${nice(end, { month: "short", day: "numeric" })}</span></summary>
-      ${wk.map(w => `<div class="wk"><b>Week of ${nice(w.a.date, { month: "short", day: "numeric" })}</b><span>${esc(w.focus)}</span></div>`).join("")}</details>`; }).join("");
+      ${wk.map(w => `<div class="wk"><b>Week of ${nice(w.a.date, { month: "short", day: "numeric" })}</b><span>${esc(w.focus)}</span></div>`).join("") || ds.map(d => `<div class="wk"><b>${nice(d.date, { month: "short", day: "numeric" })}</b><span>${esc(d.read)}</span></div>`).join("")}</details>`; }).join("");
 }
 const foot = () => `<p class="foot"><span id="save" aria-live="polite">${esc(Store.text())}</span> <button data-sync>${Store.token() ? "Sync settings" : "Sync my devices"}</button> <button data-hit>Preview the final hit</button></p>`;
 function aiPage() {
   const d = planDay(), did = S.days[d.date], late = behind(), more = ai.days.some(x => !S.days[x.date]), s = n => `${n} day${n === 1 ? "" : "s"}`, open = $$("#page details[open]").map(e => e.dataset.book), y = scrollY;
   const n = tasks.filter(k => S.boxes[k.id]).length;
-  $("#page").innerHTML = `<section class="job"><p class="name">Day ${ai.days.indexOf(d) + 1} of ${ai.days.length}${late > 0 ? `, ${s(late)} behind the plan` : late < 0 ? `, ${s(-late)} ahead of the plan` : ""}</p><h1>${esc(d.make)}</h1>
-      <p class="read">Read: ${esc(ai.books[d.book])}. ${esc(d.read)}.</p>
+  $("#page").innerHTML = `<section class="job"><p class="name">Day ${ai.days.indexOf(d) + 1} of ${ai.days.length}${early() ? `, starts ${nice(d.date)}` : late > 0 ? `, ${s(late)} behind the plan` : late < 0 ? `, ${s(-late)} ahead of the plan` : ""}</p><h1>${esc(d.make)}</h1>
+      <p class="read">${d.book === "6" ? esc(reading(d)) : `Read: ${esc(ai.books[d.book])}. ${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.read)}</a>` : esc(d.read)}`}.</p>
       <div class="acts">${did && more ? '<button class="go" data-onward>Start the next one</button>' : ""}${doneBtn("today", did, "I did it")}</div></section>
     <section class="sec" id="grid"><div class="tour"><div class="shot">
       <div class="cap"><div class="capt"><h2>The grid</h2><p>${n} of ${tasks.length} boxes done.</p></div><div class="mini" role="group" aria-label="Move around the grid"><i class="eye"></i>${ai.skills.map((s, i) => `<button data-jump="${i}" aria-label="${s ? esc(s.name) : "The goal"}"></button>`).join("")}</div></div>
@@ -483,10 +487,10 @@ function lightUp() { // first look at the grid: the nine middles light up one by
 // ---- NeetCode page ----
 function ncPage() {
   const s = solved(), have = probs.filter(p => s[p.slug]).length, leftN = probs.length - have, two = twoToday(), did = two.every(p => s[p.slug]), t = iso(), due = DATA.ncDue;
-  const togo = two.filter(p => !s[p.slug]).length, days = Math.max(0, Math.ceil((leftN - togo) / 2)), late = days - gap(t, due), open = $$("#page details[open]").map(e => e.dataset.cat);
+  const days = ncLeft(), late = days - gap(t, due), open = $$("#page details[open]").map(e => e.dataset.cat);
   const row = p => `<div class="row"><b>${p.diff}</b><div>${esc(p.name)}</div><button class="tick" data-solve="${p.slug}" aria-pressed="${!!s[p.slug]}" aria-label="${esc(p.name)} solved">✓</button></div>`;
   const pace = !leftN ? "All 150 are solved." : `${leftN} to go. At 2 a day you finish on ${plus(t, days)}, ${late > 0 ? `${late} day${late === 1 ? "" : "s"} after your ${nice(due)} deadline` : late === 0 ? "right on your deadline" : `${-late} day${late === -1 ? "" : "s"} early`}.`;
-  $("#page").innerHTML = `<section class="job short"><p class="name">Today</p><h1>${did ? "Today is done." : "Solve 2 problems."}</h1><p class="read">${pace}</p>
+  $("#page").innerHTML = `<section class="job short"><p class="name">${t < DATA.ncFrom ? `Starts ${nice(DATA.ncFrom)}` : "Today"}</p><h1>${did ? "Today is done." : "Solve 2 problems."}</h1><p class="read">${pace}</p>
       <div class="list" style="width:100%">${two.map(row).join("")}</div></section>
     <section class="light sec"><h2>${have} of 150 solved</h2><div class="list">${DATA.nc.map(c => { const n = c.problems.filter(p => s[p[2]]).length, here = c.name === two.find(p => !s[p.slug])?.cat;
       return `<details data-cat="${esc(c.name)}"><summary><span>${here ? '<span class="here">You are here</span>' : ""}<b>${esc(c.name)}</b><span class="bar" aria-hidden="true">${c.problems.map((_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span></span><span>${n} of ${c.problems.length}</span></summary>${c.problems.map(([name, diff, slug]) => row({ name, diff, slug })).join("")}</details>`; }).join("")}</div></section>${foot()}`;
@@ -499,7 +503,7 @@ function show(html) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal()
 const close = '<button class="go off" data-close>Close</button>';
 function openBox(id) {
   const b = box[id], [k, c] = b.from.split("."); popup = ["box", id];
-  show(`<p>${esc(b.skill.name)}</p><h2>${esc(b.step)}</h2><p>${esc(b.means)}</p><p>Learn it in ${esc(ai.books[k])}, chapter ${c}. Planned for ${nice(b.day)}.</p>
+  show(`<p>${esc(b.skill.name)}</p><h2>${esc(b.step)}</h2><p>${esc(b.means)}</p><p>Learn it in ${b.where ? esc(b.where) : `${esc(ai.books[k])}, chapter ${c}`}. Planned for ${nice(b.day)}.</p>
     <div class="acts"><button class="go" data-can="${id}">${S.boxes[id] ? "Not yet, undo" : "I can do this, book closed"}</button>${close}</div>`);
 }
 function openSkill(i) { const s = ai.skills[i]; popup = ["skill", i]; show(`<h2>${esc(s.name)}</h2><p>${esc(s.about)}</p><ul style="margin-top:20px">${s.steps.map(b => `<li>${S.boxes[b.id] ? "✓ " : ""}${esc(b.step)}</li>`).join("")}</ul><div class="acts">${close}</div>`); }

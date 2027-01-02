@@ -4,8 +4,8 @@
     {
       "id": "ai-agents",
       "name": "Get disgustingly good at AI agents",
-      "start": "2026-12-28",
-      "deadline": "2027-03-15",
+      "start": "2027-01-03",
+      "deadline": "2027-04-14",
       "page": "ai-agents.html",
       "plan": "data/ai-agents.json"
     }

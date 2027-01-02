@@ -78,6 +78,11 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   `{"<id>": {name, due, from}}` (goals he adds on the page). NeetCode ticks go to `../data/solved.json`, shared with the LeetCode tracker;
   its deadline is `leetcode.goalDate` in `../data/goals.json`. He writes these from the page, so pull first.
 - Saving uses the same browser token as the old tracker (`gh-token`). Ticks wait in the browser until the published copy has them.
+- **The plan starts Sunday, January 3, 2027** (he set this Jan 1, 2027; the days before were "the first test"). 85 tasks end March 28; the deadline is April 14, so 17 days are spare for missed days.
+  Monday-to-Friday tasks are about an hour and the bigger ones sit on Saturdays and Sundays, so move tasks by whole weeks. Before the start date the pages say "starts January 3" and nobody is behind or ahead (`early()`).
+  Book 2 stops after section 5.1: he cut nine days of training and fine-tuning on purpose. The boxes those chapters taught now come from books 1 and 3, so never add a box for a chapter he skips.
+  `books` 5 and 6 are not books: 5 = three short articles (a day has `link`, a box has `where`), 6 = question days (a day has `ask`, the ids of five to seven old boxes he explains with the book closed). Every box is asked about once.
+- **The LeetCode plan also starts January 3**: `planStart`, `planHave` (solved on that day) and `goalDate` in `../data/goals.json → leetcode`. 15 solved, then 2 a day, ends March 11; the deadline March 14 keeps his 3 spare days.
 - **Move the AI deadline**: change `deadline` in `goals.json` and the plan file, then re-spread `days`.
 - After changing any JS or CSS, bump `?v=N` in `index.html` and `V` in `boot.js`.
 
@@ -103,8 +108,8 @@ More goals may come: `nextGoals` in `data/goals.json` + a card on `index.html`.
 - Weekdays alternate between NeetCode and AI. **Week A** starts Mon Dec 7, 2026: Mon NeetCode, Tue AI, Wed NeetCode,
   Thu AI, Fri NeetCode. **Week B** swaps the weekdays. **Saturday = NeetCode (~4 hrs), Sunday = AI project (~4-5 hrs).**
 - **Dec 19, 2026: the LeetCode plan is 2 problems every single day** (AI days and Sundays too), in roadmap order. Weekly target: 14.
-  From 12 solved on Dec 19 that means interview-ready (92) on Jan 28, 2027 and all 150 by Feb 26, 2027.
-  **The goal date he set is Mar 1, 2027**, which leaves 3 spare days.
+  **Restarted from Jan 3, 2027** (he asked Jan 1, 2027): from 15 solved that means interview-ready (92) on Feb 10 and all 150 by Mar 11, 2027.
+  **The goal date is Mar 14, 2027**, which keeps his 3 spare days.
 - AI days follow the course: **one course week = two calendar weeks** (5 lessons on the AI weekdays + 2 project Sundays),
   Dec 8, 2026 → Mar 28, 2027. The exact dates are `ai.course.weeks[].lessons` / `.sundays` in `data/goals.json` and must
   match `PLAN.md` in `nepali234/ai-engineer-8wk`. If the plan moves, update both. `aiPlanFor()` shows the lesson for a day.
