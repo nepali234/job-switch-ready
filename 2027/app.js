@@ -21,7 +21,6 @@ const tasks = Object.values(box).filter(b => b.from);
 let ahead = ""; try { ahead = localStorage.getItem("g27-ahead") || ""; } catch {} // the finished task he has already moved on from
 const planDay = () => { const t = iso(), a = ai.days, open = a.find(d => !S.days[d.date]) || null, last = a.filter(d => S.days[d.date] === t && (!open || d.date < open.date)).at(-1); return !open ? a.at(-1) : last && last.date !== ahead ? last : open; };
 const early = () => iso() < ai.days[0].date && !ai.days.some(d => S.days[d.date]); // the plan has a start date that is still to come
-const behind = () => { const d = planDay(), a = ai.days; return early() ? 0 : gap(a[0].date, iso()) - a.indexOf(d); }; // in days; below zero is ahead
 const solved = () => S.solved;
 const probs = DATA.nc.flatMap(c => c.problems.map(([name, diff, slug]) => ({ name, diff, slug, cat: c.name })));
 function twoToday() {
@@ -30,16 +29,27 @@ function twoToday() {
 }
 // Each goal gives the graph three things: the plan, what he did, and how far along today is (all from 0 to 1).
 const clamp = v => Math.max(0, Math.min(1, v));
+// The deadlines are a coin flip on purpose. The small arrows are the pace that leaves an even chance, not the perfect plan, and the light on the horizon is the chance itself: its ordinary brightness at even,
+// brighter above it, darker below. No words or numbers on the page ever say so. RATE is what an ordinary week brings (6 days in 7, and for LeetCode one extra problem on weekend days); checked against tests/even-chance.py.
+const RATE = { ai: 6 / 7, nc: 2 };
+const daysLeft = (from, due, did) => gap(iso() > from ? iso() : from, due) + (did ? 0 : 1); // with today, until today's work is done
+const chance = (have, all, left, rate) => have >= all ? 1 : left <= 0 ? 0 : 1 / (1 + Math.exp(-1.7 * (have - all + rate * left) / (rate * Math.sqrt(.22 * left + (.06 * left) ** 2))));
 function aiGraph() {
   const ds = ai.days, all = tasks.length, from = ds[0].date, len = gap(from, DATA.aiGoal.deadline), dates = tasks.map(b => S.boxes[b.id]).filter(Boolean); // the deadline is later than the last task: the days between are spare
   let n = 0; const want = ds.map(d => (n += d.boxes.length) / all);
-  return { from, at: clamp(gap(from, iso()) / len), have: dates.length, all, plan: p => want[Math.min(ds.length - 1, Math.round(p * len))], mine: p => dates.filter(o => gap(from, o) <= p * len + .01).length / all };
+  return { from, at: clamp(gap(from, iso()) / len), have: dates.length, all, plan: p => want[Math.round(ds.length - RATE.ai * (1 - p) * len) - 1] || 0, chance: chance(aiFar(), ds.length, daysLeft(from, DATA.aiGoal.deadline, aiDid()), RATE.ai), mine: p => dates.filter(o => gap(from, o) <= p * len + .01).length / all };
 }
+// Days from today until the last AI task, at an ordinary week's pace.
+const aiFar = () => { // tasks behind him: the ones he marked done, but no further than the boxes he can explain, so the light never disagrees with his arrow
+  const have = tasks.filter(b => S.boxes[b.id]).length; let n = 0; const reach = ai.days.filter(d => (n += d.boxes.length) <= have).length; return Math.min(reach, ai.days.filter(d => S.days[d.date]).length);
+};
+const aiDid = () => ai.days.some(d => S.days[d.date] === iso());
+const aiLeft = () => { const n = Math.ceil((ai.days.length - aiFar()) / RATE.ai), wait = gap(iso(), ai.days[0].date); return Math.max(0, n - (aiDid() ? 0 : 1) + Math.max(0, wait)); };
 // Days from today until the last NeetCode problem, at 2 a day. Before the start date, the count begins there.
 const ncLeft = () => { const n = probs.filter(p => !solved()[p.slug]).length, wait = gap(iso(), DATA.ncFrom); return Math.max(0, wait > 0 ? wait - 1 + Math.ceil(n / 2) : Math.ceil((n - twoToday().filter(p => !solved()[p.slug]).length) / 2)); };
-function ncGraph() { // his plan: where he stood on the start date, then 2 a day (planStart and planHave in ../data/goals.json)
+function ncGraph() { // from where he stood on the start date (planStart and planHave in ../data/goals.json)
   const a = DATA.ncFrom, len = gap(a, DATA.ncDue), dates = Object.values(solved()), when = dates.map(d => gap(a, d));
-  return { from: a, at: clamp(gap(a, iso()) / len), have: dates.length, all: 150, plan: p => Math.min(150, DATA.ncHave + 2 * p * len) / 150, mine: p => when.filter(d => d <= p * len + .01).length / 150 };
+  return { from: a, at: clamp(gap(a, iso()) / len), have: dates.length, all: 150, plan: p => Math.max(DATA.ncHave, 150 - RATE.nc * (1 - p) * len) / 150, chance: chance(dates.length, 150, daysLeft(a, DATA.ncDue, twoToday().every(p => solved()[p.slug])), RATE.nc), mine: p => when.filter(d => d <= p * len + .01).length / 150 };
 }
 const goals = () => [
   { id: "mirror", name: "A note to self", graph: null }, // where he always lands
@@ -60,7 +70,7 @@ svg.html(`<defs><linearGradient id="fade" gradientUnits="userSpaceOnUse"><stop s
   <path class="proj" fill="none" stroke="#8ca678" stroke-width="1.5" stroke-dasharray="1 6" stroke-linecap="round"/><line class="alt" stroke="#fff" stroke-opacity=".5" stroke-dasharray="1 5" stroke-linecap="round"/>
   <path class="mine" fill="none" stroke="url(#fade)" stroke-width="3"/><circle class="spot" fill="none" stroke="#8ca678" stroke-width="1.5"/>
   <path class="aim" fill="none" stroke="#fff" stroke-width="2"/><path class="core" fill="none" stroke="#fff" stroke-width="1.5"/>
-  <use href="#due" filter="url(#halo)"/><use href="#land" filter="url(#halo)"/><text id="due" class="due b" text-anchor="end"/><text id="land" class="land" text-anchor="end"/><path class="you" d="M14 0L-10 -9.5L-5 0L-10 9.5Z" fill="#8ca678"/><text class="now b"/>`);
+  <use href="#due" filter="url(#halo)"/><text id="due" class="due b" text-anchor="end"/><path class="you" d="M14 0L-10 -9.5L-5 0L-10 9.5Z" fill="#8ca678"/><text class="now b"/>`);
 const craft = window.craft = { L: 0, you: { alpha: 0 }, shock: null }; // where today's dot is, and the finish wave for horizon.js
 function space() { // where the horizon is; the graph stands on this same curve
   const s = $(".stage"), W = s.clientWidth, H = s.clientHeight, sm = W < 760, hy = H * (sm ? .74 : .7), sag = sm ? 24 : W * .045, R = (W * W / 4 + sag * sag) / (2 * sag), cy = hy + R;
@@ -80,13 +90,11 @@ function arrows(pts, step, a, skip) {
   return d;
 }
 const brackets = (x, y, r) => { const q = r * .55; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => `M${x + a * r} ${y + b * q}V${y + b * r}H${x + a * q}`).join(""); };
-// Where he comes down: NeetCode at 2 a day, AI agents at his own pace once there are a few days to judge it by.
+// Where he comes down if he goes on like an ordinary week. Only his own two goals have one.
 function landing(g) {
-  const q = g.graph, len = q && gap(q.from, g.due); if (!q?.all || q.have >= q.all) return null; let days;
-  if (g.id === "neetcode") days = ncLeft();
-  else { const past = gap(q.from, iso()) + 1; if (past < 4 || !q.have) return null; days = Math.ceil((q.all - q.have) / (q.have / past)); }
-  const late = days - gap(iso(), g.due), who = g.id === "neetcode" ? "At 2 a day" : "At this pace";
-  return { p: (gap(q.from, iso()) + days) / len, late, text: late > 0 ? `${who} you land ${late} day${late === 1 ? "" : "s"} late` : `${who} you're on target` };
+  const q = g.graph, len = q && gap(q.from, g.due); if (!q?.all || q.have >= q.all) return null;
+  const days = g.id === "neetcode" ? ncLeft() : aiLeft(), late = days - gap(iso(), g.due);
+  return { p: (gap(q.from, iso()) + days) / len, late };
 }
 let flight, waitFor, preview = false, shown = {}, scene = null;
 function put(o, path, s, k) { // a spot on a path, and which way it's heading
@@ -105,7 +113,7 @@ function aim(r, o, color = "#fff", ex = scene.ex, ey = scene.ey) { svg.select(".
 const DIM = .22, SIZE = 20, WIDE = 36, CLOCK = 1700, part = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 const glide3 = p => p * p * p * (p * (p * 6 - 15) + 10); // starts and stops with no jolt at all
 function lock() { // everything at rest
-  const { q, land } = scene; aim(SIZE, q ? 1 : 0, land && land.late <= 0 ? "#8ca678" : "#fff"); svg.selectAll(".proj,.spot,.land").interrupt().attr("opacity", land ? 1 : 0); svg.select(".due").interrupt().attr("opacity", q ? 1 : 0);
+  const { q, land } = scene; aim(SIZE, q ? 1 : 0, land && land.late <= 0 ? "#8ca678" : "#fff"); svg.selectAll(".proj,.spot").interrupt().attr("opacity", land ? 1 : 0); svg.select(".due").interrupt().attr("opacity", q ? 1 : 0);
 }
 const count = v => $("#t").textContent = v === null ? "T-?" : v >= 0 ? `T-${v}` : `T+${-v}`;
 function launch(fresh) { // his line grows to today; the days count up, and as the count slows the target closes in and lights up
@@ -118,7 +126,7 @@ function launch(fresh) { // his line grows to today; the days count up, and as t
     trail(from + (len - from) * d3.easeCubicOut(grow ? Math.min(1, t / grow) : 1));
     if (scan) { const p = Math.min(1, t / run), d = Math.round(n * (1 - Math.pow(1 - p, 3.2))); if (d !== last) { last = d; count(d); }
       const f = glide3(part(p, .2, 1)); aim(WIDE + (SIZE - WIDE) * f, DIM + (1 - DIM) * f, land && land.late <= 0 ? "#8ca678" : "#fff");
-      svg.select(".due").attr("opacity", glide3(part(p, .58, 1))); if (land) svg.selectAll(".proj,.spot,.land").attr("opacity", glide3(part(p, .66, 1))); }
+      svg.select(".due").attr("opacity", glide3(part(p, .58, 1))); if (land) svg.selectAll(".proj,.spot").attr("opacity", glide3(part(p, .66, 1))); }
     if (t >= Math.max(grow, run)) { flight.stop(); if (scan) { count(n); lock(); } finish(); }
   });
 }
@@ -127,7 +135,7 @@ function hit(real) { // T-0: into the target, and a shockwave runs along the hor
   const { k, ex, ey, g } = scene, me = craft.you, x0 = me.x, y0 = me.y; flight?.stop(); clearTimeout(waitFor);
   const dx = ex - x0, dy = ey - y0; track.setAttribute("d", `M${x0} ${y0}Q${x0 + dx * .45 + Math.cos(me.a) * 60} ${Math.min(y0 + Math.sin(me.a) * 120, y0 + dy * .75)} ${ex} ${ey}`);
   const path = track.cloneNode(), len = path.getTotalLength(), base = svg.select(".mine").node().getAttribute("d"); $("defs", svg.node()).append(path);
-  svg.selectAll(".proj,.spot,.land,.alt").attr("opacity", 0); svg.select(".mine").attr("stroke-dasharray", null).attr("d", base + path.getAttribute("d").replace("M", "L"));
+  svg.selectAll(".proj,.spot,.alt").attr("opacity", 0); svg.select(".mine").attr("stroke-dasharray", null).attr("d", base + path.getAttribute("d").replace("M", "L"));
   const total = svg.select(".mine").node().getTotalLength() - len; svg.select("#fade").attr("x2", ex).attr("y2", ey);
   const boom = () => { me.alpha = 0; svg.select(".you").attr("display", "none"); craft.shock = { x: ex, y: ey, t0: performance.now() }; svg.select(".due").text(real ? "Target hit" : `Target hit, ${nice(g.due)}`); svg.select(".mine").attr("stroke-dasharray", null);
     if (calm) aim(SIZE, 1, "#8ca678"); else d3.select(".aim").interrupt().transition().duration(900).ease(d3.easeCubicOut).tween("r", () => t => aim(SIZE + 60 * t, 1 - t, "#8ca678"));
@@ -143,7 +151,7 @@ function draw(move, quiet) {
   if (list[at].id === "mirror") { flight?.stop(); clearTimeout(waitFor); craft.shock = null; first = false; const k = space(); window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(.1) }; dispatchEvent(new Event("horizon")); return reflect(quiet); } // the horizon gets ready out of sight
   leave(); const g = list[at], k = space(), q = g.graph, time = calm || !move ? 0 : 220, tr = svg.transition().duration(time).ease(d3.easeCubicInOut), fresh = first || !!move, land = landing(g);
   flight?.stop(); clearTimeout(waitFor); craft.L = 30; craft.shock = null;
-  window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(q ? q.at : .5) }; dispatchEvent(new Event("horizon"));
+  window.horizon = { W: k.W, H: k.H, R: k.R, cy: k.cy, sun: k.x(q ? q.at : .5), light: q?.all ? Math.max(.1, 2 * q.chance) : 1 }; dispatchEvent(new Event("horizon"));
   svg.attr("viewBox", `0 0 ${k.W} ${k.H}`);
   const px = v => Math.round(v) + .5, pts = f => ts.map(f);
   svg.select(".ground").attr("d", `M0 ${k.arc(0)}A${k.R} ${k.R} 0 0 1 ${k.W} ${k.arc(k.W)}`); // one true arc, not many short pieces
@@ -161,16 +169,16 @@ function draw(move, quiet) {
   const node = svg.select(".plan").node(), old = node._p || plan, set = p => { node.setAttribute("d", arrows(p, k.sm ? 17 : 25, k.sm ? 3.5 : 5, near));  node._p = p; };
   if (time) tr.select(".plan").attrTween("d", () => { const f = d3.interpolateArray(old, plan); return t => { set(f(t).map(p => p.slice())); return node.getAttribute("d"); }; }); else set(plan);
   svg.selectAll(".plan,.drop,.now").attr("opacity", q ? 1 : 0); svg.select(".due").interrupt().attr("opacity", 0);
-  svg.selectAll(".proj,.spot,.land,.alt").interrupt().attr("opacity", 0); svg.select(".mine").attr("stroke-dasharray", "0 99999");
+  svg.selectAll(".proj,.spot,.alt").interrupt().attr("opacity", 0); svg.select(".mine").attr("stroke-dasharray", "0 99999");
   if (land) { // the dotted path ahead, and the spot where it comes down
     const lx = Math.min(k.x(land.p), k.W - (k.sm ? 14 : 22)), a = up ? -Math.PI / 2 : heading(svg.select(".mine").node(), 1e6), w = lx - mx; svg.select(".proj").attr("d", `M${mx + Math.cos(a) * craft.L * .6} ${my + Math.sin(a) * craft.L * .6}Q${mx + w * .42} ${my + (ey - my) * .62} ${lx} ${ey}`);
-    svg.select(".spot").attr("cx", lx).attr("cy", ey).attr("r", 5); svg.select(".land").text(land.text);
+    svg.select(".spot").attr("cx", lx).attr("cy", ey).attr("r", 5);
   }
   const edge = Math.min(k.W - parseFloat(getComputedStyle($(".stage .say")).left), ex + 60);
-  scene.dueY = ey - (land ? 58 : 36); svg.select(".due").attr("x", edge).attr("y", scene.dueY).text(g.due ? nice(g.due) : ""); svg.select(".land").attr("x", edge).attr("y", ey - 34);
+  scene.dueY = ey - 36; svg.select(".due").attr("x", edge).attr("y", scene.dueY).text(g.due ? nice(g.due) : "");
   svg.select(".drop").attr("x1", px(ex)).attr("x2", px(ex)).attr("y1", ey + 26).attr("y2", k.arc(ex));
-  const right = mx > k.W * .6; svg.select(".now").attr("x", mx + (right ? 10 : -10)).attr("y", k.arc(mx) + 44).attr("text-anchor", right ? "end" : "start").text(q ? (q.all ? `Today, ${q.have} of ${q.all} done` : "Today") : "");
-  svg.attr("aria-label", q?.all ? `${q.have} of ${q.all} done. The target is ${q.all} by ${nice(g.due)}. ${land?.text || ""}` : g.name);
+  const right = mx > k.W * .6 || mx + 180 > k.W; svg.select(".now").attr("x", mx + (right ? 10 : -10)).attr("y", k.arc(mx) + 44).attr("text-anchor", right ? "end" : "start").text(q ? (q.all ? `Today, ${q.have} of ${q.all} done` : "Today") : "");
+  svg.attr("aria-label", q?.all ? `${q.have} of ${q.all} done. The target is ${q.all} by ${nice(g.due)}.` : g.name);
   craft.you.alpha = 0; svg.select(".you").attr("display", "none"); if (!q) aim(SIZE, 0);
   if (fresh) launch(true); else if (document.body.classList.contains("down")) { /* covered by the task page: fly when he scrolls back up */ } else launch(false);
   const T = $("#t"), n = g.due ? gap(iso(), g.due) : null; d3.select(T).interrupt(); if (!fresh || calm || !q || n <= 1) count(n); else count(0);
@@ -464,9 +472,9 @@ function books() {
 }
 const foot = () => `<p class="foot"><span id="save" aria-live="polite">${esc(Store.text())}</span> <button data-sync>${Store.token() ? "Sync settings" : "Sync my devices"}</button> <button data-hit>Preview the final hit</button></p>`;
 function aiPage() {
-  const d = planDay(), did = S.days[d.date], late = behind(), more = ai.days.some(x => !S.days[x.date]), s = n => `${n} day${n === 1 ? "" : "s"}`, open = $$("#page details[open]").map(e => e.dataset.book), y = scrollY;
+  const d = planDay(), did = S.days[d.date], more = ai.days.some(x => !S.days[x.date]), open = $$("#page details[open]").map(e => e.dataset.book), y = scrollY;
   const n = tasks.filter(k => S.boxes[k.id]).length;
-  $("#page").innerHTML = `<section class="job"><p class="name">Day ${ai.days.indexOf(d) + 1} of ${ai.days.length}${early() ? `, starts ${nice(d.date)}` : late > 0 ? `, ${s(late)} behind the plan` : late < 0 ? `, ${s(-late)} ahead of the plan` : ""}</p><h1>${esc(d.make)}</h1>
+  $("#page").innerHTML = `<section class="job"><p class="name">Day ${ai.days.indexOf(d) + 1} of ${ai.days.length}${early() ? `, starts ${nice(d.date)}` : ""}</p><h1>${esc(d.make)}</h1>
       <p class="read">${d.book === "6" ? esc(reading(d)) : `Read: ${esc(ai.books[d.book])}. ${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.read)}</a>` : esc(d.read)}`}.</p>
       <div class="acts">${did && more ? '<button class="go" data-onward>Start the next one</button>' : ""}${doneBtn("today", did, "I did it")}</div></section>
     <section class="sec" id="grid"><div class="tour"><div class="shot">
@@ -486,10 +494,10 @@ function lightUp() { // first look at the grid: the nine middles light up one by
 
 // ---- NeetCode page ----
 function ncPage() {
-  const s = solved(), have = probs.filter(p => s[p.slug]).length, leftN = probs.length - have, two = twoToday(), did = two.every(p => s[p.slug]), t = iso(), due = DATA.ncDue;
-  const days = ncLeft(), late = days - gap(t, due), open = $$("#page details[open]").map(e => e.dataset.cat);
+  const s = solved(), have = probs.filter(p => s[p.slug]).length, leftN = probs.length - have, two = twoToday(), did = two.every(p => s[p.slug]), t = iso();
+  const open = $$("#page details[open]").map(e => e.dataset.cat);
   const row = p => `<div class="row"><b>${p.diff}</b><div>${esc(p.name)}</div><button class="tick" data-solve="${p.slug}" aria-pressed="${!!s[p.slug]}" aria-label="${esc(p.name)} solved">✓</button></div>`;
-  const pace = !leftN ? "All 150 are solved." : `${leftN} to go. At 2 a day you finish on ${plus(t, days)}, ${late > 0 ? `${late} day${late === 1 ? "" : "s"} after your ${nice(due)} deadline` : late === 0 ? "right on your deadline" : `${-late} day${late === -1 ? "" : "s"} early`}.`;
+  const pace = leftN ? `${leftN} to go.` : "All 150 are solved.";
   $("#page").innerHTML = `<section class="job short"><p class="name">${t < DATA.ncFrom ? `Starts ${nice(DATA.ncFrom)}` : "Today"}</p><h1>${did ? "Today is done." : "Solve 2 problems."}</h1><p class="read">${pace}</p>
       <div class="list" style="width:100%">${two.map(row).join("")}</div></section>
     <section class="light sec"><h2>${have} of 150 solved</h2><div class="list">${DATA.nc.map(c => { const n = c.problems.filter(p => s[p[2]]).length, here = c.name === two.find(p => !s[p.slug])?.cat;

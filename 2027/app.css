@@ -138,7 +138,6 @@ textarea{display:block;align-self:stretch;width:100%;max-height:150px;margin-top
 .stage>#peak{mix-blend-mode:screen;pointer-events:none;-webkit-mask:linear-gradient(#000 62%,#0000 72%);mask:linear-gradient(#000 62%,#0000 72%)}
 .stage>#faller{inset:auto;left:0;top:0;pointer-events:none;will-change:transform}
 #depth{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;pointer-events:none}
-#graph .land{fill:var(--soft)}
 #graph text{letter-spacing:-.01em;font:400 19px "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}#graph .b{font-weight:600}
 @media(max-width:760px){.t{font-size:clamp(108px,31vw,150px)}}
 @media(max-height:560px){.t{font-size:72px}.stage .say{top:62px}.stage h1{font-size:20px;max-width:11em}.go{min-height:48px}.stage .open{justify-content:flex-end;bottom:16px}.stage .open .go{width:auto}}

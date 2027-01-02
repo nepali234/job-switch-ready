@@ -83,6 +83,11 @@ Separate from everything below: **https://nepali234.github.io/job-switch-ready/2
   Book 2 stops after section 5.1: he cut nine days of training and fine-tuning on purpose. The boxes those chapters taught now come from books 1 and 3, so never add a box for a chapter he skips.
   `books` 5 and 6 are not books: 5 = three short articles (a day has `link`, a box has `where`), 6 = question days (a day has `ask`, the ids of five to seven old boxes he explains with the book closed). Every box is asked about once.
 - **The LeetCode plan also starts January 3**: `planStart`, `planHave` (solved on that day) and `goalDate` in `../data/goals.json → leetcode`. 15 solved, then 2 a day, ends March 11; the deadline March 14 keeps his 3 spare days.
+- **The deadlines are a coin flip on purpose, and the goal screens imply it without saying it** (Jan 1, 2027; his words: "it must be implied by design"). The small arrows are the pace that leaves a 50% chance, not the perfect plan.
+  **The light on the horizon is the chance itself** (`chance()` in `app.js`, `light` in `horizon.js`): at 50% it looks the way it always did, brighter above, almost dark below. Momentum is his own green line and where its arrow points.
+  The target turns green when he is on or above the 50% pace. **Never put it into words or numbers anywhere in the app**: no odds, no percentages, no "N days late", no "behind the plan" (those captions were taken out that day).
+  `RATE` assumes 6 days in 7 (LeetCode: 2 a day and one extra problem on weekend days when behind). Check it with `tests/even-chance.py` if his real pace turns out different, or the line is no longer 50%.
+  Mocks that lost: brackets that open wider when he is behind (ran into the date), the horizon as the line itself (his arrow went through the text and under the button), and dropping the dotted line to where he lands (harder to read at a glance).
 - **Move the AI deadline**: change `deadline` in `goals.json` and the plan file, then re-spread `days`.
 - After changing any JS or CSS, bump `?v=N` in `index.html` and `V` in `boot.js`.
 
